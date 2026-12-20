@@ -27,6 +27,8 @@ python3 scripts/build_data.py
 | `index.html` / `styles.css` / `app.js` | the whole front-end, no framework |
 | `model.js` | hedonic fair-value model — shared by `index.html` and `model.html`, exports `window.BT` |
 | `model.html` / `modelpage.js` | model accuracy dashboard + the address-lookup valuation page |
+| `villa.html` | standalone sketch project (1920s patrician villa): 3D model, drawings, installation plans; all data/JS inline, uses `vendor/three/` |
+| `vendor/three/` | Three.js r128 (MIT), vendored for `villa.html` |
 | `vendor/leaflet/` | Leaflet 1.9.4, vendored on purpose (no JS CDN) |
 | `scripts/build_data.py` | the entire data pipeline |
 | `scripts/stations.py` | rail station coords + line ordering |
