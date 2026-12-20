@@ -4,7 +4,5 @@
   <url><loc>https://boligtracker.dk/renter.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://boligtracker.dk/om.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
   <url><loc>https://boligtracker.dk/model.html</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://boligtracker.dk/villa.html</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://boligtracker.dk/jagtvej13a.html</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
   <url><loc>https://boligtracker.dk/villaskitse.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>
