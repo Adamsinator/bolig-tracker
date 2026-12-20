@@ -348,7 +348,7 @@ const ROOFS={
  tegl_rod:{n:'Røde tegl',t:'tile',c:'#a6472e'},tegl_sort:{n:'Sort glaseret tegl',t:'tile',c:'#1d1d20',gl:1},tegl_gra:{n:'Grå tegl',t:'tile',c:'#5e6266'},
  skifer:{n:'Skifer',t:'slate',c:'#3b4046'},zink:{n:'Zink',t:'seam',c:'#8c9499'},tagpap:{n:'Tagpap',t:'felt',c:'#2b2b2b'},eternit:{n:'Bølgeeternit',t:'wave',c:'#8a8a86'},straa:{n:'Strå',t:'thatch',c:'#9c7f4e'}};
 const COLS={hvid:'#f2f0eb',sort:'#1f1f21',antracit:'#3a3d41',grå:'#80848a',rød:'#a3452c',mørkerød:'#7a2a1d',grøn:'#2f5a44',mørkegrøn:'#24402f',blå:'#2d4e78',mørkeblå:'#1f3554',gul:'#d9b55e',okker:'#ddb35c',brun:'#6b4a2f',beige:'#d8c8a6',træ:'#9a7550',natur:'#b88d5e',falu:'#8b2e20',petrol:'#1f5560'};
-const FLOORS={eg:['Lys eg','#c49a64'],moerk:['Mørk eg','#6e4a2c'],fliser:['Grå fliser','#b9b6b0'],beton:['Poleret beton','#9d9a95'],hvid:['Hvidolieret','#e2d6c3']};
+const FLOORS={sild:['Sildeben','#b88a58'],eg:['Lys eg','#c49a64'],moerk:['Mørk eg','#6e4a2c'],fliser:['Grå fliser','#b9b6b0'],beton:['Poleret beton','#9d9a95'],hvid:['Hvidolieret','#e2d6c3']};
  const IWALLS={hvid:['Hvid','#f4f1ec'],varm:['Varm grå','#ddd6cc'],salvie:['Salviegrøn','#cdd5c4'],blaa:['Duesblå','#c8d3dc'],sand:['Sand','#e8dcc6']};
 const WSTY={sprosset6:{n:'Bondehus 6 ruder',w:1.1,h:1.3,sill:.9,r:3,c:2},sprosset4:{n:'Klassisk 4 ruder',w:1.0,h:1.25,sill:.9,r:2,c:2},tofag:{n:'To fag',w:1.25,h:1.25,sill:.9,r:1,c:2},moderne:{n:'Moderne',w:1.5,h:1.6,sill:.6,r:1,c:1},funkis:{n:'Funkis bånd',w:2.3,h:1.1,sill:1.0,r:1,c:3}};
 const ROOFT={sadel:'Saddeltag',valm:'Valmtag',halvvalm:'Halvvalm',mansard:'Mansard',flad:'Fladt',pult:'Pulttag'};
@@ -595,6 +595,8 @@ function init3D(){
  const paveT=tex((g,s)=>{g.fillStyle='#b8b2a7';g.fillRect(0,0,s,s);g.strokeStyle='#9c968b';g.lineWidth=3;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*s/4,0);g.lineTo(i*s/4,s);g.moveTo(0,i*s/4);g.lineTo(s,i*s/4);g.stroke()}},1,1);
  const floorTex=k=>{const key='f'+k;if(TX[key])return TX[key];const c=(FLOORS[k]||FLOORS.eg)[1];let t;
   if(k=='fliser')t=tex((g,s)=>{g.fillStyle=hex(c,-25);g.fillRect(0,0,s,s);for(let i=0;i<4;i++)for(let j=0;j<4;j++){g.fillStyle=hex(c,Math.sin(i*3+j*7)*6);g.fillRect(i*s/4+2,j*s/4+2,s/4-4,s/4-4)}},1,1);
+  else if(k=='sild'){t=tex((g,s)=>{const u=s/16;g.fillStyle=hex(c,-34);g.fillRect(0,0,s,s);let n=0;const pl=(x,y,w,h)=>{n++;g.fillStyle=hex(c,Math.sin(n*12.9898)*15);g.fillRect(x*u+1,y*u+1,w*u-2,h*u-2)};
+   for(let b=-8;b<=8;b++)for(let k=-24;k<=40;k++){const x=k-4*b,y=k+4*b;if(x<-6||x>22||y<-6||y>22)continue;pl(x,y,4,1);pl(x+4,y-3,1,4)}},1,1,512);t.center.set(.5,.5);t.rotation=Math.PI/4;t.repeat.set(1,1);return TX[key]=t}
   else if(k=='beton')t=tex((g,s)=>{g.fillStyle=c;g.fillRect(0,0,s,s);for(let i=0;i<1400;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.05})`;g.fillRect(Math.random()*s,Math.random()*s,4,4)}},1,1);
   else t=tex((g,s)=>{for(let r=0;r<16;r++){g.fillStyle=hex(c,Math.sin(r*4.1)*14);g.fillRect(0,r*s/16,s,s/16-1);g.fillStyle=hex(c,-28);g.fillRect(((r*37)%8)*s/8,r*s/16,2,s/16)}},1,1);
   t.repeat.set(.4,.4);return TX[key]=t};
@@ -655,12 +657,13 @@ function init3D(){
    const gi=new THREE.ShapeGeometry(sh);const mi=new THREE.Mesh(gi,mInner);mi.applyMatrix4(basis(f,st));mi.position.add(new THREE.Vector3(...FB[f](st.w,st.d).n).multiplyScalar(TW+.015));house.add(mi);
    // vinduer/døre
    O.list.filter(o=>o.f==f).forEach(o=>{const g2=new THREE.Group();const sty=WSTY[st.win];
-    if(o.k=='door'){box(o.w-.06,o.h-.03,.06,mDoor,g2,o.s,o.y+o.h/2,.06);box(.04,.25,.05,M({color:0xc8b070}),g2,o.s+o.w/2-.18,o.y+1.05,.02)}
+    if(o.k=='door'){box(o.w-.06,o.h-.03,.06,mDoor,g2,o.s,o.y+o.h/2,.06);box(.04,.25,.05,M({color:0xc8b070}),g2,o.s+o.w/2-.18,o.y+1.05,.02);{const z0=.1,dz=TW-z0+.016,zc=z0+dz/2;box(.014,o.h,dz,mInner,g2,o.s-o.w/2+.007,o.y+o.h/2,zc,false);box(.014,o.h,dz,mInner,g2,o.s+o.w/2-.007,o.y+o.h/2,zc,false);box(o.w-.028,.014,dz,mInner,g2,o.s,o.y+o.h-.007,zc,false)}}
     else{const fw=.07,depth=.1,q=.005;box(o.w-2*q,fw,depth,mFrame,g2,o.s,o.y+q+fw/2,depth);box(o.w-2*q,fw,depth,mFrame,g2,o.s,o.y+o.h-q-fw/2,depth);box(fw,o.h-2*fw-2*q,depth,mFrame,g2,o.s-o.w/2+q+fw/2,o.y+o.h/2,depth);box(fw,o.h-2*fw-2*q,depth,mFrame,g2,o.s+o.w/2-q-fw/2,o.y+o.h/2,depth);
      const cols=o.k=='pano'?Math.max(2,Math.round(o.w/1.1)):o.k=='dormer'?2:sty.c,rows=o.k=='pano'?1:o.k=='dormer'?2:sty.r;
      for(let i=1;i<cols;i++)box(i%(cols>3&&sty.c==2?cols/2:1)==0||cols<=3?.06:.03,o.h,.05,mFrame,g2,o.s-o.w/2+o.w*i/cols,o.y+o.h/2,depth);
      for(let j=1;j<rows;j++)box(o.w,.03,.04,mFrame,g2,o.s,o.y+o.h*j/rows,depth-.01);
      add(new THREE.PlaneGeometry(o.w-.1,o.h-.1),mGlass,g2,o.s,o.y+o.h/2,depth+.003,false);
+     if(o.k!='dormer'){const z0=.17,dz=TW-z0+.016,zc=z0+dz/2;box(.014,o.h,dz,mInner,g2,o.s-o.w/2+.007,o.y+o.h/2,zc,false);box(.014,o.h,dz,mInner,g2,o.s+o.w/2-.007,o.y+o.h/2,zc,false);box(o.w-.028,.014,dz,mInner,g2,o.s,o.y+o.h-.007,zc,false);box(o.w+.16,.03,dz+.05,mWhite,g2,o.s,o.y+.016,zc+.025,false)}
      if(o.k=='win'&&o.y>.5)box(o.w+.12,.05,.16,M({color:0xd9d6cf}),g2,o.s,o.y-.03,-.04)}
     if(o.k=='dormer'){ // kvist: krop + lille saddeltag
      const dw=o.w+.6,dh=o.h+.55,dd=2.2,y0=o.y-.25,body=new THREE.Group();
@@ -678,7 +681,7 @@ function init3D(){
   if(kaelderFl(st))buildBasement(st,D,mWall);
   // ---- gulve, lofter, indervægge, møbler, trapper ----
   const nFl=st.fl==1?1:2;
-  WINL={};genOpen(st).list.forEach(o=>{if(o.k=='dormer')return;const p=new THREE.Vector3(o.s,0,0).applyMatrix4(basis(o.f,st));(WINL[o.fl]=WINL[o.fl]||[]).push({x:p.x,z:p.z,half:o.w/2,y0:o.y,y1:o.y+o.h})});
+  WINL={};genOpen(st).list.forEach(o=>{if(o.k=='dormer')return;const p=new THREE.Vector3(o.s,0,0).applyMatrix4(basis(o.f,st));(WINL[o.fl]=WINL[o.fl]||[]).push({x:p.x,z:p.z,half:o.w/2,y0:o.y,y1:o.y+o.h,door:o.k=='door'})});
   for(let fl=0;fl<nFl;fl++){const R=roomsM(st,fl);if(!R)continue;const grp=fl==1?upperGroup:house;const y=FY[fl];
    // gulv (med trappehul på 1. sal)
    const fsh=new THREE.Shape([[-st.w/2+.35,-st.d/2+.35],[st.w/2-.35,-st.d/2+.35],[st.w/2-.35,st.d/2-.35],[-st.w/2+.35,st.d/2-.35]].map(p=>new THREE.Vector2(p[0],p[1])));
@@ -696,10 +699,26 @@ function init3D(){
      const ok=t=>{const x=s.o=='h'?t:s.k,z=s.o=='h'?s.k:t;return clear(x,z)>=wallH};let lo=null,hi=null;for(let t=a;t<=b+1e-6;t+=.05){if(ok(t)){if(lo===null)lo=t;hi=t}}if(lo===null)return;a=lo;b=hi}
     const L=b-a;if(L<.1)return;const g=s.o=='h'?new THREE.BoxGeometry(L,wallH,.1):new THREE.BoxGeometry(.1,wallH,L);add(g,mInner,grp,s.o=='h'?(a+b)/2:s.k,y+wallH/2,s.o=='h'?s.k:(a+b)/2);
     walkSegs[fl].push(s.o=='h'?[[a,s.k],[b,s.k]]:[[s.k,a],[s.k,b]])});
-   R.rooms.forEach(r=>furnish(r,y,grp,fl));
+   const n0=grp.children.length;R.rooms.forEach(r=>furnish(r,y,grp,fl));
+   // møbler må ikke spærre døråbninger; dørblade drejes, så de ikke rammer møbler
+   {grp.updateMatrixWorld(true);const B3=THREE.Box3,V3=THREE.Vector3,fur=grp.children.slice(n0).filter(o=>o.isMesh||o.isGroup),fb=new Map();fur.forEach(o=>fb.set(o,new B3().setFromObject(o)));
+    const zone=(x0,x1,z0,z1)=>new B3(new V3(x0,y+.03,z0),new V3(x1,y+1.9,z1)),Z=[];
+    R.doors.forEach(d=>{const h=d.w/2,c=.62;Z.push(d.o=='h'?zone(d.c-h,d.c+h,d.z-c,d.z+c):zone(d.x-c,d.x+c,d.c-h,d.c+h))});
+    (WINL[fl]||[]).filter(v=>v.door).forEach(v=>{const h=Math.max(v.half,.9);Z.push(zone(v.x-h,v.x+h,v.z-h,v.z+h))});
+    fur.forEach(o=>{const b=fb.get(o);if(b.max.y-b.min.y<.05||b.min.y>y+1.85)return;if(Z.some(z=>z.intersectsBox(b))){grp.remove(o);fb.delete(o)}});
+    const mdl=M({color:0xf2f0ec}),hit=b=>[...fb.values()].some(f=>f.intersectsBox(b));
+    R.doors.forEach(d=>{const h=d.w/2,lw=d.w-.06;
+     // gerigter og overligger omkring indvendige døre
+     if(d.o=='h'){[-1,1].forEach(a=>box(.075,2.08,.15,mWhite,grp,d.c+a*(h+.0225),y+1.04,d.z,false))}else{[-1,1].forEach(a=>box(.15,2.08,.075,mWhite,grp,d.x,y+1.04,d.c+a*(h+.0225),false))}
+     if(d.o=='h')box(d.w+.12,.07,.15,mWhite,grp,d.c,y+2.115,d.z,false);else box(.15,.07,d.w+.12,mWhite,grp,d.x,y+2.115,d.c,false);
+     const top=y+wallH-.003,lb=y+2.14;if(top-lb>.05){if(d.o=='h')box(d.w+.004,top-lb,.096,mInner,grp,d.c,(lb+top)/2,d.z,false);else box(.096,top-lb,d.w+.004,mInner,grp,d.x,(lb+top)/2,d.c,false)}
+     if(d.open)return;
+     for(const [hs,sd] of [[-1,1],[1,1],[-1,-1],[1,-1]]){const bx=d.o=='h'?zone(d.c+hs*(h-.06)-.03,d.c+hs*(h-.06)+.03,sd>0?d.z+.05:d.z-.05-lw,sd>0?d.z+.05+lw:d.z-.05):zone(sd>0?d.x+.05:d.x-.05-lw,sd>0?d.x+.05+lw:d.x-.05,d.c+hs*(h-.06)-.03,d.c+hs*(h-.06)+.03);
+      if(hit(bx))continue;if(d.o=='h')box(.04,2.0,lw,mdl,grp,d.c+hs*(h-.06),y+1.0,d.z+sd*(lw/2+.05));else box(lw,2.0,.04,mdl,grp,d.x+sd*(lw/2+.05),y+1.0,d.c+hs*(h-.06));break}})}
    {const mb=M({color:0xf7f6f3});innerWalls(st,fl).forEach(w=>{const lim=(w.o=='h'?st.w:st.d)/2-.37,a0=Math.max(w.a,-lim),b0=Math.min(w.b,lim),L=b0-a0,m=(a0+b0)/2;if(L<.1)return;[-1,1].forEach(sg=>{if(w.o=='h')box(L,.08,.015,mb,grp,m,y+.04,w.k+sg*.058,false);else box(.015,.08,L,mb,grp,w.k+sg*.058,y+.04,m,false)})});
     const iw=st.w/2-.36,id=st.d/2-.36;box(2*iw,.08,.015,mb,grp,0,y+.04,-id,false);box(2*iw,.08,.015,mb,grp,0,y+.04,id,false);box(.015,.08,2*id,mb,grp,-iw,y+.04,0,false);box(.015,.08,2*id,mb,grp,iw,y+.04,0,false);
-    const mdl=M({color:0xf2f0ec});R.doors.forEach(d=>{const lw=d.w-.06;if(d.o=='h')box(.04,2.0,lw,mdl,grp,d.c-d.w/2+.04,y+1.0,d.z+lw/2+.05);else box(lw,2.0,.04,mdl,grp,d.x+lw/2+.05,y+1.0,d.c-d.w/2+.04)})}
+   }
+   if(fl==0)STAIR=stair&&nFl>1?{x0:stair.x0,x1:stair.x1,z0:stair.z0,z1:stair.z1}:null;
    if(fl==0&&stair&&nFl>1){const n=16,len=stair.z1-stair.z0-.15,rise=(FY[1]-FY[0])/n;for(let i=0;i<n;i++)box(stair.x1-stair.x0-.1,.05,len/n+.02,mStair,house,(stair.x0+stair.x1)/2,y+rise*(i+1),stair.z0+.05+len*(i+.5)/n)}}
   house.add(upperGroup,ceilGroup);
   // ---- tag ----
@@ -713,7 +732,7 @@ function init3D(){
   applyMode();placeSun();req();
   if(!camInit){camInit=1;resetCam()}
  }
- let WINL={};
+ let WINL={},STAIR=null;
  function furnish(r,y,g,fl){const cx=(r.x0+r.x1)/2,cz=(r.z0+r.z1)/2,w=r.x1-r.x0,d=r.z1-r.z0,n=r.n;const C=c=>M({color:c});
   // høje møbler må ikke stå foran et vindue
   const blocks=o=>{const P=o.geometry.parameters,hw=P.width/2,hd=P.depth/2,y0=o.position.y-P.height/2,y1=o.position.y+P.height/2;return (WINL[fl]||[]).some(v=>v.y1>y0+.05&&v.y0<y1-.05&&Math.abs(v.x-o.position.x)<hw+v.half+.05&&Math.abs(v.z-o.position.z)<hd+v.half+.05)};
@@ -920,7 +939,7 @@ function init3D(){
  cv.addEventListener('pointermove',e=>{const P0=PT.get(e.pointerId);if(!P0)return;const dx=e.clientX-P0.x,dy=e.clientY-P0.y;P0.x=e.clientX;P0.y=e.clientY;
   if(PT.size>=2&&pinch){const [a,b]=[...PT.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
    if(mode=='walk'){return}rad=Math.max(5,Math.min(150,pinch.rad*pinch.d/Math.max(20,d)));panBy(mx-pinch.mx,my-pinch.my);pinch.mx=mx;pinch.my=my;return}
-  if(mode=='walk'){walk.yaw-=dx*.005;walk.pitch=Math.max(-1.2,Math.min(1.2,walk.pitch+dy*.004))}
+  if(mode=='walk'){walk.yaw+=dx*.005;walk.pitch=Math.max(-1.2,Math.min(1.2,walk.pitch+dy*.004))}
   else if(pan)panBy(dx,dy);else{th-=dx*.007;ph=Math.max(.12,Math.min(1.52,ph-dy*.006))}});
  ['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,e=>{PT.delete(e.pointerId);if(PT.size<2)pinch=null;if(!PT.size)pan=false}));
  cv.addEventListener('wheel',e=>{e.preventDefault();if(mode=='walk')return;fly=null;
@@ -935,7 +954,8 @@ function init3D(){
  function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;stepFly(now);
   if(mode=='walk'){const k=walk.keys;let f=(k['w']||k['arrowup']?1:0)-(k['s']||k['arrowdown']?1:0),s=(k['d']||k['arrowright']?1:0)-(k['a']||k['arrowleft']?1:0);if(walk.joy){f-=walk.joy.y;s+=walk.joy.x}
    const sp=2.2*dt,fx=Math.sin(walk.yaw),fz=-Math.cos(walk.yaw);let nx=walk.x+(fx*f+Math.cos(walk.yaw)*s)*sp;let nz=walk.z+(fz*f+Math.sin(walk.yaw)*s)*sp;[walk.x,walk.z]=collide(nx,nz);
-   const ey=FY[walk.fl]+1.62;cam.position.set(walk.x,ey,walk.z);cam.lookAt(walk.x+Math.sin(walk.yaw)*Math.cos(walk.pitch),ey+Math.sin(walk.pitch),walk.z-Math.cos(walk.yaw)*Math.cos(walk.pitch))}
+   let base=FY[walk.fl];if(STAIR&&FY[1]!=null&&walk.x>STAIR.x0&&walk.x<STAIR.x1&&walk.z>STAIR.z0-.05&&walk.z<STAIR.z1+.05){const t=Math.max(0,Math.min(1,(walk.z-STAIR.z0-.05)/(STAIR.z1-STAIR.z0-.15)));base=FY[0]+t*(FY[1]-FY[0]);const nf=t>.55?1:0;if(nf!=walk.fl){walk.fl=nf;curFl=nf;if(window.vsOnFl)window.vsOnFl(nf);applyMode()}}
+   const ey=base+1.62;cam.position.set(walk.x,ey,walk.z);cam.lookAt(walk.x+Math.sin(walk.yaw)*Math.cos(walk.pitch),ey+Math.sin(walk.pitch),walk.z-Math.cos(walk.yaw)*Math.cos(walk.pitch))}
   else{{const nn=Math.min(1.5,Math.max(.3,rad*.03));if(Math.abs(cam.near-nn)>.02){cam.near=nn;cam.updateProjectionMatrix()}}cam.position.set(tgt.x+rad*Math.sin(ph)*Math.sin(th),tgt.y+rad*Math.cos(ph),tgt.z+rad*Math.sin(ph)*Math.cos(th));cam.lookAt(tgt)}
   headL.intensity=mode=='walk'?.6:0;if(mode=='walk')headL.position.copy(cam.position);
   if(mode=='walk'&&window.vsMini)window.vsMini(walk,cam.aspect,cam.fov);
@@ -943,7 +963,7 @@ function init3D(){
   if(!document.hidden&&dirty>0){R.render(sc,cam);dirty--}requestAnimationFrame(loop)}
  let vOff=0;const rs=()=>{const v=$('view'),w=v.clientWidth,h=Math.max(1,v.clientHeight);R.setSize(w,h,false);const o=Math.min(vOff,w*.45);if(o>20){cam.aspect=(w+o)/h;cam.setViewOffset(w+o,h,o,0,w,h)}else{cam.aspect=w/h;cam.clearViewOffset()}cam.updateProjectionMatrix();req()};new ResizeObserver(rs).observe($('view'));rs();
  requestAnimationFrame(loop);
- R3={nudge:(k,dx,dz,mirror)=>{if(!movables.find(x=>x.k==k))return false;const base=JSON.parse(JSON.stringify(S));mv={k,def:defPos(k)};if(mirror){const cur=k=='ud'?(base.pos&&base.pos.ud!=null?base.pos.ud:movables.find(x=>x.k=='ud').x):(base.pos&&base.pos[k]?base.pos[k].x:mv.def.x);dx=-2*cur}moveTo(k,{x:dx,z:dz},base);mv=null;return true},proj:k=>{const m=movables.find(x=>x.k==k);if(!m)return null;const v=new THREE.Vector3(m.x,plotGeo().y(m.z)+(k=='house'?1:.3),m.z).project(cam),r=cv.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},setMove,isMove:()=>moveMode,setOffset:px=>{vOff=px;rs()},zoom:zoomBy,fit:()=>{flyTo({rad:fitRad(),t:new THREE.Vector3(0,dims().top/2.5,0)})},preset,orbit:(a,b)=>{flyTo({th:(fly?fly.b.th:th)+a,ph:Math.max(.12,Math.min(1.52,(fly?fly.b.ph:ph)+b))},200)},pick:(px,py)=>{const r=cv.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((px-r.left)/r.width*2-1,-(py-r.top)/r.height*2+1),cam);return rc.intersectObjects(world.children,true).slice(0,4).map(h=>({type:h.object.geometry.type,col:h.object.material.color&&h.object.material.color.getHexString(),pos:h.object.position.toArray().map(v=>+v.toFixed(2)),par:h.object.parent===house?'house':h.object.parent===roofGroup?'roof':h.object.parent&&h.object.parent.parent===roofGroup?'roof>g':h.object.parent&&h.object.parent.parent===house?'house>g':'other',pt:h.point.toArray().map(v=>+v.toFixed(2)),params:h.object.geometry.parameters?JSON.stringify(h.object.geometry.parameters).slice(0,80):''}))},cam:(a,b,c)=>{th=a;ph=b;rad=c},bench:n=>{const g=R.getContext(),t=performance.now();for(let i=0;i<n;i++){R.shadowMap.needsUpdate=true;R.render(sc,cam)}g.finish();return (performance.now()-t)/n},info:()=>({calls:R.info.render.calls,tris:R.info.render.triangles,geos:R.info.memory.geometries,tex:R.info.memory.textures}),build,placeSun,applyMode,setMode:m=>{mode=m;if(m=='walk')startWalk();if(m=='doll'){ph=.75;rad=Math.max(S.w,S.d)*2+6;tgt.set(0,FY[curFl],0)}if(m=='ext')resetCam();applyMode()},setFl:f=>{curFl=f;walk.fl=Math.min(f,S.fl>1?1:0);if(mode=='doll')tgt.set(0,FY[f],0);applyMode()},shot:()=>{R.render(sc,cam);return R.domElement.toDataURL('image/jpeg',.92)},notes:()=>house.userData.notes||[]};window.__vs=R3;R3.scene=()=>sc;R3.camera=()=>cam;R3.renderer=()=>R;
+ R3={nudge:(k,dx,dz,mirror)=>{if(!movables.find(x=>x.k==k))return false;const base=JSON.parse(JSON.stringify(S));mv={k,def:defPos(k)};if(mirror){const cur=k=='ud'?(base.pos&&base.pos.ud!=null?base.pos.ud:movables.find(x=>x.k=='ud').x):(base.pos&&base.pos[k]?base.pos[k].x:mv.def.x);dx=-2*cur}moveTo(k,{x:dx,z:dz},base);mv=null;return true},proj:k=>{const m=movables.find(x=>x.k==k);if(!m)return null;const v=new THREE.Vector3(m.x,plotGeo().y(m.z)+(k=='house'?1:.3),m.z).project(cam),r=cv.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},setMove,isMove:()=>moveMode,setOffset:px=>{vOff=px;rs()},zoom:zoomBy,fit:()=>{flyTo({rad:fitRad(),t:new THREE.Vector3(0,dims().top/2.5,0)})},preset,orbit:(a,b)=>{flyTo({th:(fly?fly.b.th:th)+a,ph:Math.max(.12,Math.min(1.52,(fly?fly.b.ph:ph)+b))},200)},pick:(px,py)=>{const r=cv.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((px-r.left)/r.width*2-1,-(py-r.top)/r.height*2+1),cam);return rc.intersectObjects(world.children,true).slice(0,4).map(h=>({type:h.object.geometry.type,col:h.object.material.color&&h.object.material.color.getHexString(),pos:h.object.position.toArray().map(v=>+v.toFixed(2)),par:h.object.parent===house?'house':h.object.parent===roofGroup?'roof':h.object.parent&&h.object.parent.parent===roofGroup?'roof>g':h.object.parent&&h.object.parent.parent===house?'house>g':'other',pt:h.point.toArray().map(v=>+v.toFixed(2)),params:h.object.geometry.parameters?JSON.stringify(h.object.geometry.parameters).slice(0,80):''}))},cam:(a,b,c)=>{th=a;ph=b;rad=c},bench:n=>{const g=R.getContext(),t=performance.now();for(let i=0;i<n;i++){R.shadowMap.needsUpdate=true;R.render(sc,cam)}g.finish();return (performance.now()-t)/n},info:()=>({calls:R.info.render.calls,tris:R.info.render.triangles,geos:R.info.memory.geometries,tex:R.info.memory.textures}),build,placeSun,applyMode,setMode:m=>{mode=m;if(m=='walk')startWalk();if(m=='doll'){ph=.75;rad=Math.max(S.w,S.d)*2+6;tgt.set(0,FY[curFl],0)}if(m=='ext')resetCam();applyMode()},setFl:f=>{curFl=f;walk.fl=Math.min(f,S.fl>1?1:0);if(mode=='doll')tgt.set(0,FY[f],0);applyMode()},shot:()=>{R.render(sc,cam);return R.domElement.toDataURL('image/jpeg',.92)},notes:()=>house.userData.notes||[]};window.__vs=R3;R3.scene=()=>sc;R3.walk=()=>walk;R3.stair=()=>STAIR;R3.camera=()=>cam;R3.renderer=()=>R;
  build();
 }
 
@@ -1080,6 +1100,7 @@ let playT=0;function playDay(){clearInterval(playT);S.sun.hr=5;playT=setInterval
 // visningsknapper
 $('vbar').innerHTML=[['ext','Udefra'],['doll','Dukkehus'],['walk','Gå rundt'],['plan','Plan 2D']].map(([k,l])=>`<button data-v="${k}" aria-pressed="${k=='ext'}">${l}</button>`).join('');
 $('vbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curView=b.dataset.v;[...$('vbar').children].forEach(x=>x.setAttribute('aria-pressed',x==b));const pl=curView=='plan';$('planTools').hidden=!pl;$('joy').style.display=curView=='walk'&&matchMedia('(pointer:coarse)').matches?'block':'none';$('zbar').hidden=curView=='walk';$('cmenu').hidden=true;$('zbar').querySelector('[data-z=cam]').style.display=pl?'none':'';$('rmPop').hidden=true;$('planSvg').style.display=pl?'block':'none';$('cv').style.display=pl?'none':'block';if(pl)drawPlan();else R3&&R3.setMode(curView);fbarUI()});
+window.vsOnFl=f=>{planFl=f;fbarUI()};
 function fbarUI(){const on=curView!='ext';$('fbar').classList.toggle('on',on);let fls=S.fl>1?[[0,'Stue'],[1,S.fl==1.5?'Tagetage':'1. sal']]:[[0,'Stue']];if(kaelderFl(S)&&curView=='plan')fls=[[-1,'Kælder'],...fls];if(planFl==-1&&!(kaelderFl(S)&&curView=='plan'))planFl=0;$('fbar').innerHTML=fls.map(([k,l])=>`<button data-f="${k}" aria-pressed="${k==planFl}">${l}</button>`).join('')}
 function fsToggle(){const v=$('view');if(document.fullscreenElement)document.exitFullscreen();else if(v.requestFullscreen)v.requestFullscreen().catch(()=>toast('Fuld skærm virker ikke i denne browser'));else toast('Fuld skærm virker ikke i denne browser')}
 function zoomUI(k){if(k=='fs'){fsToggle();return}
@@ -1316,7 +1337,7 @@ function interpret(text,carry0){
   if(/solcelle|solpanel|solenergi|solfanger/.test(c)){mut.push(s=>s.pv=off?0:1);out.push(off?'Solceller fjernet':'Solceller på taget');done=true}
   if(/mere lys|lysere hus|lysere stue|mere dagslys/.test(c)){mut.push(s=>{s.ws=Math.min(1.5,(s.ws||1)+.15);s.pano=1});out.push('Større vinduer og glasparti mod haven');done=true}
   // indretning
-  if(/gulv/.test(c)){skipCol=false;const k=/fliser|klinker/.test(c)?'fliser':/beton/.test(c)?'beton':/mørk/.test(c)?'moerk':/hvid/.test(c)?'hvid':/eg|træ|plank|lyst/.test(c)?'eg':null;if(k){mut.push(s=>s.floor=k);out.push('Gulv: '+FLOORS[k][0].toLowerCase());done=true}skipCol=true}
+  if(/gulv|sildeben|fiskeben|parket/.test(c)){skipCol=false;const k=/sildeben|fiskeben/.test(c)?'sild':/fliser|klinker/.test(c)?'fliser':/beton/.test(c)?'beton':/mørk/.test(c)?'moerk':/hvid/.test(c)?'hvid':/eg|træ|plank|lyst/.test(c)?'eg':null;if(k){mut.push(s=>s.floor=k);out.push('Gulv: '+FLOORS[k][0].toLowerCase());done=true}skipCol=true}
   if(/indvendig|indenfor|inde i huset|inden ?døre|stuens vægge|vægge(ne)? (inde|i stuen)|vægfarve/.test(c)){skipCol=false;const cc=colorIn(c);const k=!cc?null:{hvid:'hvid',grå:'varm',antracit:'varm',grøn:'salvie',mørkegrøn:'salvie',blå:'blaa',mørkeblå:'blaa',beige:'sand',gul:'sand',okker:'sand'}[cc[0]]||'varm';if(k){mut.push(s=>s.iwall=k);out.push('Vægfarve inde: '+IWALLS[k][0].toLowerCase());done=true}skipCol=true}
   // visninger
   if(/plantegning|plan ?2d|grundplan(en)?$|tegningen/.test(c)&&!/flyt|ryk/.test(c)){acts.push(()=>setView('plan'));out.push('Viser plantegningen');done=true}
@@ -1358,7 +1379,7 @@ const VOCAB=('kælder kælderen underetage fritlagt fritlagte lyskasser lyskasse
  'rød rødt røde sort sorte hvid hvidt hvide grøn grønt grønne blå blåt gul gult gule grå brun brunt brune okker beige antracit mørkeblå mørkegrøn mørkerød petrol '+
  'skifer zink tegl teglsten strå stråtag tagpap eternit valmtag halvvalm mansard saddeltag pulttag fladt sprosser sprossede moderne funkis bondehus glasparti havedør '+
  'solen klokken januar februar marts april juni juli august september oktober november december sommer vinter forår efterår morgen formiddag middag eftermiddag aften solnedgang solopgang '+
- 'etage etager plan halvanden gavl gavlen gavlene langside langsiden vejen haven forsiden bagsiden øverste nederste ovenpå stuen værelse værelser soveværelse køkken badeværelse gulv gulvet vægge væggene '+
+ 'etage etager plan halvanden gavl gavlen gavlene langside langsiden vejen haven forsiden bagsiden øverste nederste ovenpå stuen værelse værelser soveværelse køkken badeværelse gulv gulvet sildeben sildebensparket parket vægge væggene '+
  'grunden grund meter gør skift vis plantegning udefra indefra dukkehus fortryd hjælp koster pris prisen lys træ pudset puds kalket hvidkalket lærketræ falu terrænfald skrå hus huset villa '+
  'murermestervilla patriciervilla funkisvilla typehus landhus svensk nordisk kubisk hvad hvor hvordan kan må gerne have '+
  'mere lidt meget være skal ikke uden nede oppe igen også alle sådan ligesom lave bygge ekstra noget hvis eller helt mørk mørkere lysere lyse lyset endnu tilbage foran bagved nedenunder side siden sider hjørne midten nord syd øst vest nordøst nordvest sydøst sydvest grader procent størrelse gange start forfra nulstil print skitse skitsen plads lovlig regler kommune tilladelse overholde areal kvadratmeter stort store højt høje bredt dybt langt hjælp tegneren huset meter '+
