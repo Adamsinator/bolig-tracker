@@ -8,9 +8,9 @@
    what makes a repeat visit instant and an offline one work at all. Data JSON
    is network-first with a cache fallback so you always get fresh listings
    when online. */
-const CACHE = 'bolig-tracker-v110';
+const CACHE = 'bolig-tracker-v111';
 const SHELL = [
-  './', './index.html', './styles.css?v=72', './app.js?v=85',
+  './', './index.html', './styles.css?v=73', './app.js?v=86',
   './model.html', './model.js?v=13', './modelpage.js?v=14',
   './renter.html', './renter.js?v=44', './om.html',
   './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css',

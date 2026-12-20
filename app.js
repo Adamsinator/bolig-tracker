@@ -2096,6 +2096,15 @@ function card(r) {
     meta.append(el('span', { class: 'commute-dist' }, parts.join(' · ')));
   }
   body.append(meta);
+  // villa with a known plot: open the plot in Villaskitse (new tab) to sketch a new house on it
+  if (r.t === 'villa' && r.lot && r.lat && r.lon) {
+    const url = 'villaskitse.html?' + new URLSearchParams({ adr: `${r.adr}, ${r.zip || ''} ${r.city || ''}`.trim(), lat: r.lat, lon: r.lon, lot: r.lot }).toString();
+    const sk = el('span', { class: 'sketchlink', role: 'link', tabindex: '0', title: 'Åbn grunden i Villaskitse og tegn et nyt hus på den' }, '✏️ Tegn nyt hus på grunden');
+    const go = e => { e.preventDefault(); e.stopPropagation(); window.open(url, '_blank', 'noopener'); };
+    sk.addEventListener('click', go);
+    sk.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') go(e); });
+    body.append(sk);
+  }
   // row 0 = this parcel's own boundary meets the coastline (cadastral fact,
   // not a distance guess) — see annotate_parcel_row in build_data.py
   if (r.row === 0) {
