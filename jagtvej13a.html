@@ -61,7 +61,7 @@ button:focus-visible,input:focus-visible+span{outline:2px solid var(--red);outli
  <div class="w">
   <a class="back" href="index.html">← Bolig Tracker</a>
   <h1>Nyt hus på Jagtvej 13A, Hillerød</h1>
-  <p>Det gamle hus fra 1946 rives ned. I stedet kommer et gavlhus i røde sten med sort glaseret tegltag og hvide bondehusvinduer, med gavlen mod vejen. Huset har 2½ plan, og underetagen er fritlagt mod haven, der ligger lavere end vejen.</p>
+  <p>Det gamle hus fra 1946 rives ned. I stedet kommer et kompakt gavlhus på 7,2 × 8,9 m i røde sten med sort glaseret tegltag og hvide bondehusvinduer, med gavlen mod vejen. Huset har 2½ plan, og underetagen er fritlagt mod haven, der ligger lavere end vejen.</p>
   <ul class="kpi" id="kpi"></ul>
  </div>
  <div id="v3d">
@@ -176,7 +176,7 @@ svg .mut{fill:var(--mut)}
 
 <section id="situation"><div class="w">
  <h2>Situationsplan</h2>
- <p class="lead">Huset ligger midt på grunden med 6 m forhave og cirka 13 m have bag huset. Haven vender mod syd-sydøst. Højdekurverne viser det anslåede fald fra vejen ned mod haven.</p>
+ <p class="lead">Huset ligger midt på grunden med 6 m forhave og cirka 16 m have bag huset. Haven vender mod syd-sydøst. Højdekurverne viser det anslåede fald fra vejen ned mod haven.</p>
  <div class="bar" id="sitL"></div>
  <div class="zb"><button class="b" data-z="sitS">+</button><button class="b" data-zo="sitS">−</button></div>
  <div class="sheet" id="sitS"></div>
@@ -269,9 +269,10 @@ footer a{color:inherit}
 /* ================= DATAMODEL =================
    Lokal husplan: u = tværs (0 = vest/indkørsel, 8,4 = øst), v = langs (0 = vejgavl, 12 = havegavl).
    Koter i meter relativt til terræn ved vejgavlen (±0,00). */
-const W=8.4,L=12,TW=.45;
+const W0=8.4,L0=12,W=7.2,L=8.9,TW=.45;
+const mu=u=>u<=5.25?u:5.25+(u-5.25)*(W-5.25)/(W0-5.25), mv=v=>v<=3.35?v:3.35+(v-3.35)*(L-3.35)/(L0-3.35);
 const H={sg:.30,tg:3.20,ug:-2.60,rem:3.80,eav:3.45,rid:8.00,hb:5.65,ovE:.35,ovG:.15,drop:2.75,fnd:-3.20};
-const PL={w:16.5,d:31,hx:4.05,hy:6.0};
+const PL={w:16.5,d:31,hx:(16.5-7.2)/2,hy:6.0};
 const Tv=v=>v<=0?0:v>=L?-H.drop:-H.drop*v/L;                 // terræn langs huset
 const Tp=y=>y<=PL.hy?0:y<=PL.hy+L?-H.drop*(y-PL.hy)/L:-H.drop-(y-PL.hy-L)*.03; // terræn på grunden
 const NIV=(Tv(0)+Tv(L))/2; // antaget niveauplan = gennemsnit
@@ -344,6 +345,15 @@ const SYM={
   {L:'rv',s:'o',x:-.35,y:-.15,t:'Nedløb'},{L:'rv',s:'o',x:W+.35,y:-.15,t:'Nedløb'}],
  t:[{L:'kv',s:'o',x:7.6,y:3.1,t:'S1'},{L:'afl',s:'F',x:7.75,y:3.1,t:'F1 → udluftning'},{L:'var',s:'GV',x:5.9,y:3.0}]
 };
+// ---- skalering til mindre hus (kerne med trappe bevares) ----
+{const P=([u,v])=>[mu(u),mv(v)];
+ for(const f in OUT)OUT[f].forEach(o=>{o.x=mu(o.x);o.y=mv(o.y)});
+ for(const f in IN)IN[f].forEach(o=>{o.x=mu(o.x);o.y=mv(o.y)});
+ for(const f in WALLS)WALLS[f].forEach(w=>{w[0]=mu(w[0]);w[1]=mv(w[1]);w[2]=mu(w[2]);w[3]=mv(w[3])});
+ for(const f in ROOMS)ROOMS[f].forEach(r=>{r[1]=mu(r[1]);r[2]=mv(r[2]);r[3]=mu(r[3]);r[4]=mv(r[4]);if(r[5].lp)r[5].lp=P(r[5].lp)});
+ for(const f in FUR)FUR[f].forEach(q=>{if(q.r){const a=P([q.r[0],q.r[1]]),b=P([q.r[0]+q.r[2],q.r[1]+q.r[3]]);q.r=[a[0],a[1],b[0]-a[0],b[1]-a[1]]}if(q.c){const a=P(q.c);q.c=[a[0],a[1],q.c[2]]}if(q.e){const a=P(q.e);q.e=[a[0],a[1],q.e[2],q.e[3]]}});
+ for(const f in OV)OV[f].forEach(q=>{q.p=q.p.map(P);if(q.tp)q.tp=P(q.tp)});
+ for(const f in SYM)SYM[f].forEach(q=>{q.x=mu(q.x);q.y=mv(q.y)});}
 const LAYERS=[['mob','Møbler'],['mal','Mål'],['kv','Koldt vand'],['vv','Varmt vand'],['afl','Spildevand'],['rv','Regnvand'],['drn','Dræn'],['el','El'],['var','Varme']];
 const LCOL={kv:'--kv',vv:'--vv',afl:'--afl',rv:'--rv',el:'--el',var:'--var',drn:'--drn'};
 
@@ -360,7 +370,7 @@ const kote=(x,y,l,z=.27)=>`<path d="M${x-.2} ${y-.2}L${x} ${y}L${x+.2} ${y-.2}Z"
 
 /* ================= SITUATIONSPLAN ================= */
 const siteOn=new Set(['kv','afl','rv','el','var','drn']);
-const HXp=u=>u+PL.hx, HYp=v=>v+PL.hy;
+const HXp=u=>mu(u)+PL.hx, HYp=v=>mv(v)+PL.hy;
 const SITE={kabelskab:[1.6,.4],skelS:[10.55,1.0],skelR:[8.3,1.0],forsink:[6.35,3.6,1.7,1.2],shed:[13.2,.9,2.6,2.6],park:[.6,.6,5.6,5.0]};
 const SITEOV=[
  {L:'var',p:[[HXp(1.95),-3],[HXp(1.95),PL.hy]],t:'Fjernvarme',tp:[HXp(1.95)+.25,-2.9],rot:90},
@@ -393,8 +403,8 @@ function siteSVG(){
  // hus + tagplan (sadeltag, kip langs v)
  const x0=PL.hx,y0=PL.hy;
  o+=`<rect x="${x0-H.ovE}" y="${y0-H.ovG}" width="${W+2*H.ovE}" height="${L+2*H.ovG}" class="hus"/><line class="rl" x1="${x0+W/2}" x2="${x0+W/2}" y1="${y0-H.ovG}" y2="${y0+L+H.ovG}"/>`;
- [[0,6.0],[W,6.0]].forEach(([u,v])=>o+=`<rect x="${x0+u+(u?-1.05:.25)}" y="${y0+v-.8}" width=".8" height="1.6" class="wht"/>`);
- o+=txt(x0+W/2-1.1,y0+4.0,'Nyt hus',.6,'ttl','middle',`transform="rotate(-90 ${x0+W/2-1.1} ${y0+4.0})"`)+txt(x0+W/2+1.2,y0+6,'kip +8,00',.4,'mut','middle',`transform="rotate(-90 ${x0+W/2+1.2} ${y0+6})"`);
+ [[0,mv(6.0)],[W,mv(6.0)]].forEach(([u,v])=>o+=`<rect x="${x0+u+(u?-1.05:.25)}" y="${y0+v-.8}" width=".8" height="1.6" class="wht"/>`);
+ o+=txt(x0+W/2-1.1,y0+3.2,'Nyt hus',.6,'ttl','middle',`transform="rotate(-90 ${x0+W/2-1.1} ${y0+4.0})"`)+txt(x0+W/2+1.2,y0+4.6,'kip +8,00',.4,'mut','middle',`transform="rotate(-90 ${x0+W/2+1.2} ${y0+6})"`);
  o+=`<rect x="${x0-.5}" y="${y0+1.2}" width=".5" height=".8" class="terr"/>`;
  [[2.5,26.5,2.2],[11.8,27.3,2.4],[14.2,21.5,1.5],[1.6,21.8,1.4]].forEach(([x,y,r])=>o+=`<circle cx="${x}" cy="${y}" r="${r}" class="tree"/>`);
  o+=txt(8.2,29.6,'Have',.6,'mut');
@@ -404,7 +414,7 @@ function siteSVG(){
  if(siteOn.has('el'))o+=`<rect x="${SITE.kabelskab[0]-.35}" y="${SITE.kabelskab[1]-.2}" width=".7" height=".4" class="fel"/><rect x="6.3" y="1.0" width=".4" height=".4" class="fel"/>`+txt(6.85,1.35,'Lader',.32,'','start');
  if(siteOn.has('drn'))o+=`<circle cx="${HXp(W+.6)}" cy="${HYp(L+.6)}" r=".35" class="fdrn"/>`;
  o+=`<rect x="0" y="0" width="${PL.w}" height="${PL.d}" class="skel"/>`+txt(.9,PL.d-1.0,'Skel (anslået) · 16,5 × 31 m = 511 m²',.42,'ttl','start');
- o+=dimH(0,PL.hx,HYp(9.0),'4,05',.36)+dimH(PL.hx+W,PL.w,HYp(9.0),'4,05',.36)+dimV(0,PL.hy,HXp(W)+1.6,'6,0 m',.36)+dimV(PL.hy+L,PL.d,HXp(W)+2.6,'13,0 m',.36);
+ o+=dimH(0,PL.hx,PL.hy+5,f1(PL.hx,2),.36)+dimH(PL.hx+W,PL.w,PL.hy+5,f1(PL.hx,2),.36)+dimV(0,PL.hy,PL.hx+W+1.6,'6,0 m',.36)+dimV(PL.hy+L,PL.d,PL.hx+W+2.6,f1(PL.d-PL.hy-L,1)+' m',.36);
  o+=northArrow(18.8,-4.8,1.1,25)+scaleBar(.5,32.4,10,2,.36);
  return o+'</svg>'}
 
@@ -472,7 +482,7 @@ function planSVG(f){
  WALLS[f].forEach(([x1,y1,x2,y2,t])=>{o+=x1==x2?`<rect class="wall" x="${x1-t/2}" y="${y1}" width="${t}" height="${y2-y1}"/>`:`<rect class="wall" x="${x1}" y="${y1-t/2}" width="${x2-x1}" height="${t}"/>`});
  OUT[f].concat(IN[f]).forEach(q=>o+=opening(q));
  o+=stairs(f);
- if(f=='s')o+=`<rect x="0" y="${L}" width="${W}" height="2.6" fill="none" stroke="var(--ink)" stroke-width=".03" stroke-dasharray=".2 .1"/>`+txt(W/2,L+.55,'Altan 8,4 × 2,6 m (+0,30)',.22,'mut')+`<rect x="${W}" y="${L+.2}" width="1.1" height="2.4" fill="none" stroke="var(--ink)" stroke-width=".02"/>`+txt(W+.55,L+2.95,'trappe ned',.2,'mut');
+ if(f=='s')o+=`<rect x="0" y="${L}" width="${W}" height="2.6" fill="none" stroke="var(--ink)" stroke-width=".03" stroke-dasharray=".2 .1"/>`+txt(W/2,L+.55,'Altan '+f1(W,1)+' × 2,6 m (+0,30)',.22,'mut')+`<rect x="${W}" y="${L+.2}" width="1.1" height="2.4" fill="none" stroke="var(--ink)" stroke-width=".02"/>`+txt(W+.55,L+2.95,'trappe ned',.2,'mut');
  if(f=='k')o+=`<rect x="-1" y="${L}" width="${W+2}" height="2.8" fill="none" stroke="var(--mut)" stroke-width=".02" stroke-dasharray=".15 .1"/>`+txt(W/2,L+.55,'Terrasse −2,72 (under altan)',.22,'mut');
  if(f=='t')o+=txt(-2.7,-1.85,'Grå: under 1,5 m frihøjde (tæller ikke i etagearealet)',.2,'mut','start');
  ROOMS[f].forEach(r=>{const [a,b,c,d]=inner(r),lp=r[5].lp||[(a+c)/2,(b+d)/2],sm=(c-a)<1.9||(d-b)<1.3;o+=txt(lp[0],lp[1],r[0],sm?.21:.32,'ttl')+txt(lp[0],lp[1]+(sm?.27:.38),f1(area(r))+' m²',sm?.18:.24,'mut')});
@@ -480,7 +490,7 @@ function planSVG(f){
   (OV[f]||[]).filter(q=>q.L==Lr).forEach(q=>{o+=poly(q.p,`ov ${Lr}${q.d?' d':''}`);if(q.t)o+=txt(q.tp[0],q.tp[1],q.t,.22,'','start')});
   if(Lr=='el')o+=elSyms(f);if(Lr=='var')o+=varSyms(f);
   SYM[f].filter(s=>s.L==Lr).forEach(s=>o+=sym(s))}
- if(layOn.has('mal')){o+=dimH(0,3.15,L+1.0,mm(3.15))+dimH(3.15,5.25,L+1.0,mm(2.1))+dimH(5.25,W,L+1.0,mm(3.15))+dimH(0,W,L+1.8,mm(W));o+=dimV(0,3.35,W+1.0,mm(3.35))+dimV(3.35,L,W+1.0,mm(L-3.35))+dimV(0,L,W+1.8,mm(L))}
+ if(layOn.has('mal')){o+=dimH(0,3.15,L+1.0,mm(3.15))+dimH(3.15,5.25,L+1.0,mm(2.1))+dimH(5.25,W,L+1.0,mm(W-5.25))+dimH(0,W,L+1.8,mm(W));o+=dimV(0,3.35,W+1.0,mm(3.35))+dimV(3.35,L,W+1.0,mm(L-3.35))+dimV(0,L,W+1.8,mm(L))}
  // terrænkoter ved hjørner
  o+=txt(-.15,-.2,'T ±0,00',.2,'mut','end')+txt(W+.15,-.2,'T ±0,00',.2,'mut','start')+txt(-.15,L+.35,'T −2,75',.2,'mut','end')+txt(-.15,L/2,'T −1,38',.2,'mut','end');
  if(f=='s')o+=`<path class="cl" d="M4.2 -2.3V-.3M4.2 ${L+.3}V${L+2.3}M-2.2 8H-.3M${W+.3} 8H${W+2.2}" stroke-width=".035"/>`+[[4.2,-2.5,'A'],[4.2,L+2.5,'A'],[-2.4,8,'B'],[W+2.4,8,'B']].map(([x,y,l])=>`<circle cx="${x}" cy="${y}" r=".28" class="sym" stroke="var(--red)"/>`+txt(x,y+.1,l,.28,'ttl')).join('');
@@ -544,7 +554,7 @@ function facadeSVG(side){
 /* ================= SNIT ================= */
 let curSec='A';
 function secA(){ // længdesnit u=4,2, vej til venstre
- let o=svgOpen('-4 -9.4 21.5 13.6');
+ let o=svgOpen('-4 -9.4 18.5 13.6');
  const pts=[];for(let s=-4;s<=17.5;s+=.25)pts.push([s,-Tp(PL.hy+s)]);
  o+=`<polygon class="earth" points="${pts.map(p=>p.join(',')).join(' ')} 17.5,4.2 -4,4.2"/>`;
  o+=`<polygon fill="var(--paper)" points="-.9,0 -.9,${-H.fnd+.1} ${L+.9},${-H.fnd+.1} ${L+.9},${H.drop}"/>`;
@@ -566,8 +576,8 @@ function secA(){ // længdesnit u=4,2, vej til venstre
  o+=`<rect x="${L-.25}" y="${-(H.sg+2.27)}" width=".25" height="2.25" fill="var(--paper)"/><rect x="${L-.18}" y="${-(H.sg+2.27)}" width=".08" height="2.25" class="gls"/>`;
  o+=`<rect x="0" y="${-(H.sg+2.15)}" width=".45" height="1.25" fill="var(--paper)"/><rect x=".15" y="${-(H.sg+2.15)}" width=".08" height="1.25" class="gls"/>`;
  // indervægge i snit
- [[3.35,H.ug,H.sg],[3.35,H.sg,H.tg],[3.35,H.tg,H.hb],[7.2,H.ug,H.sg],[8.4,H.tg,H.hb],[4.4,H.tg,H.hb]].forEach(([v,a,b])=>o+=`<rect x="${v-.06}" y="${-b}" width=".12" height="${b-a-.3}" class="cut"/>`);
- o+=`<rect x="7.14" y="${-(H.ug+2.2)}" width=".14" height="2.2" fill="var(--paper)"/><rect x="8.34" y="${-(H.tg+2.1)}" width=".14" height="2.1" fill="var(--paper)"/><rect x="3.29" y="${-(H.sg+2.1)}" width=".14" height="2.1" fill="var(--paper)"/>`;
+ [[3.35,H.ug,H.sg],[3.35,H.sg,H.tg],[3.35,H.tg,H.hb],[mv(7.2),H.ug,H.sg],[mv(8.4),H.tg,H.hb],[mv(4.4),H.tg,H.hb]].forEach(([v,a,b])=>o+=`<rect x="${v-.06}" y="${-b}" width=".12" height="${b-a-.3}" class="cut"/>`);
+ o+=`<rect x="${mv(7.2)-.06}" y="${-(H.ug+2.2)}" width=".14" height="2.2" fill="var(--paper)"/><rect x="${mv(8.4)-.06}" y="${-(H.tg+2.1)}" width=".14" height="2.1" fill="var(--paper)"/><rect x="3.29" y="${-(H.sg+2.1)}" width=".14" height="2.1" fill="var(--paper)"/>`;
  // altan + terrasse
  o+=`<rect x="${L}" y="${-H.sg-.02}" width="2.6" height=".16" fill="#3a3c40"/><rect x="${L+2.55}" y="${-H.sg}" width=".06" height="${H.sg+H.drop}" fill="#3a3c40"/><path d="M${L} ${-(H.sg+1.05)}H${L+2.6}V${-H.sg}" stroke="#3a3c40" stroke-width=".04" fill="none"/>`;
  o+=`<rect x="${L}" y="${H.drop-.03}" width="5" height=".1" class="terr"/><rect x="${L+.1}" y="${H.drop-.13}" width=".12" height=".12" class="fdrn"/>`;
@@ -578,15 +588,15 @@ function secA(){ // længdesnit u=4,2, vej til venstre
  o+=`<line x1=".25" x2="${L-.25}" y1="${-H.ug+.52}" y2="${-H.ug+.52}" stroke="var(--red)" stroke-width=".03" stroke-dasharray=".2 .08"/>`;
  [[-.5,-H.fnd-.2],[L+.5,-H.fnd-.2]].forEach(([x,y])=>o+=`<circle cx="${x}" cy="${y}" r=".1" fill="none" stroke="var(--drn)" stroke-width=".05"/>`);
  // rumnavne
- [[1.8,-1.6,'Teknik'],[5.3,-1.6,'Hal'],[9.6,-1.6,'Familierum'],[1.7,1.4,'Entré'],[7.7,1.4,'Køkken-alrum'],[1.7,4.5,'Værelse 3'],[6.3,4.5,'Gang'],[10.2,4.5,'Sovevær.'],[6,6.8,'Hanebåndsloft · VGV']].forEach(([u,h,n])=>o+=txt(u,-h,n,.3,'ttl'));
+ [[1.8,-1.6,'Teknik'],[mv(5.3),-1.6,'Hal'],[mv(9.6),-1.6,'Familierum'],[1.7,1.4,'Entré'],[mv(7.7),1.4,'Køkken-alrum'],[1.7,4.5,'Værelse 3'],[mv(6.3),4.5,'Gang'],[mv(10.4),4.5,'Sove'],[L/2,6.8,'Hanebåndsloft']].forEach(([u,h,n])=>o+=txt(u,-h,n,.3,'ttl'));
  const kx=L+3.4;[[0,'±0,00 terræn vej'],[-H.drop,'−2,75 terræn have'],[H.ug,'−2,60 gulv underetage'],[H.sg,'+0,30 gulv stue'],[H.tg,'+3,20 gulv tagetage'],[H.hb,'+5,65 loft'],[H.rid,'+8,00 kip'],[NIV,'−1,38 antaget niveauplan']].forEach(([h,l])=>o+=`<line class="ldr" x1="${L+.3}" x2="${kx+.3}" y1="${-h}" y2="${-h}"/>`+kote(kx,-h,l,.24));
  o+=`<line x1="-4" x2="${L+3}" y1="${-NIV}" y2="${-NIV}" stroke="var(--red)" stroke-width=".02" stroke-dasharray=".3 .15"/>`;
  const call=(x,y,tx,ty,s)=>`<line class="ldr" x1="${x}" y1="${y}" x2="${tx}" y2="${ty}"/>`+txt(tx-.05,ty+.1,s,.22,'','end');
  o+=call(-.1,1.5,-.6,1.0,'Vandtæt beton + 200 XPS')+call(-.5,3.3,-.6,2.6,'Omfangsdræn')+call(3,2.3,-.6,3.6,'Radonmembran + 300 EPS');
  o+=txt(-3.8,-8.8,'Længdesnit A–A',.48,'ttl','start')+txt(-3.8,-8.35,'Vej ← → have',.24,'mut','start')+scaleBar(-3.8,3.6,5,1,.26);
  return o+'</svg>'}
-function secB(){ // tværsnit v=8, set fra haven (vest til venstre)
- let o=svgOpen('-3.6 -9.4 17.6 13');const t=Tv(8);
+function secB(){ // tværsnit, set fra haven (vest til venstre)
+ let o=svgOpen('-3.6 -9.4 16.4 13');const t=Tv(mv(8));
  o+=`<rect x="-3.6" y="${-t}" width="17.6" height="${4+t}" class="earth"/><line x1="-3.6" x2="14" y1="${-t}" y2="${-t}" stroke="var(--ink)" stroke-width=".05"/>`;
  o+=`<line class="gw" x1="-3.6" x2="14" y1="${-t+1.2}" y2="${-t+1.2}"/>`;
  o+=`<rect x="0" y="${-H.rem}" width=".45" height="${H.rem-H.ug}" class="brk"/><rect x="${W-.45}" y="${-H.rem}" width=".45" height="${H.rem-H.ug}" class="brk"/>`;
@@ -608,8 +618,8 @@ function secB(){ // tværsnit v=8, set fra haven (vest til venstre)
  [[0,1],[W,-1]].forEach(([u,s])=>o+=`<path d="M${u-s*.1} ${-(H.tg+.7)}V${-(H.tg+2.3)}H${u+s*.9}" fill="none" stroke="var(--mut)" stroke-width=".03" stroke-dasharray=".1 .07"/>`);
  // vinduer i langsider (stue v=7,6 ligger tæt på — vis i underetage og stue)
  [[0,H.sg+.9,1.25],[W-.45,H.sg+.9,1.25],[0,H.ug+.9,1.25],[W-.45,H.ug+.9,1.25]].forEach(([u,z,h])=>o+=`<rect x="${u}" y="${-(z+h)}" width=".45" height="${h}" fill="var(--paper)"/><rect x="${u+.15}" y="${-(z+h)}" width=".08" height="${h}" class="gls"/>`);
- [[1.8,-1.6,'Værelse 4'],[6,-1.6,'Familierum'],[4.2,1.6,'Køkken-alrum'],[2.0,4.2,'Vær. 1'],[4.2,4.6,'Gang'],[6.4,4.2,'Vær. 2']].forEach(([u,h,n])=>o+=txt(u,-h,n,.3,'ttl'));
- const kx=W+2.2;[[t,'−1,83 terræn ved v = 8'],[H.ug,'−2,60 underetage'],[H.sg,'+0,30 stue'],[H.tg,'+3,20 tagetage'],[H.rem,'+3,80 tagfod'],[H.hb,'+5,65 loft'],[H.rid,'+8,00 kip']].forEach(([h,l])=>o+=`<line class="ldr" x1="${W+.4}" x2="${kx+.3}" y1="${-h}" y2="${-h}"/>`+kote(kx,-h,l,.24));
+ [[1.8,-1.6,'Værelse 4'],[mu(6),-1.6,'Familierum'],[4.2,1.6,'Køkken-alrum'],[2.0,4.2,'Vær. 1'],[4.2,4.6,'Gang'],[mu(6.2),4.2,'Vær. 2']].forEach(([u,h,n])=>o+=txt(u,-h,n,.3,'ttl'));
+ const kx=W+2.2;[[t,sgn(t)+' terræn ved snit'],[H.ug,'−2,60 underetage'],[H.sg,'+0,30 stue'],[H.tg,'+3,20 tagetage'],[H.rem,'+3,80 tagfod'],[H.hb,'+5,65 loft'],[H.rid,'+8,00 kip']].forEach(([h,l])=>o+=`<line class="ldr" x1="${W+.4}" x2="${kx+.3}" y1="${-h}" y2="${-h}"/>`+kote(kx,-h,l,.24));
  o+=txt(-3.4,-8.8,'Tværsnit B–B',.48,'ttl','start')+txt(-3.4,-8.35,'Set fra haven · vest ← → øst',.24,'mut','start')+scaleBar(-3.4,3.2,5,1,.26);
  return o+'</svg>'}
 
@@ -674,7 +684,7 @@ const KON=[
 $('konT').innerHTML=`<thead><tr><th>Bygningsdel</th><th>Udførelse</th><th>Krav / værdi</th></tr></thead><tbody>${KON.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody>`;
 
 /* ================= 3D-RUTER ================= */
-const L3=(u,v,h)=>[u-4.2,h,v-9.5], P3=(x,y,h)=>[x-8.25,h,y-15.5];
+const L3=(u,v,h)=>{const a=mu(u),b=mv(v);return [a+PL.hx-8.25,h,b+PL.hy-15.5]}, P3=(x,y,h)=>[x-8.25,h,y-15.5];
 const ROUTES=[
  {L:'var',r:.06,p:[P3(HXp(1.95),-2,-1.0),L3(1.95,0,-1.0),L3(1.95,.8,-1.0),L3(.95,.8,-1.6)]},
  {L:'kv',r:.05,p:[P3(HXp(2.55),-2,-1.2),L3(2.55,0,-1.2),L3(2.55,.7,-1.2),L3(2.0,1.15,-1.2)]},
@@ -740,8 +750,8 @@ $('brT').innerHTML=`<thead><tr><th>Krav</th><th class="n">Projekt</th><th>Græns
  chk('Trappe: stigning / 2s+g','18,1 / 63,3 cm','≤ 20 cm / 61–65 cm','ok')+
  chk('Deklaration 1943 om bebyggelse','Ikke læst','Skal læses på tinglysning.dk','mid')+
  `</tbody>`;
-$('verd').innerHTML=[['--red','Etageareal',f1(ETAGE,0)+' m² mod tilladt '+f1(MAXE,0)+' m²'],['--red','Etager','3 mod 1½ i kommuneplanrammen'],['--el','Højde','Afhænger af kommunens niveauplan'],['--ok','Afstande','4,05 m til skel og 6 m til vej']].map(([c,h,t])=>`<div style="--c:var(${c})"><b>${h}</b>${t}</div>`).join('');
-$('warnTxt').innerHTML=`<p><b>Som tegnet kan huset sandsynligvis ikke godkendes uden dispensation.</b> En underetage, der står frit mod haven, tæller som en etage efter BR18, fordi loftet ligger mere end 1,25 m over terræn. Den del af underetagen, hvor terrænet ligger mere end 1,25 m under loftet, tæller også med i etagearealet. Sammen med en fuld stue og en udnyttet tagetage giver det ${f1(ETAGE,0)} m² etageareal. Rammen tillader ${f1(MAXE,0)} m², hvilket stemmer med mæglerens "op til ca. 150 m²".</p><p><b>Hvad der kan ændres:</b> Gør huset ca. 6 × 10 m i stedet for 8,4 × 12 m. Så falder etagearealet til ca. 140 m² med samme 2½-plans princip, men der er stadig tre etager. Eller drop den fritlagte underetage og byg et rent 1½-plans hus med almindelig kælder, så længe kælderloftet ligger under 1,25 m over terræn. Det svarer til mæglerens beskrivelse. Det er under alle omstændigheder kommunen, der afgør sagen. Kommuneplanrammen er ikke direkte bindende for grundejeren uden lokalplan, men kommunen kan bruge den i sin helhedsvurdering og i yderste fald nedlægge forbud.</p><p>Før der kan bygges, mangler der også landinspektøropmåling, geoteknisk rapport med grundvandspejling, statik, energiramme og klimaberegning (LCA). Afløb skal laves af en autoriseret kloakmester, vand og varme af en autoriseret VVS'er og el af en autoriseret el-installatør.</p>`;
+$('verd').innerHTML=[[ETAGE<=MAXE?'--ok':'--red','Etageareal',f1(ETAGE,0)+' m² mod tilladt '+f1(MAXE,0)+' m²'],['--red','Etager','3 mod 1½ i kommuneplanrammen'],['--el','Højde','Afhænger af kommunens niveauplan'],['--ok','Afstande',f1(PL.hx,2)+' m til skel og 6 m til vej']].map(([c,h,t])=>`<div style="--c:var(${c})"><b>${h}</b>${t}</div>`).join('');
+$('warnTxt').innerHTML=`<p><b>Huset er gjort mindre, så etagearealet holder sig under 30 %.</b> Det er nu 7,2 × 8,9 m i stedet for 8,4 × 12 m. Trappekernen er bevaret, mens østsiden og havesiden er skåret ned. Efter BR18's regler giver det ${f1(ETAGE,0)} m² etageareal mod tilladt ${f1(MAXE,0)} m².</p><p><b>Tilbage står etageantallet.</b> En underetage, der står frit mod haven, tæller stadig som en etage, fordi loftet ligger mere end 1,25 m over terræn. Huset har altså 3 etager, hvor rammen siger 1½. Det kræver kommunens accept. Rammen er ikke direkte bindende uden lokalplan, men kommunen kan bruge den i sin helhedsvurdering og i yderste fald nedlægge forbud. Højden afhænger af, hvilket niveauplan kommunen fastsætter.</p><p>Før der kan bygges, mangler der også landinspektøropmåling, geoteknisk rapport med grundvandspejling, statik, energiramme og klimaberegning (LCA), samt autoriserede kloak-, VVS- og el-installatører.</p>`;
 
 /* ================= UI ================= */
 $('sitL').innerHTML=LAYERS.slice(2).filter(l=>l[0]!='vv').map(([k,n])=>`<label class="chip"><input type="checkbox" id="sl-${k}" ${siteOn.has(k)?'checked':''}><i style="background:var(${LCOL[k]})"></i>${n}</label>`).join('');
@@ -805,9 +815,9 @@ function init3D(){
  [[19.5,7.3,2.6,9,6.5],[-2,13.5,3.2,9,7]].forEach(([x,y,w,d,h])=>{const [wx,,wz]=P3(x,y,0);bx(w,h,d,gNab,site,wx,terrH(wx,wz)+h/2-1,wz)});
  [[2.5,26.5,2.2],[11.8,27.3,2.4],[14.2,21.5,1.5],[1.6,21.8,1.4]].forEach(([x,y,r])=>{const [wx,,wz]=P3(x,y,0),g0=terrH(wx,wz);mesh(new THREE.CylinderGeometry(.13,.18,2.2,8),gTrunk,site,wx,g0+1.1,wz);mesh(new THREE.SphereGeometry(r*.85,14,10),gTree,site,wx,g0+2.2+r*.6,wz)});
  // terrasse
- bx(W+2,.1,5,mat({color:0x9a9289},GM),site,0,-H.drop+.0,L-9.5+2.5);
+ bx(W+2,.1,5,mat({color:0x9a9289},GM),site,PL.hx+W/2-8.25,-H.drop,PL.hy+L-15.5+2.5);
  // HUS: vægge (tegl), sokkel, gavltrekanter
- const hx=0,hz=-3.5; // husets midte i verden (u=4,2, v=6)
+ const hx=PL.hx+W/2-8.25,hz=PL.hy+L/2-15.5; // husets midte i verden (u=4,2, v=6)
  bx(W,H.rem-H.fnd,L,brickM(11,7),house,hx,(H.rem+H.fnd)/2,hz);
  {const sh=new THREE.Shape();sh.moveTo(-W/2,0);sh.lineTo(W/2,0);sh.lineTo(0,H.rid-H.rem);sh.lineTo(-W/2,0);const g=new THREE.ExtrudeGeometry(sh,{depth:L,bevelEnabled:false});const t=brickT.clone();t.needsUpdate=true;t.repeat.set(1,1);const m=mat({map:t});mesh(g,m,house,hx,H.rem,hz-L/2)}
  // tag: to flader, sort glaseret tegl
@@ -816,7 +826,7 @@ function init3D(){
   bx(.32,.22,L+2*H.ovG,mat({color:0x141416}),house,hx,H.rid+.2,hz);
   [-1,1].forEach(s=>bx(.12,.16,L+2*H.ovG,mat({color:0xd7dbe0}),house,hx+s*(W/2+H.ovE),H.eav-.05,hz))}
  // facadeplacering (lokal front vender mod −z)
- const place=(g,face,along,off)=>{const p={N:[along-4.2,-9.5-off,0],S:[along-4.2,2.5+off,Math.PI],W:[-4.2-off,along-9.5,Math.PI/2],E:[4.2+off,along-9.5,-Math.PI/2]}[face];g.position.set(p[0],0,p[1]);g.rotation.y=p[2];house.add(g)};
+ const X0=PL.hx-8.25,Z0=PL.hy-15.5;const place=(g,face,along,off)=>{const p={N:[along+X0,Z0-off,0],S:[along+X0,Z0+L+off,Math.PI],W:[X0-off,along+Z0,Math.PI/2],E:[X0+W+off,along+Z0,-Math.PI/2]}[face];g.position.set(p[0],0,p[1]);g.rotation.y=p[2];house.add(g)};
  const faceOf=o=>o.o=='h'?(o.y==0?'N':'S'):(o.x==0?'W':'E');
  const alongOf=o=>o.o=='h'?o.x:o.y;
  const winG=(w,h,yc,kind)=>{const g=new THREE.Group();
@@ -835,9 +845,9 @@ function init3D(){
    const ww=winG(1.0,1.1,4.53,'win');ww.position.z=-front;g.add(ww);place(g,faceOf(o),alongOf(o),0)}
  });
  // altan og trappe
- {const zA=2.5;bx(W,.12,2.6,mWood,house,0,H.sg-.04,zA+1.3);[[-W/2+.1,zA+2.5],[0,zA+2.5],[W/2-.1,zA+2.5]].forEach(([x,z])=>bx(.1,H.sg+H.drop,.1,mSteel,house,x,(H.sg-H.drop)/2,z));
-  bx(W,.05,.05,mSteel,house,0,H.sg+1.05,zA+2.58);[-W/2,W/2].forEach(x=>bx(.05,.05,2.6,mSteel,house,x,H.sg+1.05,zA+1.3));
-  for(let i=0;i<16;i++){const y=H.sg-(i+1)*(H.sg+H.drop)/16;bx(1.0,.05,.27,mWood,house,W/2+.55,y,zA+.35+i*.25)}}
+ {const zA=PL.hy+L-15.5,xc=PL.hx+W/2-8.25;bx(W,.12,2.6,mWood,house,xc,H.sg-.04,zA+1.3);[[-W/2+.1,zA+2.5],[0,zA+2.5],[W/2-.1,zA+2.5]].forEach(([x,z])=>bx(.1,H.sg+H.drop,.1,mSteel,house,xc+x,(H.sg-H.drop)/2,z));
+  bx(W,.05,.05,mSteel,house,xc,H.sg+1.05,zA+2.58);[-W/2,W/2].forEach(x=>bx(.05,.05,2.6,mSteel,house,xc+x,H.sg+1.05,zA+1.3));
+  for(let i=0;i<16;i++){const y=H.sg-(i+1)*(H.sg+H.drop)/16;bx(1.0,.05,.27,mWood,house,xc+W/2+.55,y,zA+.35+i*.25)}}
  // røntgen
  const xr=new THREE.Group();pipes.add(xr);
  {const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W,H.rem-H.fnd,L)),new THREE.LineBasicMaterial({color:0x777777}));e.position.set(hx,(H.rem+H.fnd)/2,hz);xr.add(e)}
