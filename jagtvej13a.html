@@ -61,7 +61,7 @@ button:focus-visible,input:focus-visible+span{outline:2px solid var(--red);outli
  <div class="w">
   <a class="back" href="index.html">← Bolig Tracker</a>
   <h1>Nyt hus på Jagtvej 13A, Hillerød</h1>
-  <p>Det gamle hus fra 1946 rives ned. I stedet kommer et kompakt gavlhus på 7,2 × 8,9 m i røde sten med sort glaseret tegltag og hvide bondehusvinduer, med gavlen mod vejen. Huset har 2½ plan, og underetagen er fritlagt mod haven, der ligger lavere end vejen.</p>
+  <p>Det gamle hus fra 1946 rives ned. I stedet kommer et gavlhus på 8,4 × 8,9 m i røde sten med sort glaseret tegltag og hvide bondehusvinduer, med gavlen mod vejen. Huset har 2½ plan, og underetagen er fritlagt mod haven, der ligger lavere end vejen.</p>
   <ul class="kpi" id="kpi"></ul>
  </div>
  <div id="v3d">
@@ -176,7 +176,7 @@ svg .mut{fill:var(--mut)}
 
 <section id="situation"><div class="w">
  <h2>Situationsplan</h2>
- <p class="lead">Huset ligger midt på grunden med 6 m forhave og cirka 16 m have bag huset. Haven vender mod syd-sydøst. Højdekurverne viser det anslåede fald fra vejen ned mod haven.</p>
+ <p class="lead">Huset ligger midt på grunden med 6 m forhave og cirka 16 m have bag huset. Terrænet langs huset holdes højt og går via støttemure ned til haven ved husets sidste 1,8 m. Haven vender mod syd-sydøst. Højdekurverne viser det anslåede fald fra vejen ned mod haven.</p>
  <div class="bar" id="sitL"></div>
  <div class="zb"><button class="b" data-z="sitS">+</button><button class="b" data-zo="sitS">−</button></div>
  <div class="sheet" id="sitS"></div>
@@ -269,12 +269,14 @@ footer a{color:inherit}
 /* ================= DATAMODEL =================
    Lokal husplan: u = tværs (0 = vest/indkørsel, 8,4 = øst), v = langs (0 = vejgavl, 12 = havegavl).
    Koter i meter relativt til terræn ved vejgavlen (±0,00). */
-const W0=8.4,L0=12,W=7.2,L=8.9,TW=.45;
+const W0=8.4,L0=12,W=8.4,L=8.9,TW=.45;
 const mu=u=>u<=5.25?u:5.25+(u-5.25)*(W-5.25)/(W0-5.25), mv=v=>v<=3.35?v:3.35+(v-3.35)*(L-3.35)/(L0-3.35);
 const H={sg:.30,tg:3.20,ug:-2.60,rem:3.80,eav:3.45,rid:8.00,hb:5.65,ovE:.35,ovG:.15,drop:2.75,fnd:-3.20};
-const PL={w:16.5,d:31,hx:(16.5-7.2)/2,hy:6.0};
-const Tv=v=>v<=0?0:v>=L?-H.drop:-H.drop*v/L;                 // terræn langs huset
-const Tp=y=>y<=PL.hy?0:y<=PL.hy+L?-H.drop*(y-PL.hy)/L:-H.drop-(y-PL.hy-L)*.03; // terræn på grunden
+const PL={w:16.5,d:31,hx:(16.5-8.4)/2,hy:6.0};
+// Reguleret terræn: højt langs huset de første 80 %, derefter støttemur ned til haven (−2,75)
+const VR=.8*L, TR=-1.2;
+const Tp=y=>y<=PL.hy?0:y<=PL.hy+VR?TR*(y-PL.hy)/VR:y<=PL.hy+L+4?-H.drop:-H.drop-(y-PL.hy-L-4)*.03;
+const Tv=v=>Tp(PL.hy+v);
 const NIV=(Tv(0)+Tv(L))/2; // antaget niveauplan = gennemsnit
 const $=id=>document.getElementById(id);
 const f1=(n,d=1)=>n.toLocaleString('da-DK',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -391,7 +393,7 @@ function siteSVG(){
  // nabohuse (skitse)
  o+=`<rect x="18.2" y="2.8" width="2.6" height="9" class="nab"/>`+txt(19.5,13,'Nr. 11',.42,'mut')+`<rect x="-3.6" y="9" width="3.2" height="9" class="nab"/>`+txt(-2,19,'Nr. 13B',.42,'mut');
  // højdekurver
- for(let z=-.5;z>=-3.01;z-=.5){const y=z>=-H.drop?PL.hy+L*(-z/H.drop):PL.hy+L+(-z-H.drop)/.03;if(y<PL.d)o+=`<line class="cont" x1="0" x2="${PL.w}" y1="${y}" y2="${y}"/>`+txt(PL.w-.25,y-.12,sgn(z),.36,'mut','end')}
+ for(let z=-.5;z>=-3.01;z-=.5){let y=0;while(y<PL.d&&Tp(y)>z)y+=.05;if(y<PL.d&&Math.abs(Tp(y)-z)<.3)o+=`<line class="cont" x1="0" x2="${PL.w}" y1="${y}" y2="${y}"/>`+txt(PL.w-.25,y-.12,sgn(z),.36,'mut','end')}
  o+=`<rect x="0" y="0" width=".6" height="${PL.d}" class="hedge"/><rect x="${PL.w-.6}" y="0" width=".6" height="${PL.d}" class="hedge"/><rect x="0" y="${PL.d-.6}" width="${PL.w}" height=".6" class="hedge"/>`;
  const [px,py,pw,ph]=SITE.park;o+=`<rect x="${px}" y="${py}" width="${pw}" height="${ph}" class="grav"/><line x1="${px+pw/2}" x2="${px+pw/2}" y1="${py+.3}" y2="${py+ph-.3}" stroke="var(--mut)" stroke-width=".05"/>`+txt(px+pw/2,py+ph/2+.15,'2 P-pladser',.42);
  o+=`<rect x=".6" y="${PL.hy}" width="${PL.hx-.9}" height="3.2" class="grav"/>`+txt(1.95,PL.hy+1.8,'Sti',.38,'mut');
@@ -413,6 +415,7 @@ function siteSVG(){
  if(siteOn.has('rv')){o+=`<circle cx="${SITE.skelR[0]}" cy="${SITE.skelR[1]}" r=".42" class="sym rv"/>`;const [fx,fy,fw,fh]=SITE.forsink;o+=`<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" fill="color-mix(in srgb,var(--rv) 25%,transparent)" stroke="var(--rv)" stroke-width=".06"/>`+txt(fx+fw/2,fy+fh+.55,'Forsinkelse',.34)}
  if(siteOn.has('el'))o+=`<rect x="${SITE.kabelskab[0]-.35}" y="${SITE.kabelskab[1]-.2}" width=".7" height=".4" class="fel"/><rect x="6.3" y="1.0" width=".4" height=".4" class="fel"/>`+txt(6.85,1.35,'Lader',.32,'','start');
  if(siteOn.has('drn'))o+=`<circle cx="${HXp(W+.6)}" cy="${HYp(L+.6)}" r=".35" class="fdrn"/>`;
+ {const yS=PL.hy+VR;o+=`<rect x=".6" y="${yS-.12}" width="${PL.hx-.6}" height=".25" fill="var(--mut)"/><rect x="${PL.hx+W}" y="${yS-.12}" width="${PL.w-PL.hx-W-.6}" height=".25" fill="var(--mut)"/>`+txt(.9,yS-.35,'Støttemur 1,55 m',.32,'','start')+`<rect x="${PL.hx+W+.3}" y="${yS}" width="1.1" height="2.2" class="terr"/>`+txt(PL.hx+W+.85,yS+2.6,'trappe',.28,'mut')}
  o+=`<rect x="0" y="0" width="${PL.w}" height="${PL.d}" class="skel"/>`+txt(.9,PL.d-1.0,'Skel (anslået) · 16,5 × 31 m = 511 m²',.42,'ttl','start');
  o+=dimH(0,PL.hx,PL.hy+5,f1(PL.hx,2),.36)+dimH(PL.hx+W,PL.w,PL.hy+5,f1(PL.hx,2),.36)+dimV(0,PL.hy,PL.hx+W+1.6,'6,0 m',.36)+dimV(PL.hy+L,PL.d,PL.hx+W+2.6,f1(PL.d-PL.hy-L,1)+' m',.36);
  o+=northArrow(18.8,-4.8,1.1,25)+scaleBar(.5,32.4,10,2,.36);
@@ -492,7 +495,7 @@ function planSVG(f){
   SYM[f].filter(s=>s.L==Lr).forEach(s=>o+=sym(s))}
  if(layOn.has('mal')){o+=dimH(0,3.15,L+1.0,mm(3.15))+dimH(3.15,5.25,L+1.0,mm(2.1))+dimH(5.25,W,L+1.0,mm(W-5.25))+dimH(0,W,L+1.8,mm(W));o+=dimV(0,3.35,W+1.0,mm(3.35))+dimV(3.35,L,W+1.0,mm(L-3.35))+dimV(0,L,W+1.8,mm(L))}
  // terrænkoter ved hjørner
- o+=txt(-.15,-.2,'T ±0,00',.2,'mut','end')+txt(W+.15,-.2,'T ±0,00',.2,'mut','start')+txt(-.15,L+.35,'T −2,75',.2,'mut','end')+txt(-.15,L/2,'T −1,38',.2,'mut','end');
+ o+=txt(-.15,-.2,'T ±0,00',.2,'mut','end')+txt(W+.15,-.2,'T ±0,00',.2,'mut','start')+txt(-.15,L+.35,'T −2,75',.2,'mut','end')+txt(-.15,VR,'T −1,20 / støttemur',.2,'mut','end');
  if(f=='s')o+=`<path class="cl" d="M4.2 -2.3V-.3M4.2 ${L+.3}V${L+2.3}M-2.2 8H-.3M${W+.3} 8H${W+2.2}" stroke-width=".035"/>`+[[4.2,-2.5,'A'],[4.2,L+2.5,'A'],[-2.4,8,'B'],[W+2.4,8,'B']].map(([x,y,l])=>`<circle cx="${x}" cy="${y}" r=".28" class="sym" stroke="var(--red)"/>`+txt(x,y+.1,l,.28,'ttl')).join('');
  o+=txt(-2.7,-2.9,FLN[f],.5,'ttl','start')+txt(-2.7,-2.45,'Gulv '+sgn(FLK[f])+' · vej mod nord-nordvest (op) · mål i mm',.22,'mut','start');
  o+=northArrow(W+2.4,-2.6,.8,25)+scaleBar(0,L+2.7,5,1,.26);
@@ -625,8 +628,8 @@ function secB(){ // tværsnit, set fra haven (vest til venstre)
 
 /* ================= AREALER OG PLANTJEK ================= */
 const GROSS=W*L;
-const vCut=L*1.25/H.drop;                      // fra denne v ligger terræn > 1,25 m under underetagens loft (±0,00)
-const ugCount=W*Math.max(0,L-vCut);            // BR18 § 455 stk. 3 nr. 1
+let expo=0;for(let v=0;v<L;v+=.01)if(Tv(v+.005)<-1.25)expo+=.01;
+const ugCount=W*expo;            // BR18 § 455 stk. 3 nr. 1
 const z15=H.tg+1.5,d15=z15-(H.rem+.15),ttCount=(W-2*d15)*(L+2*H.ovG);
 const ETAGE=ugCount+GROSS+ttCount,GRUND=511,MAXE=.30*GRUND;
 const ridgeNiv=H.rid-NIV, ridgeVej=H.rid, remNiv=H.rem-NIV;
@@ -640,7 +643,7 @@ const FACTS=[
  ['--kv','Jord og vand',['Underlag: moræneler. Grundvand ifølge modeldata gennemsnitligt ca. 1,2 m under terræn (interval 0,4–2 m).','Området har drikkevandsinteresser og er klassificeret som lettere forurenet. Jord, der køres bort, skal anmeldes og analyseres.','Radonrisiko: middel.']],
  ['--afl','Forsyning',['Fjernvarme fra Hillerød Varme. Vand fra privat vandforsyning. Kloak: offentlig (i dag fælleskloak).','Hillerød Kommune har vedtaget obligatorisk separatkloakering. Grundejere kan få påbud om at separere, hvis området kommer med i en senere spildevandsplan.']],
  ['--var','Det gamle hus',['Ydervægge i mursten. BBR angiver fibercementtag med asbest. Der er brændeovn.','Kælderen på 72 m² skal brydes op og fjernes. Udgravningen til det nye hus dækker det meste af det gamle fodaftryk.']],
- ['--grn','Anslået af mig',['Grundens form: 16,5 m mod vej × 31 m i dybden, ud fra kortets bygningsplacering og arealet på 511 m².','Terræn: fald på ca. 2,75 m fra vejgavl til havegavl. Det bygger på dine oplysninger og på salgsfotoet, hvor kælderen står frit mod haven. Begge dele skal måles op af en landinspektør.']]
+ ['--grn','Anslået af mig',['Grundens form: 16,5 m mod vej × 31 m i dybden, ud fra kortets bygningsplacering og arealet på 511 m².','Terræn: fald på ca. 2,75 m fra vejgavl til havegavl. Det bygger på dine oplysninger og på salgsfotoet, hvor kælderen står frit mod haven. Terrænet ved husets sider er tegnet reguleret op til −1,20 m med støttemur, så kun de sidste 20 % af underetagen står frit. Begge dele skal måles op af en landinspektør.']]
 ];
 $('factC').innerHTML=FACTS.map(([c,h,l])=>`<div class="card" style="--c:var(${c})"><h3>${h}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
 
@@ -751,7 +754,7 @@ $('brT').innerHTML=`<thead><tr><th>Krav</th><th class="n">Projekt</th><th>Græns
  chk('Deklaration 1943 om bebyggelse','Ikke læst','Skal læses på tinglysning.dk','mid')+
  `</tbody>`;
 $('verd').innerHTML=[[ETAGE<=MAXE?'--ok':'--red','Etageareal',f1(ETAGE,0)+' m² mod tilladt '+f1(MAXE,0)+' m²'],['--red','Etager','3 mod 1½ i kommuneplanrammen'],['--el','Højde','Afhænger af kommunens niveauplan'],['--ok','Afstande',f1(PL.hx,2)+' m til skel og 6 m til vej']].map(([c,h,t])=>`<div style="--c:var(${c})"><b>${h}</b>${t}</div>`).join('');
-$('warnTxt').innerHTML=`<p><b>Huset er gjort mindre, så etagearealet holder sig under 30 %.</b> Det er nu 7,2 × 8,9 m i stedet for 8,4 × 12 m. Trappekernen er bevaret, mens østsiden og havesiden er skåret ned. Efter BR18's regler giver det ${f1(ETAGE,0)} m² etageareal mod tilladt ${f1(MAXE,0)} m².</p><p><b>Tilbage står etageantallet.</b> En underetage, der står frit mod haven, tæller stadig som en etage, fordi loftet ligger mere end 1,25 m over terræn. Huset har altså 3 etager, hvor rammen siger 1½. Det kræver kommunens accept. Rammen er ikke direkte bindende uden lokalplan, men kommunen kan bruge den i sin helhedsvurdering og i yderste fald nedlægge forbud. Højden afhænger af, hvilket niveauplan kommunen fastsætter.</p><p>Før der kan bygges, mangler der også landinspektøropmåling, geoteknisk rapport med grundvandspejling, statik, energiramme og klimaberegning (LCA), samt autoriserede kloak-, VVS- og el-installatører.</p>`;
+$('warnTxt').innerHTML=`<p><b>Huset er 8,4 × 8,9 m og holder sig under 30 %.</b> Terrænet langs husets sider holdes højt i de første 80 % af husets længde. Derefter går det via støttemure ned til haven. Kun den sidste del af underetagen mod haven står derfor mere end 1,25 m frit, og kun den tæller med i etagearealet: ${f1(ugCount,0)} m². I alt bliver det ${f1(ETAGE,0)} m² etageareal mod tilladt ${f1(MAXE,0)} m², mens huset har omkring ${f1(GROSS*3,0)} m² brutto på tre plan.</p><p><b>Forbehold:</b> BR18 måler højder fra naturligt terræn. Om kommunen regner underetagens areal ud fra det regulerede terræn eller det naturlige, skal afklares. Regnet fra det naturlige terræn tæller cirka 55 % af underetagen, og så bliver etagearealet for stort igen. Underetagen tæller desuden stadig som en etage, så huset har 3 etager, hvor rammen siger 1½. Begge dele bør tages op på et forhåndsmøde med kommunen. Terrænregulering over ±0,5 m kræver typisk også kommunens accept.</p><p>Før der kan bygges, mangler der landinspektøropmåling, geoteknisk rapport med grundvandspejling, statik, energiramme og klimaberegning (LCA), samt autoriserede kloak-, VVS- og el-installatører.</p>`;
 
 /* ================= UI ================= */
 $('sitL').innerHTML=LAYERS.slice(2).filter(l=>l[0]!='vv').map(([k,n])=>`<label class="chip"><input type="checkbox" id="sl-${k}" ${siteOn.has(k)?'checked':''}><i style="background:var(${LCOL[k]})"></i>${n}</label>`).join('');
@@ -814,6 +817,8 @@ function init3D(){
  {const [sx,sy,sw,sh]=SITE.shed,[wx,,wz]=P3(sx+sw/2,sy+sh/2,0);bx(sw,2.1,sh,mat({color:0x3c3a37},GM),site,wx,1.05,wz)}
  [[19.5,7.3,2.6,9,6.5],[-2,13.5,3.2,9,7]].forEach(([x,y,w,d,h])=>{const [wx,,wz]=P3(x,y,0);bx(w,h,d,gNab,site,wx,terrH(wx,wz)+h/2-1,wz)});
  [[2.5,26.5,2.2],[11.8,27.3,2.4],[14.2,21.5,1.5],[1.6,21.8,1.4]].forEach(([x,y,r])=>{const [wx,,wz]=P3(x,y,0),g0=terrH(wx,wz);mesh(new THREE.CylinderGeometry(.13,.18,2.2,8),gTrunk,site,wx,g0+1.1,wz);mesh(new THREE.SphereGeometry(r*.85,14,10),gTree,site,wx,g0+2.2+r*.6,wz)});
+ // støttemure ved overgangen til haven
+ {const zS=PL.hy+VR-15.5;bx(PL.hx-.6,1.6,.25,mat({color:0x8f8b86},GM),site,(.6+PL.hx)/2-8.25,-H.drop+.8,zS);bx(PL.w-PL.hx-W-.6,1.6,.25,mat({color:0x8f8b86},GM),site,(PL.hx+W+PL.w-.6)/2-8.25,-H.drop+.8,zS)}
  // terrasse
  bx(W+2,.1,5,mat({color:0x9a9289},GM),site,PL.hx+W/2-8.25,-H.drop,PL.hy+L-15.5+2.5);
  // HUS: vægge (tegl), sokkel, gavltrekanter
