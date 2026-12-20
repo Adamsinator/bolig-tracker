@@ -380,7 +380,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 function commit(mut,label){hist.push(clone(S));if(hist.length>80)hist.shift();fut=[];mut(S);changed(label)}
 let tourOn=false;
 let miniDirty=true;
-function changed(){miniDirty=true;if(!tourOn){try{localStorage.setItem('vsState',JSON.stringify(S))}catch(e){}if(typeof autosaveHouse=='function')autosaveHouse()}syncUI();rebuild()}
+function changed(){miniDirty=true;if(S.roof=='flad'&&S.fl==1.5){S.fl=2;setTimeout(()=>toast('Fladt tag har ingen tagetage – huset er gjort til 2 plan'),0)}if(!tourOn){try{localStorage.setItem('vsState',JSON.stringify(S))}catch(e){}if(typeof autosaveHouse=='function')autosaveHouse()}syncUI();rebuild()}
 $('bUndo').onclick=()=>{if(!hist.length)return;fut.push(clone(S));S=hist.pop();changed();toast('Fortrudt','ok')};
 $('bRedo').onclick=()=>{if(!fut.length)return;hist.push(clone(S));S=fut.pop();changed()};
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'&&e.shiftKey&&document.activeElement.tagName!='INPUT'){e.preventDefault();$('bRedo').click();return}if((e.ctrlKey||e.metaKey)&&e.key=='z'&&document.activeElement.tagName!='INPUT'){e.preventDefault();$('bUndo').click()}if((e.ctrlKey||e.metaKey)&&e.key=='y'){e.preventDefault();$('bRedo').click()}});
@@ -1117,7 +1117,7 @@ function priceUI(){const P=priceEst(),B0=bebyg(),D=dims(),pv=S.pv?pvCalc():null;
  <table class="ptab">${P.lines.map(l=>`<tr><td>${l[0]}</td><td>${kr(l[1])}–${kr(l[2])}</td></tr>`).join('')}</table>
  <table class="ptab"><tr><td>Etageareal</td><td>${f1(B0.e,0)} m²</td></tr><tr><td>Bebyggelse</td><td>${f1(B0.pct,0)} % af ${f1(B0.area,0)} m²</td></tr><tr><td>Kiphøjde</td><td>${f1(D.top,1)} m</td></tr>${pv&&pv.n?`<tr><td>Solceller</td><td>${pv.kwh.toLocaleString('da-DK')} kWh/år</td></tr>`:''}</table>`}
 function syncUI(lite){statsUI(lite);$('kldTxt').textContent={ingen:'',lukket:'Kælder under hele huset uden vinduer – til teknik, vask og opbevaring. Tæller ikke med i etagearealet.',lys:'Kælder med vinduer i lyskasser, så der kommer dagslys ned. Tæller normalt ikke med i etagearealet.',fritlagt:'Underetage med vinduer og dør direkte ud til haven, som ligger lavere. Den fritlagte del tæller med i etagearealet og som en etage.'}[S.kaelder||'ingen'];document.querySelectorAll('#panel [id]').forEach(el=>el._sync&&el._sync());[...$('gal').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==S.tpl));$('kvN').textContent=S.dorm;$('cChim').checked=!!S.chim;$('cPv').checked=!!S.pv;$('pvRow').style.display=S.pv?'':'none';$('cUd').checked=!!S.udestue;$('cAn').checked=!!S.anneks;$('cPool').checked=!!S.pool;pvUI();if(!lite&&$('secPrice').open)priceUI();$('bUndo').disabled=!hist.length;$('bRedo').disabled=!fut.length;$('cPano').checked=!!S.pano;cntUI();badges();fbarUI();if(curView=='plan')drawPlan()}
-let lastNotes='';function rebuild(){if(R3){R3.build();const n=R3.notes().join('|');if(n&&n!=lastNotes)R3.notes().forEach(t=>toast(t));lastNotes=n}else{const n=genOpen().notes;n.forEach(t=>toast(t))}}
+let lastNotes='';function rebuild(){if(S.roof=='flad'&&S.fl==1.5)S.fl=2;if(R3){R3.build();const n=R3.notes().join('|');if(n&&n!=lastNotes)R3.notes().forEach(t=>toast(t));lastNotes=n}else{const n=genOpen().notes;n.forEach(t=>toast(t))}}
 
 /* ---- del, billede ---- */
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const i=$('shareUrl');i.focus();i.select();return document.execCommand('copy')}catch(e2){return false}}}
