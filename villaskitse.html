@@ -558,7 +558,7 @@ const kr=v=>v>=1e6?f1(v/1e6,v>=1e7?1:2).replace(/,?0+$/,'')+' mio. kr.':Math.rou
 let R3=null;
 function init3D(){
  if(!window.THREE){$('loading').textContent='3D kunne ikke indlæses.';return}
- const cv=$('cv');let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance',logarithmicDepthBuffer:true})}catch(e){$('loading').textContent='Din browser understøtter ikke WebGL. Plantegningen virker stadig.';return}
+ const cv=$('cv');let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){$('loading').textContent='Din browser understøtter ikke WebGL. Plantegningen virker stadig.';return}
  $('loading').remove();
  const COARSE=matchMedia('(pointer:coarse)').matches;R.setPixelRatio(Math.min(devicePixelRatio,COARSE?1.5:1.75));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.physicallyCorrectLights=false;
  let dirty=3;const req=()=>{dirty=3;R.shadowMap.needsUpdate=true};const reqCam=()=>{dirty=Math.max(dirty,1)};
@@ -706,7 +706,7 @@ function init3D(){
   const legs=(x,z,a,b,h,m)=>[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([p,q])=>box(.05,h,.05,m,g,x+p*(a/2-.06),y+h/2,z+q*(b/2-.06)));
   const lamp=(x,z,hh=2.35)=>{const top=2.6,cl=Math.max(.05,top-hh-.04);add(new THREE.CylinderGeometry(.22,.26,.08,16),mLampShade,g,x,y+hh,z,false);add(new THREE.CylinderGeometry(.006,.006,cl,4),C(0x333333),g,x,y+hh+.04+cl/2,z,false)};
   const plant=(x,z)=>{add(new THREE.CylinderGeometry(.16,.12,.32,10),C(0xc9b8a0),g,x,y+.16,z);add(new THREE.IcosahedronGeometry(.32,1),C(0x4f7f35),g,x,y+.62,z)};
-  const rug=(x,z,a,b,c)=>box(a,.012,b,C(c),g,x,y+.008,z,false);
+  const rug=(x,z,a,b,c)=>box(a,.012,b,C(c),g,x,y+.026,z,false);
   const chair=(x,z,rot,m)=>{const cg=new THREE.Group();box(.44,.05,.44,m,cg,0,.45,0);box(.44,.45,.05,m,cg,0,.7,-.2);[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([p,q])=>box(.04,.45,.04,m,cg,p*.19,.225,q*.19));cg.position.set(x,y,z);cg.rotation.y=rot;g.add(cg)};
   if(/Stue|Kælderstue|Alrum|Hobby/.test(n)&&!/Køkken/.test(n)){const sw=Math.min(2.4,w*.6),sz=r.z1-.75,sofa=C(0x6f7f86),cu=C(0x86979e);
    rug(cx,sz-1.15,Math.min(3,w*.72),2.2,0xcdbb9b);box(sw,.4,.9,sofa,g,cx,y+.2,sz);box(sw,.45,.2,sofa,g,cx,y+.62,sz+.35);[-1,1].forEach(a=>box(.2,.6,.9,sofa,g,cx+a*(sw/2-.1),y+.3,sz));
