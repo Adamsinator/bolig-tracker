@@ -331,17 +331,24 @@ function etageareal(st=S){const D=dims(st),fp=st.w*st.d;let e=fp;
 let R3=null;
 function init3D(){
  if(!window.THREE){$('loading').textContent='3D kunne ikke indlæses.';return}
- const cv=$('cv');let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true})}catch(e){$('loading').textContent='Din browser understøtter ikke WebGL. Plantegningen virker stadig.';return}
+ const cv=$('cv');let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){$('loading').textContent='Din browser understøtter ikke WebGL. Plantegningen virker stadig.';return}
  $('loading').remove();
- R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+ R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.physicallyCorrectLights=false;
+ let dirty=3;const req=()=>{dirty=3;R.shadowMap.needsUpdate=true};const reqCam=()=>{dirty=Math.max(dirty,1)};
  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.05,500);
- const hemi=new THREE.HemisphereLight(0xffffff,0x6b7350,.65);sc.add(hemi);
- const sun=new THREE.DirectionalLight(0xfff2dc,1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:200});sun.shadow.bias=-.0005;sc.add(sun,sun.target);
+ const hemi=new THREE.HemisphereLight(0xdfeeff,0x5d6845,.7);sc.add(hemi);
+ const sun=new THREE.DirectionalLight(0xfff0d8,1.25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:200});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;sun.shadow.radius=3;sc.add(sun,sun.target);
  const sunBall=new THREE.Mesh(new THREE.SphereGeometry(1.2,16,12),new THREE.MeshBasicMaterial({color:0xffd66b}));sc.add(sunBall);
- const setSky=()=>{const c=getComputedStyle($('view')).backgroundColor;sc.background=new THREE.Color(c);sc.fog=new THREE.Fog(sc.background,90,240)};setSky();
+ const skyCols=()=>document.documentElement.dataset.theme=='dark'?['#1c2a3d','#3b4b5e','#2a3326']:['#7fb0e0','#dce8ef','#8ea26a'];
+ const grad=(w,h,stops)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,h);stops.forEach(([o,col])=>gr.addColorStop(o,col));g.fillStyle=gr;g.fillRect(0,0,w,h);return c};
+ let envCube=null,glassRef=null;
+ const setSky=()=>{const [top,hor,gnd]=skyCols();const bg=new THREE.CanvasTexture(grad(2,256,[[0,top],[.62,hor],[1,hor]]));bg.encoding=THREE.sRGBEncoding;if(sc.background&&sc.background.dispose)sc.background.dispose();sc.background=bg;
+  const fc=new THREE.Color(hor).convertSRGBToLinear();sc.fog=new THREE.Fog(fc,110,300);
+  const side=grad(64,64,[[0,top],[.48,hor],[.52,gnd],[1,gnd]]),up=grad(64,64,[[0,top],[1,top]]),dn=grad(64,64,[[0,gnd],[1,gnd]]);
+  if(envCube)envCube.dispose();envCube=new THREE.CubeTexture([side,side,up,dn,side,side]);envCube.encoding=THREE.sRGBEncoding;envCube.needsUpdate=true;if(glassRef){glassRef.envMap=envCube;glassRef.needsUpdate=true}req()};setSky();
  new MutationObserver(setSky).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  // teksturer
- const tex=(draw,rx=1,ry=1,sz=256)=>{const c=document.createElement('canvas');c.width=c.height=sz;draw(c.getContext('2d'),sz);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;return t};
+ const tex=(draw,rx=1,ry=1,sz=256)=>{const c=document.createElement('canvas');c.width=c.height=sz;draw(c.getContext('2d'),sz);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return t};
  const hex=(c,k=0)=>{const n=parseInt(c.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.max(0,Math.min(255,r+k));g=Math.max(0,Math.min(255,g+k));b=Math.max(0,Math.min(255,b+k));return `rgb(${r},${g},${b})`};
  const TX={};
  const wallTex=(m,col)=>{const key='w'+m.t+col;if(TX[key])return TX[key];let t;
@@ -360,9 +367,12 @@ function init3D(){
  const grassT=tex((g,s)=>{g.fillStyle='#7fa158';g.fillRect(0,0,s,s);for(let i=0;i<3000;i++){g.fillStyle=`rgba(${40+Math.random()*60},${90+Math.random()*60},40,.35)`;g.fillRect(Math.random()*s,Math.random()*s,2,2)}},12,12);
  const paveT=tex((g,s)=>{g.fillStyle='#b8b2a7';g.fillRect(0,0,s,s);g.strokeStyle='#9c968b';g.lineWidth=3;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*s/4,0);g.lineTo(i*s/4,s);g.moveTo(0,i*s/4);g.lineTo(s,i*s/4);g.stroke()}},1,1);
  const woodFloor=tex((g,s)=>{for(let r=0;r<16;r++){g.fillStyle=hex('#b48a5a',Math.sin(r*4.1)*14);g.fillRect(0,r*s/16,s,s/16-1)}},1,1);
- const M=(o)=>new THREE.MeshLambertMaterial(o);
- const P=(o)=>new THREE.MeshPhongMaterial(o);
- const mWhite=M({color:0xf2f0ec}),mInner=M({color:0xf4f1ec,side:THREE.DoubleSide}),mPlinth=M({color:0x6f6c68}),mGlass=P({color:0x9fc2d6,transparent:true,opacity:.28,shininess:90,specular:0xffffff,depthWrite:false,side:THREE.DoubleSide}),mFloor=M({map:woodFloor}),mTileF=M({color:0xd9d6d0}),mGrass=M({map:grassT}),mPave=M({map:paveT}),mGrav=M({color:0xc7bfae}),mHedge=M({color:0x3f6b35}),mRoad=M({color:0x5a5a5a}),mStair=M({color:0xb08458});
+ const MC=new Map();const mkey=o=>JSON.stringify(o,(k,v)=>v&&v.isColor?'#'+v.getHexString():v&&v.isTexture?v.uuid:v);
+ const lin=m=>{if(m.color)m.color.convertSRGBToLinear();if(m.specular)m.specular.convertSRGBToLinear();return m};
+ const M=(o)=>{const k='L'+mkey(o);if(!MC.has(k))MC.set(k,lin(new THREE.MeshLambertMaterial(o)));return MC.get(k)};
+ const P=(o)=>{const k='P'+mkey(o);if(!MC.has(k))MC.set(k,lin(new THREE.MeshPhongMaterial(o)));return MC.get(k)};
+ const mWhite=M({color:0xf2f0ec}),mInner=M({color:0xf4f1ec,side:THREE.DoubleSide}),mPlinth=M({color:0x6f6c68}),mGlass=P({color:0x5d7484,transparent:true,opacity:.5,shininess:120,specular:0xffffff,reflectivity:.55,combine:THREE.MixOperation,depthWrite:false,side:THREE.DoubleSide}),mFloor=M({map:woodFloor}),mTileF=M({color:0xd9d6d0}),mGrass=M({map:grassT}),mPave=M({map:paveT}),mGrav=M({color:0xc7bfae}),mHedge=M({color:0x3f6b35}),mRoad=M({color:0x5a5a5a}),mStair=M({color:0xb08458});
+ glassRef=mGlass;mGlass.envMap=envCube;
  const world=new THREE.Group(),house=new THREE.Group(),site=new THREE.Group();sc.add(world);world.add(house,site);
  const add=(geo,mat,par,x=0,y=0,z=0,sh=true)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);if(sh){o.castShadow=true;o.receiveShadow=true}par.add(o);return o};
  const box=(w,h,d,mat,par,x,y,z,sh)=>add(new THREE.BoxGeometry(w,h,d),mat,par,x,y,z,sh);
@@ -372,11 +382,24 @@ function init3D(){
  const roofGroup=new THREE.Group(),upperGroup=new THREE.Group(),ceilGroup=new THREE.Group();
  let walkSegs=[];
 
+ // samler alle statiske meshes pr. materiale -> få draw calls
+ const KEEP=new Set();
+ function mergeGroup(grp){world.updateMatrixWorld(true);const inv=grp.matrixWorld.clone().invert(),B=new Map(),rm=[];
+  grp.children.forEach(ch=>{if(KEEP.has(ch))return;rm.push(ch);ch.traverse(o=>{if(!o.isMesh||KEEP.has(o)){return}
+   const k=o.material.uuid+'|'+(+o.castShadow)+(+o.receiveShadow);if(!B.has(k))B.set(k,{m:o.material,cs:o.castShadow,rs:o.receiveShadow,list:[]});
+   let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));if(!g.attributes.normal)g.computeVertexNormals();B.get(k).list.push(g)})});
+  const lines=[];rm.forEach(ch=>{ch.traverse(o=>{if(o.isLine)lines.push(o)});grp.remove(ch);ch.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose()})});
+  B.forEach(b=>{let n=0;b.list.forEach(g=>n+=g.attributes.position.count);const pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2);let i=0;
+   b.list.forEach(g=>{const c=g.attributes.position.count;pos.set(g.attributes.position.array,i*3);nor.set(g.attributes.normal.array,i*3);if(g.attributes.uv)uv.set(g.attributes.uv.array,i*2);i+=c;g.dispose()});
+   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(nor,3));G.setAttribute('uv',new THREE.BufferAttribute(uv,2));G.computeBoundingSphere();
+   const m=new THREE.Mesh(G,b.m);m.castShadow=b.cs;m.receiveShadow=b.rs;grp.add(m)});
+  lines.forEach(l=>grp.add(l))}
+ KEEP.add(roofGroup);KEEP.add(upperGroup);KEEP.add(ceilGroup);
  function build(){
   [house,site].forEach(g=>{while(g.children.length){const c=g.children.pop();c.traverse(o=>{if(o.geometry)o.geometry.dispose()})}});
   roofGroup.clear();upperGroup.clear();ceilGroup.clear();
   const st=S,D=dims(st),wm=WALLS[st.wall],wcol=st.wcol||wm.c,rm=ROOFS[st.rmat],rcol=st.rcol||rm.c;
-  const mWall=M({map:wallTex(wm,wcol)}),mRoof=rm.gl?P({map:roofTex(rm,rcol),shininess:25,specular:0x2a2a33,side:THREE.DoubleSide}):M({map:roofTex(rm,rcol),side:THREE.DoubleSide});
+  const mWall=M({map:wallTex(wm,wcol),side:THREE.DoubleSide}),mRoof=rm.gl?P({map:roofTex(rm,rcol),shininess:25,specular:0x2a2a33,side:THREE.DoubleSide}):M({map:roofTex(rm,rcol),side:THREE.DoubleSide});
   const mFrame=M({color:new THREE.Color(st.wc)}),mDoor=M({color:new THREE.Color(st.door)});
   const O=genOpen(st);house.userData.notes=O.notes;
   // ---- ydervægge med huller ----
@@ -421,7 +444,7 @@ function init3D(){
    if(ceilY&&!(fl==0&&nFl>1)){const cg=new THREE.PlaneGeometry(st.w-.7,st.d-.7);cg.rotateX(Math.PI/2);add(cg,mInner,ceilGroup,0,ceilY,0,false)}
    // indervægge
    const wallH=fl==0?(nFl>1?FY[1]-.25-y:D.wt-y):(st.fl==2?D.wt-y:2.3);
-   innerWalls(st,fl).forEach(s=>{let a=s.a,b=s.b;
+   innerWalls(st,fl).forEach(s=>{const lim=(s.o=='h'?st.w:st.d)/2-TW-.01;let a=Math.max(s.a,-lim),b=Math.min(s.b,lim);if(b-a<.05)return;
     if(fl==1&&st.fl==1.5&&!['flad','pult'].includes(st.roof)){ // klip under skråt tag
      const clear=(x,z)=>{const c=D.rx?Math.abs(z):Math.abs(x);return (D.wt-y)+(D.Sp/2-c)*D.tan-.45};
      const ok=t=>{const x=s.o=='h'?t:s.k,z=s.o=='h'?s.k:t;return clear(x,z)>=wallH};let lo=null,hi=null;for(let t=a;t<=b+1e-6;t+=.05){if(ok(t)){if(lo===null)lo=t;hi=t}}if(lo===null)return;a=lo;b=hi}
@@ -435,7 +458,8 @@ function init3D(){
   if(st.chim){const cx=D.rx?st.w*.22:0,cz=D.rx?0:st.d*.22;box(.6,D.top-D.wt+1.1,.8,mWall,roofGroup,cx,D.wt+(D.top-D.wt+1.1)/2+.2,cz);box(.75,.08,.95,M({color:0x3a3a3a}),roofGroup,cx,D.top+1.3,cz)}
   // ---- grund ----
   buildSite(st,D);
-  applyMode();placeSun();
+  if(!/nomerge/.test(location.search))[house,roofGroup,upperGroup,ceilGroup,site].forEach(mergeGroup);
+  applyMode();placeSun();req();
   if(!camInit){camInit=1;resetCam()}
  }
  function furnish(r,y,g,fl){const cx=(r.x0+r.x1)/2,cz=(r.z0+r.z1)/2,w=r.x1-r.x0,d=r.z1-r.z0,n=r.n;const C=c=>M({color:c});
@@ -471,7 +495,7 @@ function init3D(){
   const zr=oz-p.d/2;const rd=add(new THREE.PlaneGeometry(400,7),mRoad,site,0,.005,zr-4.6,false);rd.rotation.x=-Math.PI/2;rd.receiveShadow=true;
   const fw=add(new THREE.PlaneGeometry(400,1.8),M({color:0xb9b4aa}),site,0,.006,zr-.9,false);fw.rotation.x=-Math.PI/2;
   // hæk
-  [[ox-p.w/2+.3,oz,.6,p.d],[ox+p.w/2-.3,oz,.6,p.d],[ox,oz+p.d/2-.3,p.w,.6]].forEach(([x,z,w,d])=>box(w,1.5,d,mHedge,site,x,.75,z));
+  [[ox-p.w/2+.3,oz,.6,p.d],[ox+p.w/2-.3,oz,.6,p.d],[ox,oz+p.d/2-.3,p.w,.6]].forEach(([x,z,w,d])=>{box(w,1.35,d,mHedge,site,x,.68,z);box(Math.max(.1,w-.15),.2,Math.max(.1,d-.15),M({color:0x4a7a3c}),site,x,1.43,z)});
   // sti og terrasse
   const path=add(new THREE.PlaneGeometry(1.4,p.sb),mPave,site,0,.012,-st.d/2-p.sb/2,false);path.rotation.x=-Math.PI/2;mPave.map.repeat.set(1,1);
   const ter=add(new THREE.PlaneGeometry(Math.min(st.w,8),3.5),mPave,site,0,.012,st.d/2+1.75,false);ter.rotation.x=-Math.PI/2;
@@ -479,7 +503,7 @@ function init3D(){
   const ix=st.w/2+(st.carp?2:1.8);const dr=add(new THREE.PlaneGeometry(3.2,p.sb+st.d*.5),mGrav,site,ix,.011,-st.d/2-p.sb/2+st.d*.25,false);dr.rotation.x=-Math.PI/2;
   if(st.carp){const cw=3.4,cd=Math.min(6.5,st.d*.75),cz=-st.d/2+cd/2+.3,cx=st.w/2+cw/2+.1;box(cw+.3,.18,cd+.3,M({color:0x3a3a3a}),site,cx,2.6,cz);[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>box(.12,2.55,.12,M({color:0x6b4a2f}),site,cx+a*(cw/2-.1),1.27,cz+b*(cd/2-.1)))}
   // træer
-  [[ox-p.w/2+2.5,oz+p.d/2-3],[ox+p.w/2-3,oz+p.d/2-5],[ox-p.w/2+2,st.d/2+6]].forEach(([x,z],i)=>{if(Math.abs(x)<st.w/2+1.5&&z<st.d/2+2)return;add(new THREE.CylinderGeometry(.14,.2,2.2,8),M({color:0x6b4a2f}),site,x,1.1,z);add(new THREE.SphereGeometry(1.8+i*.3,14,10),M({color:0x5b8a3c}),site,x,3.2+i*.2,z)});
+  [[ox-p.w/2+2.5,oz+p.d/2-3],[ox+p.w/2-3,oz+p.d/2-5],[ox-p.w/2+2,st.d/2+6]].forEach(([x,z],i)=>{if(Math.abs(x)<st.w/2+1.5&&z<st.d/2+2)return;const r0=1.6+i*.3;add(new THREE.CylinderGeometry(.13,.22,2.6,8),M({color:0x5e4330}),site,x,1.3,z);[[0,0,0,1],[.55,-.35,.3,.75],[-.5,-.25,-.35,.78],[.1,.55,-.1,.7],[-.2,-.5,.5,.65]].forEach(([a,b,c,k],j)=>add(new THREE.IcosahedronGeometry(r0*k,1),M({color:[0x4f7f35,0x5b8a3c,0x46722f][(i+j)%3]}),site,x+a*r0,3.3+i*.2+b*r0*.6,z+c*r0))});
   // skel-markering
   const pts=[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([a,b])=>new THREE.Vector3(ox+a*p.w/2,.05,oz+b*p.d/2));site.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0xb3261e,dashSize:.6,gapSize:.3})).computeLineDistances())}
 
@@ -490,18 +514,18 @@ function init3D(){
  const ROADB={N:0,NØ:45,Ø:90,SØ:135,S:180,SV:225,V:270,NV:315};
  function placeSun(){const p=S.plot,sp=sunPos(p.lat,p.lon,S.sun.day,S.sun.hr),A=ROADB[p.road]||0,rad=Math.PI/180;
   const el=Math.max(sp.el,-5)*rad,rel=(sp.az-A)*rad,dir=new THREE.Vector3(Math.cos(el)*Math.sin(rel),Math.sin(el),-Math.cos(el)*Math.cos(rel));
-  sun.position.copy(dir.clone().multiplyScalar(80));sun.target.position.set(0,0,0);sunBall.position.copy(dir.clone().multiplyScalar(110));
-  const up=sp.el>0;sun.intensity=up?Math.min(1.05,.25+sp.el/40):0;hemi.intensity=up?.55:.25;sunBall.visible=up&&mode=='ext';
+  const pc=new THREE.Vector3(p.sx,0,-S.d/2-p.sb+p.d/2),hs=Math.max(p.w,p.d)/2+3;Object.assign(sun.shadow.camera,{left:-hs,right:hs,top:hs,bottom:-hs,near:1,far:160});sun.shadow.camera.updateProjectionMatrix();sun.position.copy(pc).addScaledVector(dir,70);sun.target.position.copy(pc);sun.target.updateMatrixWorld();sunBall.position.copy(dir.clone().multiplyScalar(110));
+  const up=sp.el>0;sun.intensity=up?Math.min(1.3,.3+sp.el/32):0;hemi.intensity=up?.62:.3;const warm=Math.max(0,1-sp.el/18);sun.color.setRGB(1,.94-.2*warm,.85-.38*warm);req();sunBall.visible=up&&mode=='ext';
   $('sunTxt').textContent=up?`Solhøjde ${f1(sp.el,0)}°, retning ${f1(sp.az,0)}° (${['N','NØ','Ø','SØ','S','SV','V','NV'][Math.round(sp.az/45)%8]}). Haven vender mod ${['S','SV','V','NV','N','NØ','Ø','SØ'][Math.round(A/45)%8]}.`:'Solen er under horisonten på dette tidspunkt.'}
  /* ---- kamera og tilstande ---- */
  let mode='ext',camInit=0,th=Math.PI*1.25,ph=1.1,rad=30,tgt=new THREE.Vector3(0,2.5,0),curFl=0;
  const walk={x:0,z:0,yaw:0,pitch:0,fl:0,keys:{},joy:null};
  function resetCam(){const r=Math.max(S.w,S.d);rad=r*2.4+8;th=Math.PI+.7;ph=1.1;tgt.set(0,dims().top/2.5,0)}
- function applyMode(){const ext=mode=='ext',doll=mode=='doll',wk=mode=='walk';
+ function applyMode(){const ext=mode=='ext',doll=mode=='doll',wk=mode=='walk';req();
   roofGroup.visible=!doll;ceilGroup.visible=!doll;upperGroup.visible=!(doll&&curFl==0);
   $('fbar').classList.toggle('on',doll||wk);$('joy').style.display=wk&&matchMedia('(pointer:coarse)').matches?'block':'none';sunBall.visible=ext&&sun.intensity>0;
   $('hint').textContent=wk?'Gå: W A S D / piletaster · kig: træk med musen · etage: knapperne':doll?'Dukkehus: taget er løftet af. Vælg etage ovenfor.':'Træk for at dreje · scroll for zoom';}
- function startWalk(){const R=roomsM(S,0),e=R.rooms.find(r=>r.n=='Entré');walk.x=e?(e.x0+e.x1)/2:0;walk.z=e?e.z0+.5:-S.d/2+1;walk.yaw=Math.PI*.85;walk.pitch=-.05;walk.fl=0}
+ function startWalk(){const R=roomsM(S,0),e=R.rooms.filter(r=>r.n!='Trappe').sort((a,b)=>(b.x1-b.x0)*(b.z1-b.z0)-(a.x1-a.x0)*(a.z1-a.z0))[0];walk.x=e?(e.x0+e.x1)/2:0;walk.z=e?e.z0+Math.min(1,(e.z1-e.z0)*.25):0;walk.yaw=Math.PI;walk.pitch=-.08;walk.fl=0;req()}
  let drag=null;
  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
  cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
@@ -517,10 +541,11 @@ function init3D(){
    const sp=2.2*dt,fx=Math.sin(walk.yaw),fz=-Math.cos(walk.yaw);let nx=walk.x+(fx*f+Math.cos(walk.yaw)*s)*sp;let nz=walk.z+(fz*f+Math.sin(walk.yaw)*s)*sp;[walk.x,walk.z]=collide(nx,nz);
    const ey=FY[walk.fl]+1.62;cam.position.set(walk.x,ey,walk.z);cam.lookAt(walk.x+Math.sin(walk.yaw)*Math.cos(walk.pitch),ey+Math.sin(walk.pitch),walk.z-Math.cos(walk.yaw)*Math.cos(walk.pitch))}
   else{cam.position.set(tgt.x+rad*Math.sin(ph)*Math.sin(th),tgt.y+rad*Math.cos(ph),tgt.z+rad*Math.sin(ph)*Math.cos(th));cam.lookAt(tgt)}
-  if(!document.hidden)R.render(sc,cam);requestAnimationFrame(loop)}
- const rs=()=>{const v=$('view'),w=v.clientWidth,h=v.clientHeight;R.setSize(w,h,false);cam.aspect=w/Math.max(1,h);cam.updateProjectionMatrix()};new ResizeObserver(rs).observe($('view'));rs();
+  const ck=cam.position.x.toFixed(3)+cam.position.y.toFixed(3)+cam.position.z.toFixed(3)+tgt.x+tgt.y+tgt.z+walk.yaw.toFixed(4)+walk.pitch.toFixed(4);if(ck!=loop.k){loop.k=ck;dirty=Math.max(dirty,1)}
+  if(!document.hidden&&dirty>0){R.render(sc,cam);dirty--}requestAnimationFrame(loop)}
+ const rs=()=>{const v=$('view'),w=v.clientWidth,h=v.clientHeight;R.setSize(w,h,false);cam.aspect=w/Math.max(1,h);cam.updateProjectionMatrix();req()};new ResizeObserver(rs).observe($('view'));rs();
  requestAnimationFrame(loop);
- R3={build,placeSun,applyMode,setMode:m=>{mode=m;if(m=='walk')startWalk();if(m=='doll'){ph=.75;rad=Math.max(S.w,S.d)*2+6;tgt.set(0,FY[curFl],0)}if(m=='ext')resetCam();applyMode()},setFl:f=>{curFl=f;walk.fl=Math.min(f,S.fl>1?1:0);if(mode=='doll')tgt.set(0,FY[f],0);applyMode()},shot:()=>R.domElement.toDataURL('image/jpeg',.92),notes:()=>house.userData.notes||[]};
+ R3={pick:(px,py)=>{const r=cv.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((px-r.left)/r.width*2-1,-(py-r.top)/r.height*2+1),cam);return rc.intersectObjects(world.children,true).slice(0,4).map(h=>({type:h.object.geometry.type,col:h.object.material.color&&h.object.material.color.getHexString(),pos:h.object.position.toArray().map(v=>+v.toFixed(2)),par:h.object.parent===house?'house':h.object.parent===roofGroup?'roof':h.object.parent&&h.object.parent.parent===roofGroup?'roof>g':h.object.parent&&h.object.parent.parent===house?'house>g':'other',pt:h.point.toArray().map(v=>+v.toFixed(2)),params:h.object.geometry.parameters?JSON.stringify(h.object.geometry.parameters).slice(0,80):''}))},cam:(a,b,c)=>{th=a;ph=b;rad=c},bench:n=>{const g=R.getContext(),t=performance.now();for(let i=0;i<n;i++){R.shadowMap.needsUpdate=true;R.render(sc,cam)}g.finish();return (performance.now()-t)/n},info:()=>({calls:R.info.render.calls,tris:R.info.render.triangles,geos:R.info.memory.geometries,tex:R.info.memory.textures}),build,placeSun,applyMode,setMode:m=>{mode=m;if(m=='walk')startWalk();if(m=='doll'){ph=.75;rad=Math.max(S.w,S.d)*2+6;tgt.set(0,FY[curFl],0)}if(m=='ext')resetCam();applyMode()},setFl:f=>{curFl=f;walk.fl=Math.min(f,S.fl>1?1:0);if(mode=='doll')tgt.set(0,FY[f],0);applyMode()},shot:()=>{R.render(sc,cam);return R.domElement.toDataURL('image/jpeg',.92)},notes:()=>house.userData.notes||[]};window.__vs=R3;
  build();
 }
 
@@ -612,15 +637,17 @@ $('bAdr').onclick=async()=>{const q=$('iAdr').value.trim();if(!q)return;$('adrTx
 /* ======================= KOMMANDOFELT (regelbaseret dansk) ======================= */
 const EX=['gør taget sort','ryk de øverste vinduer lidt til venstre','flere vinduer på bagsiden','gul mursten og grønne vinduer','valmtag 30 grader','huset 2 meter bredere','to kviste','vis solen kl 19 i juni','gavl mod vejen','fjern skorstenen','skift til funkisvilla'];
 $('ex').innerHTML=EX.map(e=>`<button type="button">${e}</button>`).join('');$('ex').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('cmdI').value=b.textContent;$('cmdF').requestSubmit()}});
+function sunEl(lat,lon,day,hr){const rad=Math.PI/180,B=360/365*(day-81)*rad,EoT=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B),dst=day>=88&&day<=299?1:0,decl=23.44*Math.sin(B)*rad,H=((hr+(4*(lon-15*(1+dst))+EoT)/60)-12)*15*rad,phi=lat*rad;return Math.asin(Math.sin(phi)*Math.sin(decl)+Math.cos(phi)*Math.cos(decl)*Math.cos(H))/rad}
+function sunEdge(s,which){const p=s.plot;let h=which=='rise'?4.05:21.95;const st=which=='rise'?.05:-.05;while(h>4&&h<22&&sunEl(p.lat,p.lon,s.sun.day,h)<0.5)h+=st;return Math.round(Math.max(4,Math.min(22,h))*4)/4}
 const num=(t)=>{const m=t.match(/(\d+(?:[.,]\d+)?)\s*(cm|centimeter|m\b|meter|grader|°|%)?/);if(!m)return null;let v=parseFloat(m[1].replace(',','.'));if(/^c/.test(m[2]||''))v/=100;return {v,u:m[2]||''}};
 const WORDN={en:1,et:1,én:1,ét:1,to:2,tre:3,fire:4,fem:5,seks:6};
 function colorIn(t){const keys=Object.keys(COLS).sort((a,b)=>b.length-a.length);for(const k of keys){const re=new RegExp('(^|[^a-zæøå])'+k+'(ne|e|t)?(?=$|[^a-zæøå])');if(re.test(t))return [k,COLS[k]]}return null}
 function interpret(text){
  const out=[],miss=[];let carry=null;
  const clauses=text.toLowerCase().replace(/[!?]/g,'').split(/,|;|\.\s| og så | og /);
- const mut=[];
+ const mut=[],late=[];
  for(let c of clauses){c=c.trim();if(!c)continue;let done=false;
-  const tgt=/\btag(et|ets)?\b|tagsten|tagfarve/.test(c)?'roof':/vindue|vinduer|vinduerne|ruder|sprosse/.test(c)?'win':/\bdør|hoveddør/.test(c)?'door':/kvist/.test(c)?'dorm':/skorsten/.test(c)?'chim':/carport/.test(c)?'carp':/facade|mur|væg|sten\b|stenene|mursten|ydervæg|puds|træbeklæd/.test(c)?'wall':/huset|bygning/.test(c)?'house':/\bsol/.test(c)?'sun':/grund/.test(c)?'plot':carry;
+  const tgt=/\btag(et|ets)?\b|tagsten|tagfarve|\btegl\b|teglt/.test(c)&&!/teglsten i|mursten/.test(c)?'roof':/vindue|vinduer|vinduerne|ruder|sprosse/.test(c)?'win':/\bdør|hoveddør/.test(c)?'door':/kvist/.test(c)?'dorm':/skorsten/.test(c)?'chim':/carport/.test(c)?'carp':/facade|mur|væg|sten\b|stenene|mursten|ydervæg|puds|træbeklæd/.test(c)?'wall':/huset|bygning/.test(c)?'house':/\bsol/.test(c)?'sun':/grund/.test(c)?'plot':carry;
   if(tgt)carry=tgt;
   const fl=/øverste|øvre|oppe|1\.\s*sal|første sal|tagetage|ovenpå/.test(c)?1:/nederste|nedenunder|stuen|stueplan|nede\b/.test(c)?0:null;
   const fac=/forside|front|mod vej/.test(c)?'front':/bagside|have\b|haven|mod have/.test(c)?'back':/venstre (side|gavl)/.test(c)?'left':/højre (side|gavl)/.test(c)?'right':/gavl|sider/.test(c)?'side':null;
@@ -636,21 +663,22 @@ function interpret(text){
   // etager og retning
   if(/halvanden|1½|1,5 plan|udnyttet tagetage/.test(c)){mut.push(s=>s.fl=1.5);out.push('1½ plan');done=true}
   else if(/to plan|2 plan|to etager|2 etager/.test(c)){mut.push(s=>s.fl=2);out.push('2 plan');done=true}
-  else if(/(et|ét|1) plan|en etage|én etage/.test(c)&&!/halv/.test(c)){mut.push(s=>s.fl=1);out.push('1 plan');done=true}
+  else if(/(et|ét|1)[ -]?plan|en etage|én etage/.test(c)&&!/halv/.test(c)){mut.push(s=>s.fl=1);out.push('1 plan');done=true}
   if(/gavl(en)? mod vej/.test(c)){mut.push(s=>s.rd='z');out.push('Gavl mod vejen');done=true}
   if(/langside(n)? mod vej/.test(c)){mut.push(s=>s.rd='x');out.push('Langside mod vejen');done=true}
   // materialer
-  const wm=/gule? (mur)?sten/.test(c)?'tegl_gul':/røde? (mur)?sten/.test(c)?'tegl_rod':/sorte? (mur)?sten/.test(c)?'tegl_sort':/grå (mur)?sten/.test(c)?'tegl_gra':/hvidkalk|kalket/.test(c)?'tegl_hvid':/hvid puds|hvidpuds/.test(c)?'puds_hvid':/okker/.test(c)&&tgt!='roof'?'puds_okker':/grå puds/.test(c)?'puds_gra':/sort træ|sorte træ/.test(c)?'trae_sort':/falu|rødt træ/.test(c)?'trae_falu':/lærk|naturtræ|træbeklæd/.test(c)?'trae_natur':/hvidt træ/.test(c)?'trae_hvid':null;
+  const wm=/(gule?|lyse?) (mur|tegl)?sten|teglsten i gul/.test(c)?'tegl_gul':/røde? (mur)?sten/.test(c)?'tegl_rod':/sorte? (mur)?sten/.test(c)?'tegl_sort':/grå (mur)?sten/.test(c)?'tegl_gra':/hvidkalk|kalket/.test(c)?'tegl_hvid':/hvid puds|hvidpuds/.test(c)?'puds_hvid':/okker/.test(c)&&tgt!='roof'?'puds_okker':/grå puds/.test(c)?'puds_gra':/sort træ|sorte træ/.test(c)?'trae_sort':/falu|rødt træ/.test(c)?'trae_falu':/lærk|naturtræ|træbeklæd/.test(c)?'trae_natur':/hvidt træ/.test(c)?'trae_hvid':null;
   if(wm&&tgt!='roof'){mut.push(s=>{s.wall=wm;s.wcol=null});out.push('Facade: '+WALLS[wm].n);done=true}
-  const rmm=/glaseret/.test(c)?'tegl_sort':/skifer/.test(c)?'skifer':/zink/.test(c)?'zink':/tagpap/.test(c)?'tagpap':/eternit/.test(c)?'eternit':/strå/.test(c)?'straa':/tegl/.test(c)&&tgt=='roof'?'tegl_rod':null;
-  if(rmm){mut.push(s=>{s.rmat=rmm;s.rcol=null});out.push('Tag: '+ROOFS[rmm].n);done=true}
+  else if(/puds/.test(c)&&tgt!='roof'){const pc=colorIn(c);mut.push(s=>{s.wall='puds_hvid';s.wcol=pc?pc[1]:null});out.push('Facade: pudset'+(pc?' '+pc[0]:''));done=true}
+  const rmm=/glaseret/.test(c)?'tegl_sort':/skifer/.test(c)?'skifer':/zink/.test(c)?'zink':/tagpap/.test(c)?'tagpap':/eternit/.test(c)?'eternit':/strå/.test(c)?'straa':/\btegl/.test(c)&&tgt=='roof'?(/sort/.test(c)?'tegl_sort':/grå/.test(c)?'tegl_gra':'tegl_rod'):null;
+  if(rmm){const rc=colorIn(c),keep=rc&&!/tegl/.test(rmm)?rc[1]:null;mut.push(s=>{s.rmat=rmm;s.rcol=keep});out.push('Tag: '+ROOFS[rmm].n+(keep?' ('+rc[0]+')':''));done=true}
   if(/sprosse|bondehus/.test(c)){mut.push(s=>s.win='sprosset6');out.push('Vinduer: bondehus');done=true}
   else if(/moderne vind|store vind|uden sprosser/.test(c)){mut.push(s=>s.win='moderne');out.push('Vinduer: moderne');done=true}
   else if(/funkis.*vind|båndvind/.test(c)){mut.push(s=>s.win='funkis');out.push('Vinduer: funkis');done=true}
   if(/glasparti|panorama|havedør/.test(c)){const on=!/fjern|uden|ingen/.test(c);mut.push(s=>s.pano=on?1:0);out.push(on?'Glasparti mod haven':'Glasparti fjernet');done=true}
   // farve
   const col=colorIn(c);
-  if(col&&!wm&&!rmm){const [cn,cv]=col;const t2=tgt||'wall';if(t2=='roof'){mut.push(s=>s.rcol=cv);out.push('Tagfarve: '+cn)}else if(t2=='win'){mut.push(s=>s.wc=cv);out.push('Vinduesfarve: '+cn)}else if(t2=='door'){mut.push(s=>s.door=cv);out.push('Dørfarve: '+cn)}else if(t2=='wall'||t2=='house'){mut.push(s=>s.wcol=cv);out.push('Facadefarve: '+cn)}done=true}
+  if(col&&!wm&&!rmm&&!(/puds/.test(c)&&tgt!='roof')){const [cn,cv]=col;const t2=tgt||'wall';if(t2=='roof'){mut.push(s=>s.rcol=cv);out.push('Tagfarve: '+cn)}else if(t2=='win'){mut.push(s=>s.wc=cv);out.push('Vinduesfarve: '+cn)}else if(t2=='door'){mut.push(s=>s.door=cv);out.push('Dørfarve: '+cn)}else if(t2=='wall'||t2=='house'){mut.push(s=>s.wcol=cv);out.push('Facadefarve: '+cn)}done=true}
   // flyt vinduer
   if(/\b(ryk|flyt|skub)/.test(c)&&(tgt=='win'||/vindu/.test(c))){let a=n&&!/grader/.test(n.u)?n.v:/meget|en del|langt/.test(c)?.6:/lidt|en smule/.test(c)?.2:.3;const dx=/venstre/.test(c)?-a:/højre/.test(c)?a:0,dy=/\bop\b|opad|højere/.test(c)?a:/\bned\b|nedad|lavere/.test(c)?-a:0;
    if(!dx&&!dy){miss.push(c+' (hvilken retning?)');continue}
@@ -663,6 +691,7 @@ function interpret(text){
   const cntWord=Object.entries(WORDN).find(([w])=>new RegExp('\\b'+w+'\\b').test(c));const cnum=n&&!n.u?n.v:cntWord?cntWord[1]:null;
   if(tgt=='win'&&/flere|tilføj|ekstra|et vindue mere/.test(c)){const k=fac=='front'?'front':fac=='back'?'back':fac?'side':'front',f=fl??0;mut.push(s=>s.cnt[k][f]=Math.min(8,s.cnt[k][f]+(cnum||1)));out.push(`+${cnum||1} vindue på ${k=='side'?'gavlene':FN[k]}`);done=true}
   if(tgt=='win'&&/færre|fjern|mindre antal/.test(c)&&!/mindre$/.test(c)){const k=fac=='front'?'front':fac=='back'?'back':fac?'side':'front',f=fl??0;mut.push(s=>s.cnt[k][f]=Math.max(0,s.cnt[k][f]-(cnum||1)));out.push(`−${cnum||1} vindue på ${k=='side'?'gavlene':FN[k]}`);done=true}
+  if(!done&&tgt=='win'&&cnum!=null&&!(n&&n.u)&&/vindue/.test(c)&&!/ryk|flyt/.test(c)){const k=fac=='front'?'front':fac=='back'?'back':fac?'side':'front',f=fl??0,v=Math.min(8,cnum);mut.push(s=>s.cnt[k][f]=v);out.push(`${v} vinduer på ${k=='side'?'gavlene':FN[k]}${f?' oppe':''}`);done=true}
   if(tgt=='dorm'){if(/fjern|ingen|uden/.test(c)){mut.push(s=>s.dorm=0);out.push('Kviste fjernet')}else{const v=cnum||(/flere|tilføj|en mere/.test(c)?null:2);mut.push(s=>s.dorm=Math.min(5,v??s.dorm+1));out.push('Kviste: '+(v??'+1'))}done=true}
   if(tgt=='chim'){const on=!/fjern|uden|ingen/.test(c);mut.push(s=>s.chim=on?1:0);out.push(on?'Skorsten tilføjet':'Skorsten fjernet');done=true}
   if(tgt=='carp'){const on=!/fjern|uden|ingen/.test(c);mut.push(s=>s.carp=on?1:0);out.push(on?'Carport tilføjet':'Carport fjernet');done=true}
@@ -670,14 +699,18 @@ function interpret(text){
   if(tgt=='house'||/bredere|smallere|længere|kortere|dybere/.test(c)){const m=c.match(/(\d+(?:[.,]\d+)?)\s*(?:x|×|gange)\s*(\d+(?:[.,]\d+)?)/);
    if(m){const a=+m[1].replace(',','.'),b=+m[2].replace(',','.');mut.push(s=>{s.w=Math.max(6,Math.min(20,a));s.d=Math.max(6,Math.min(16,b))});out.push(`Huset: ${a} × ${b} m`);done=true}
    else{const a=n&&/m|meter|^$/.test(n.u)?n.v:1;if(/bredere/.test(c)){mut.push(s=>s.w=Math.min(20,s.w+a));out.push(`Huset ${a} m bredere`);done=true}if(/smallere/.test(c)){mut.push(s=>s.w=Math.max(6,s.w-a));out.push(`Huset ${a} m smallere`);done=true}if(/dybere|længere/.test(c)){mut.push(s=>s.d=Math.min(16,s.d+a));out.push(`Huset ${a} m dybere`);done=true}if(/kortere/.test(c)){mut.push(s=>s.d=Math.max(6,s.d-a));out.push(`Huset ${a} m kortere`);done=true}
-    if(!done&&n&&/bred/.test(c)){mut.push(s=>s.w=Math.max(6,Math.min(20,n.v)));out.push(`Bredde ${n.v} m`);done=true}if(!done&&n&&/dyb/.test(c)){mut.push(s=>s.d=Math.max(6,Math.min(16,n.v)));out.push(`Dybde ${n.v} m`);done=true}}}
+    if(!done&&!n&&/større/.test(c)){mut.push(s=>{s.w=Math.min(20,s.w+1);s.d=Math.min(16,s.d+.5)});out.push('Huset lidt større');done=true}
+    if(!done&&!n&&/mindre/.test(c)){mut.push(s=>{s.w=Math.max(6,s.w-1);s.d=Math.max(6,s.d-.5)});out.push('Huset lidt mindre');done=true}
+    if(!done&&n&&/bred|lang/.test(c)){mut.push(s=>s.w=Math.max(6,Math.min(20,n.v)));out.push(`Bredde ${n.v} m`);done=true}if(!done&&n&&/dyb/.test(c)){mut.push(s=>s.d=Math.max(6,Math.min(16,n.v)));out.push(`Dybde ${n.v} m`);done=true}}}
   // sol
   if(/\bkl\.?\s*(\d{1,2})(?:[.:](\d{2}))?|klokken (\d{1,2})/.test(c)){const m=c.match(/(?:kl\.?|klokken)\s*(\d{1,2})(?:[.:](\d{2}))?/);const h=+m[1]+(m[2]?+m[2]/60:0);mut.push(s=>s.sun.hr=Math.max(4,Math.min(22,h)));out.push('Klokken '+m[1]+(m[2]?':'+m[2]:''));done=true}
+  const TOD={solopgang:'rise',solnedgang:'set',morgen:8,formiddag:10,middag:12,eftermiddag:15,aften:19};const tk=Object.keys(TOD).find(k=>c.includes(k));
+  if(tk&&!/kl\.?\s*\d|klokken/.test(c)){const v=TOD[tk];late.push(s=>s.sun.hr=typeof v=='number'?v:sunEdge(s,v));out.push(tk[0].toUpperCase()+tk.slice(1));done=true}
   const MD={januar:15,februar:46,marts:74,april:105,maj:135,juni:172,juli:196,august:227,september:258,oktober:288,november:319,december:355,midsommer:172,vinter:355,sommer:180,forår:100,efterår:270,jævndøgn:80,jul:358};
-  const mk=Object.keys(MD).find(k=>new RegExp('\\b'+k).test(c));if(mk&&(tgt=='sun'||/\bi\b|om/.test(c))){mut.push(s=>s.sun.day=MD[mk]);out.push('Dato: '+mk);done=true}
+  const mk=Object.keys(MD).find(k=>new RegExp('\\b'+k).test(c));if(mk&&(tgt=='sun'||/\bi\b|om/.test(c)||mk.length>5||/kl|klokken/.test(c))){mut.push(s=>s.sun.day=MD[mk]);out.push('Dato: '+mk);done=true}
   if(!done)miss.push(c)}
- return {mut,out,miss}}
-$('cmdF').addEventListener('submit',e=>{e.preventDefault();const t=$('cmdI').value.trim();if(!t)return;const r=interpret(t);
+ return {mut:mut.concat(late),out,miss}}
+$('cmdF').addEventListener('submit',e=>{e.preventDefault();const t=$('cmdI').value.trim();if(!t)return;if(/^(fortryd|undo|gå tilbage)$/i.test(t)){$('bUndo').click();$('cmdI').value='';return}if(/^(gendan|redo)$/i.test(t)){$('bRedo').click();$('cmdI').value='';return}const r=interpret(t);
  if(r.mut.length){commit(s=>r.mut.forEach(m=>m(s)));$('cmdI').value=''}
  $('log').innerHTML=(r.out.length?'<b>✓</b> '+r.out.join(' · '):'')+(r.miss.length?` <em>Forstod ikke: «${r.miss.join('», «').replace(/</g,'&lt;')}»</em> — prøv fx "gør taget rødt", "flyt vinduerne på forsiden 30 cm til højre", "valmtag".`:'')});
 
