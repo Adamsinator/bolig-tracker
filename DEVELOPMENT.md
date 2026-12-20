@@ -140,3 +140,7 @@ you've been away.
 ### Villaskitse 3D: flimmer (z-fighting)
 
 No logarithmic depth buffer (it disables polygonOffset). Near plane adapts to orbit distance (0.3–1.5 m, walk 0.08 m). Never let two faces share a plane: lift/inset by ≥5 mm (rugs +2.6 cm, window frames inset 5 mm, glass sits inside the frame, plinth top 2 cm under the floor, gables 12 cm under the roof). Check with `scripts/zfight/zrun.py` (needs the `__vs.scene/camera/renderer` and `__dbg.tpl/mut` debug hooks); aim for a TOTAL near zero at margin 1.
+
+### Villaskitse: vinkelhuse og plan
+
+`S.shape` ('I','L','U','H'), `S.wing{w,l}`, `S.wside`. `wingBlocks(st)` gives the 1-storey wings (house-local rects, dir 1 = garden, -1 = road); they add to etageareal, rules (`wingExt`), plan 2D and walk segments. `genOpen` removes main-facade openings behind a wing and adds a `pass` opening. `buildWings` builds back wings and rotates front wings 180°. Plan 2D draws dimension chains (`data-dim` groups are stripped from the minimap), window symbols and door swings that follow the 3D leaf choice (`DOORSW`).
