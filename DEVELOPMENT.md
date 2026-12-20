@@ -137,3 +137,8 @@ you've been away.
 - Python 3 (+ `openpyxl` only if running the pipeline locally)
 - `window.__MAP` is exposed in the browser console for poking at the Leaflet map,
   e.g. `__MAP.map.setView([55.8077,12.4685], 15)`
+
+
+### Villaskitse 3D: flimmer (z-fighting)
+
+No logarithmic depth buffer (it disables polygonOffset). Near plane adapts to orbit distance (0.3–1.5 m, walk 0.08 m). Never let two faces share a plane: lift/inset by ≥5 mm (rugs +2.6 cm, window frames inset 5 mm, glass sits inside the frame, plinth top 2 cm under the floor, gables 12 cm under the roof). Check with `scripts/zfight/zrun.py` (needs the `__vs.scene/camera/renderer` and `__dbg.tpl/mut` debug hooks); aim for a TOTAL near zero at margin 1.
