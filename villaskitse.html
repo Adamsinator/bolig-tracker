@@ -403,7 +403,7 @@ const flen=(f,st=S)=>f=='front'||f=='back'?st.w:st.d;
 function isGable(f,st=S){const D=dims(st);if(!['sadel','halvvalm'].includes(st.roof))return false;return D.rx?(f=='left'||f=='right'):(f=='front'||f=='back')}
 function wallPoly(f,st=S){ // facadens omrids set udefra, s fra venstre
  const D=dims(st),len=flen(f,st),wt=D.wt;
- if(isGable(f,st)){const r=len/2*D.tan;if(st.roof=='halvvalm'){const k=.62;return[[0,0],[len,0],[len,wt],[len-len*k/2,wt+k*r],[len*k/2,wt+k*r],[0,wt]]}return[[0,0],[len,0],[len,wt],[len/2,wt+r],[0,wt]]}
+ if(isGable(f,st)){const r=len/2*D.tan-(st._gcut||0);if(st.roof=='halvvalm'){const k=.62;return[[0,0],[len,0],[len,wt],[len-len*k/2,wt+k*r],[len*k/2,wt+k*r],[0,wt]]}return[[0,0],[len,0],[len,wt],[len/2,wt+r],[0,wt]]}
  if(st.roof=='pult'){const hi=wt+st.d*D.tan;if(f=='back')return[[0,0],[len,0],[len,hi],[0,hi]];if(f=='left')return[[0,0],[len,0],[len,hi],[0,wt]];if(f=='right')return[[0,0],[len,0],[len,wt],[0,hi]]}
  const h=st.roof=='flad'?wt+.35:wt;return[[0,0],[len,0],[len,h],[0,h]]}
 function topAt(poly,s){let best=0;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];if(a[1]<.01&&b[1]<.01)continue;const lo=Math.min(a[0],b[0]),hi=Math.max(a[0],b[0]);if(s>=lo-1e-6&&s<=hi+1e-6){const y=hi-lo<1e-6?Math.max(a[1],b[1]):a[1]+(b[1]-a[1])*(s-a[0])/(b[0]-a[0]);best=Math.max(best,y)}}return best}
@@ -564,7 +564,7 @@ function init3D(){
  let dirty=3;const req=()=>{dirty=3;R.shadowMap.needsUpdate=true};const reqCam=()=>{dirty=Math.max(dirty,1)};
  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.3,700);
  const hemi=new THREE.HemisphereLight(0xdfeeff,0x5d6845,.7);const headL=new THREE.PointLight(0xfff1dd,0,11,1.6);sc.add(hemi);sc.add(headL);
- const sun=new THREE.DirectionalLight(0xfff0d8,1.25);sun.castShadow=true;sun.shadow.mapSize.set(COARSE?1024:2048,COARSE?1024:2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:200});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;sun.shadow.radius=3;sc.add(sun,sun.target);
+ const sun=new THREE.DirectionalLight(0xfff0d8,1.25);sun.castShadow=true;sun.shadow.mapSize.set(COARSE?1024:2048,COARSE?1024:2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:200});sun.shadow.bias=-.0006;sun.shadow.normalBias=.045;sun.shadow.radius=3;sc.add(sun,sun.target);
  const sunBall=new THREE.Mesh(new THREE.SphereGeometry(1.2,16,12),new THREE.MeshBasicMaterial({color:0xffd66b}));sc.add(sunBall);
  const skyCols=()=>document.documentElement.dataset.theme=='dark'?['#1c2a3d','#3b4b5e','#2a3326']:['#7fb0e0','#dce8ef','#8ea26a'];
  const grad=(w,h,stops)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,h);stops.forEach(([o,col])=>gr.addColorStop(o,col));g.fillStyle=gr;g.fillRect(0,0,w,h);return c};
@@ -575,7 +575,7 @@ function init3D(){
   if(envCube)envCube.dispose();envCube=new THREE.CubeTexture([side,side,up,dn,side,side]);envCube.encoding=THREE.sRGBEncoding;envCube.needsUpdate=true;if(glassRef){glassRef.envMap=envCube;glassRef.needsUpdate=true}req()};setSky();
  new MutationObserver(setSky).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  // teksturer
- const tex=(draw,rx=1,ry=1,sz=256)=>{const c=document.createElement('canvas');c.width=c.height=sz;draw(c.getContext('2d'),sz);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return t};
+ const tex=(draw,rx=1,ry=1,sz=256)=>{const c=document.createElement('canvas');c.width=c.height=sz;draw(c.getContext('2d'),sz);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=Math.min(16,R.capabilities.getMaxAnisotropy()||8);t.encoding=THREE.sRGBEncoding;return t};
  const hex=(c,k=0)=>{const n=parseInt(c.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.max(0,Math.min(255,r+k));g=Math.max(0,Math.min(255,g+k));b=Math.max(0,Math.min(255,b+k));return `rgb(${r},${g},${b})`};
  const TX={};
  const wallTex=(m,col)=>{const key='w'+m.t+col;if(TX[key])return TX[key];let t;
@@ -584,7 +584,7 @@ function init3D(){
   else t=tex((g,s)=>{g.fillStyle=col;g.fillRect(0,0,s,s);for(let i=0;i<900;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.035})`;g.fillRect(Math.random()*s,Math.random()*s,3,3)}});
   return TX[key]=t};
  const roofTex=(m,col)=>{const key='r'+m.t+col;if(TX[key])return TX[key];let t;
-  if(m.t=='tile')t=tex((g,s)=>{g.fillStyle=hex(col,-12);g.fillRect(0,0,s,s);for(let r=0;r<8;r++){for(let x=0;x<8;x++){const gr=g.createLinearGradient(0,r*32,0,r*32+30);gr.addColorStop(0,hex(col,18));gr.addColorStop(1,hex(col,-18));g.fillStyle=gr;g.fillRect(x*32+(r%2?16:0),r*32,30,29)}}});
+  if(m.t=='tile')t=tex((g,s)=>{const u=s/8;g.fillStyle=hex(col,-26);g.fillRect(0,0,s,s);for(let r=0;r<8;r++){for(let x=-1;x<8;x++){const gr=g.createLinearGradient(0,r*u,0,r*u+u);gr.addColorStop(0,hex(col,16));gr.addColorStop(.8,hex(col,-8));gr.addColorStop(1,hex(col,-16));g.fillStyle=gr;g.fillRect(x*u+(r%2?u/2:0)+2,r*u,u-4,u-5)}}},1,1,512);
   else if(m.t=='slate')t=tex((g,s)=>{g.fillStyle=hex(col,-15);g.fillRect(0,0,s,s);for(let r=0;r<10;r++)for(let x=0;x<6;x++){g.fillStyle=hex(col,Math.sin(r*3+x*5)*10);g.fillRect(x*s/6+(r%2?s/12:0)+1,r*s/10+1,s/6-2,s/10-2)}});
   else if(m.t=='seam')t=tex((g,s)=>{g.fillStyle=col;g.fillRect(0,0,s,s);for(let x=0;x<4;x++){g.fillStyle=hex(col,35);g.fillRect(x*s/4,0,4,s)}});
   else if(m.t=='wave')t=tex((g,s)=>{for(let x=0;x<s;x++){const k=Math.sin(x/s*Math.PI*12)*25;g.fillStyle=hex(col,k);g.fillRect(x,0,1,s)}});
@@ -639,7 +639,7 @@ function init3D(){
   const O=genOpen(st);house.userData.notes=O.notes;
   // ---- ydervægge med huller ----
   const TW=.35;walkSegs=[[],[]];
-  for(const f of FAC){const poly=wallPoly(f,st);const sh=new THREE.Shape(poly.map(p=>new THREE.Vector2(p[0],p[1])));
+  for(const f of FAC){const poly=wallPoly(f,Object.assign({},st,{_gcut:.12}));const sh=new THREE.Shape(poly.map(p=>new THREE.Vector2(p[0],p[1])));
    O.list.filter(o=>o.f==f&&o.k!='dormer').forEach(o=>{const h=new THREE.Path();const x0=o.s-o.w/2,x1=o.s+o.w/2,y0=o.k=='win'?o.y:o.y,y1=o.y+o.h;h.moveTo(x0,y0);h.lineTo(x1,y0);h.lineTo(x1,y1);h.lineTo(x0,y1);h.lineTo(x0,y0);sh.holes.push(h)});
    const g=new THREE.ExtrudeGeometry(sh,{depth:TW,bevelEnabled:false});const m=new THREE.Mesh(g,mWall);m.applyMatrix4(basis(f,st));m.castShadow=m.receiveShadow=true;house.add(m);
    // indvendig hvid flade
