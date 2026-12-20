@@ -196,6 +196,7 @@ details.sec[open]>summary::after{content:"–"}
 .fbar.on{display:flex}
 .fbar button{min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--ln);background:color-mix(in srgb,var(--panel) 92%,transparent);font-size:14px}
 .fbar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.walkopts{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:3;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;background:color-mix(in srgb,var(--panel) 90%,transparent);padding:6px 10px;border-radius:8px;color:var(--mut)}.walkopts[hidden]{display:none}.walkopts label{display:flex;gap:4px;align-items:center;cursor:pointer;color:var(--ink)}
 .hint{position:absolute;right:10px;top:10px;max-width:280px;font-size:13px;background:color-mix(in srgb,var(--panel) 88%,transparent);padding:6px 10px;border-radius:8px;color:var(--mut);z-index:2}
 
 .zbar{position:absolute;left:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
@@ -233,6 +234,7 @@ body.moving .stats{display:none}
   <div class="vbar" id="vbar"></div>
   <div class="fbar" id="fbar"></div>
   <div class="hint" id="hint"></div>
+  <div class="walkopts" id="walkOpts" hidden><span>Kig med musen:</span><label><input type="checkbox" id="invX"> vend vandret</label><label><input type="checkbox" id="invY"> vend lodret</label></div>
   <div class="stats" id="stats" aria-label="Nøgletal"></div>
   <div class="mini" id="mini" hidden title="Klik for at gå derhen"><div id="miniSvg"></div><span id="miniFl"></span></div>
   <div id="joy"><i></i></div>
@@ -985,8 +987,8 @@ function init3D(){
  function applyMode(){const ext=mode=='ext',doll=mode=='doll',wk=mode=='walk';req();if(wk&&moveMode)setMove(false);$('view').classList.toggle('walk',wk);$('mini').hidden=!wk;miniDirty=true;cam.near=wk?.08:.3;cam.updateProjectionMatrix();
   roofGroup.visible=!doll;ceilGroup.visible=!doll;upperGroup.visible=!(doll&&curFl==0);
   $('fbar').classList.toggle('on',doll||wk);$('joy').style.display=wk&&matchMedia('(pointer:coarse)').matches?'block':'none';sunBall.visible=ext&&sun.intensity>0;
-  $('hint').textContent=wk?'Gå: W A S D / piletaster · kig: træk med musen · etage: knapperne':doll?'Dukkehus: taget er løftet af. Vælg etage ovenfor.':(matchMedia('(pointer:coarse)').matches?'1 finger: drej · 2 fingre: flyt og zoom · tryk to gange: zoom ind':'Træk: drej · højreklik/shift-træk: flyt · scroll: zoom · dobbeltklik: zoom ind dér');}
- function startWalk(){const R=roomsM(S,0),e=R.rooms.filter(r=>r.n!='Trappe').sort((a,b)=>(b.x1-b.x0)*(b.z1-b.z0)-(a.x1-a.x0)*(a.z1-a.z0))[0];walk.x=e?(e.x0+e.x1)/2:0;walk.z=e?e.z0+Math.min(1,(e.z1-e.z0)*.25):0;walk.yaw=Math.PI;walk.pitch=-.08;walk.fl=0;req()}
+  $('walkOpts').hidden=!wk;$('hint').textContent=wk?(matchMedia('(pointer:coarse)').matches?'Gå: joysticket · kig: træk · tryk på gulvet for at gå dertil':'Klik på gulvet: gå dertil · ↑↓ / W S: gå · ←→ / Q E: drej · to fingre på touchpad: gå og drej · træk: kig'):doll?'Dukkehus: taget er løftet af. Vælg etage ovenfor.':(matchMedia('(pointer:coarse)').matches?'1 finger: drej · 2 fingre: flyt og zoom · tryk to gange: zoom ind':'Træk: drej · højreklik/shift-træk: flyt · scroll: zoom · dobbeltklik: zoom ind dér');}
+ function startWalk(){const sk=[S.w,S.d,S.fl,S.shape,S.rd].join('|');if(walk.sk===sk){walk.target=null;walk.wf=0;curFl=walk.fl;if(window.vsOnFl)window.vsOnFl(walk.fl);req();return}walk.sk=sk;const R=roomsM(S,0),e=R.rooms.filter(r=>r.n!='Trappe').sort((a,b)=>(b.x1-b.x0)*(b.z1-b.z0)-(a.x1-a.x0)*(a.z1-a.z0))[0];walk.x=e?(e.x0+e.x1)/2:0;walk.z=e?e.z0+Math.min(1,(e.z1-e.z0)*.25):0;walk.yaw=Math.PI;walk.pitch=-.08;walk.fl=0;req()}
  // mus, touch og knibe-zoom: 1 finger/venstre = drej, højre/shift/2 fingre = panorer, knib = zoom
  const PT=new Map();let pinch=null,pan=false;
  const panBy=(dx,dy)=>{const k=rad*.0016,fx=-Math.sin(th),fz=-Math.cos(th),rx=Math.cos(th),rz=-Math.sin(th);tgt.x+=(-dx*rx+dy*fx*(ph>.5?1:0)+(ph<=.5?dy*fx:0))*k;tgt.z+=(-dx*rz+dy*fz)*k;clampT()};
@@ -1014,15 +1016,19 @@ function init3D(){
   moveTo(mv.k,dp,mv.base);changedLite()},true);
  const mvEnd=e=>{if(!mv)return;e.stopImmediatePropagation();const base=mv.base;mv=null;cv.style.cursor='grab';hist.push(base);fut=[];changed()};
  cv.addEventListener('pointerup',mvEnd,true);cv.addEventListener('pointercancel',mvEnd,true);
+ cv.addEventListener('pointerdown',e=>{if(mode=='walk'){walk.drag=0;walk.down=[e.clientX,e.clientY,performance.now()]}},true);
+ cv.addEventListener('pointerup',e=>{if(mode!='walk'||!walk.down||walk.drag||PT.size>1)return;const [x0,y0,t0]=walk.down;walk.down=null;if(Math.hypot(e.clientX-x0,e.clientY-y0)>6||performance.now()-t0>450)return;
+  const r=cv.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);
+  const h=rc.intersectObjects([house],true).find(x=>x.object.visible&&x.distance<25);if(!h)return;const p=h.point,q=house.worldToLocal(p.clone());let tx=q.x,tz=q.z;if(h.face&&Math.abs(h.face.normal.y)<.5){const back=.45;tx-=Math.sin(walk.yaw)*back;tz+=Math.cos(walk.yaw)*back}walk.target={x:tx,z:tz};req()},true);
  cv.addEventListener('pointerdown',e=>{fly=null;cv.setPointerCapture(e.pointerId);PT.set(e.pointerId,{x:e.clientX,y:e.clientY});pan=e.button==2||e.shiftKey;
   if(PT.size==2){const [a,b]=[...PT.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,rad}}});
  cv.addEventListener('pointermove',e=>{const P0=PT.get(e.pointerId);if(!P0)return;const dx=e.clientX-P0.x,dy=e.clientY-P0.y;P0.x=e.clientX;P0.y=e.clientY;
   if(PT.size>=2&&pinch){const [a,b]=[...PT.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
    if(mode=='walk'){return}rad=Math.max(5,Math.min(150,pinch.rad*pinch.d/Math.max(20,d)));panBy(mx-pinch.mx,my-pinch.my);pinch.mx=mx;pinch.my=my;return}
-  if(mode=='walk'){walk.yaw+=dx*.005;walk.pitch=Math.max(-1.2,Math.min(1.2,walk.pitch+dy*.004))}
+  if(mode=='walk'){const iv=walkInv();walk.yaw+=(iv.x?-1:1)*dx*.005;walk.pitch=Math.max(-1.2,Math.min(1.2,walk.pitch+(iv.y?1:-1)*dy*.004));if(Math.abs(dx)+Math.abs(dy)>2)walk.drag=1}
   else if(pan)panBy(dx,dy);else{th-=dx*.007;ph=Math.max(.12,Math.min(1.52,ph-dy*.006))}});
  ['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,e=>{PT.delete(e.pointerId);if(PT.size<2)pinch=null;if(!PT.size)pan=false}));
- cv.addEventListener('wheel',e=>{e.preventDefault();if(mode=='walk')return;fly=null;
+ cv.addEventListener('wheel',e=>{e.preventDefault();if(mode=='walk'){if(e.ctrlKey)return;const m=e.deltaMode==1?33:1;walk.yaw+=(walkInv().x?-1:1)*e.deltaX*m*.004;walk.wf=Math.max(-2.5,Math.min(2.5,(walk.wf||0)-e.deltaY*m*.012));walk.target=null;req();return}fly=null;
   if(e.ctrlKey){rad=Math.max(5,Math.min(150,rad*(1+e.deltaY*.01)));return} // knib på touchpad
   const dy=e.deltaMode==1?e.deltaY*33:e.deltaY;rad=Math.max(5,Math.min(150,rad*Math.exp(dy*.0012)))},{passive:false});
  cv.addEventListener('dblclick',e=>{if(mode=='walk')return;const r=cv.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);
@@ -1032,8 +1038,10 @@ function init3D(){
  function collide(nx,nz){const r=.28;for(const [A,B] of walkSegs[walk.fl]||[]){const vx=B[0]-A[0],vz=B[1]-A[1],l2=vx*vx+vz*vz||1e-9;let t=((nx-A[0])*vx+(nz-A[1])*vz)/l2;t=Math.max(0,Math.min(1,t));const px=A[0]+vx*t,pz=A[1]+vz*t,dx=nx-px,dz=nz-pz,dd=Math.hypot(dx,dz);if(dd<r&&dd>1e-6){nx=px+dx/dd*r;nz=pz+dz/dd*r}}return[nx,nz]}
  let last=performance.now();
  function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;stepFly(now);
-  if(mode=='walk'){const k=walk.keys;let f=(k['w']||k['arrowup']?1:0)-(k['s']||k['arrowdown']?1:0),s=(k['d']||k['arrowright']?1:0)-(k['a']||k['arrowleft']?1:0);if(walk.joy){f-=walk.joy.y;s+=walk.joy.x}
-   const sp=2.2*dt,fx=Math.sin(walk.yaw),fz=-Math.cos(walk.yaw);let nx=walk.x+(fx*f+Math.cos(walk.yaw)*s)*sp;let nz=walk.z+(fz*f+Math.sin(walk.yaw)*s)*sp;[walk.x,walk.z]=collide(nx,nz);
+  if(mode=='walk'){const k=walk.keys;let f=(k['w']||k['arrowup']?1:0)-(k['s']||k['arrowdown']?1:0),s=(k['d']?1:0)-(k['a']?1:0),tr=(k['arrowright']||k['e']?1:0)-(k['arrowleft']||k['q']?1:0);if(walk.joy){f-=walk.joy.y;s+=walk.joy.x}
+   walk.yaw+=tr*1.9*dt;if(walk.wf){f+=walk.wf;walk.wf*=Math.pow(.02,dt);if(Math.abs(walk.wf)<.05)walk.wf=0}
+   if(f||s||tr)walk.target=null;else if(walk.target){const dx=walk.target.x-walk.x,dz=walk.target.z-walk.z,d=Math.hypot(dx,dz);if(d<.15){walk.target=null}else{const want=Math.atan2(dx,-dz);let da=((want-walk.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;walk.yaw+=Math.max(-3*dt,Math.min(3*dt,da));f=Math.min(1,d/.6)*(Math.abs(da)<.6?1:.2);const px=walk.x,pz=walk.z;walk._chk=[px,pz]}}
+   const sp=2.2*dt,fx=Math.sin(walk.yaw),fz=-Math.cos(walk.yaw);let nx=walk.x+(fx*f+Math.cos(walk.yaw)*s)*sp;let nz=walk.z+(fz*f+Math.sin(walk.yaw)*s)*sp;[walk.x,walk.z]=collide(nx,nz);if(walk._chk){if(Math.hypot(walk.x-walk._chk[0],walk.z-walk._chk[1])<sp*.15&&f>.5)walk.target=null;walk._chk=null}
    let base=FY[walk.fl];if(STAIR&&FY[1]!=null&&walk.x>STAIR.x0&&walk.x<STAIR.x1&&walk.z>STAIR.z0-.05&&walk.z<STAIR.z1+.05){const t=Math.max(0,Math.min(1,(walk.z-STAIR.z0-.05)/(STAIR.z1-STAIR.z0-.15)));base=FY[0]+t*(FY[1]-FY[0]);const nf=t>.55?1:0;if(nf!=walk.fl){walk.fl=nf;curFl=nf;if(window.vsOnFl)window.vsOnFl(nf);applyMode()}}
    const ey=base+1.62;cam.position.set(walk.x,ey,walk.z);cam.lookAt(walk.x+Math.sin(walk.yaw)*Math.cos(walk.pitch),ey+Math.sin(walk.pitch),walk.z-Math.cos(walk.yaw)*Math.cos(walk.pitch))}
   else{{const nn=Math.min(1.5,Math.max(.3,rad*.03));if(Math.abs(cam.near-nn)>.02){cam.near=nn;cam.updateProjectionMatrix()}}cam.position.set(tgt.x+rad*Math.sin(ph)*Math.sin(th),tgt.y+rad*Math.cos(ph),tgt.z+rad*Math.sin(ph)*Math.cos(th));cam.lookAt(tgt)}
@@ -1208,6 +1216,8 @@ let playT=0;function playDay(){clearInterval(playT);S.sun.hr=5;playT=setInterval
 $('vbar').innerHTML=[['ext','Udefra'],['doll','Dukkehus'],['walk','Gå rundt'],['plan','Plan 2D']].map(([k,l])=>`<button data-v="${k}" aria-pressed="${k=='ext'}">${l}</button>`).join('');
 $('vbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curView=b.dataset.v;[...$('vbar').children].forEach(x=>x.setAttribute('aria-pressed',x==b));const pl=curView=='plan';$('planTools').hidden=!pl;$('joy').style.display=curView=='walk'&&matchMedia('(pointer:coarse)').matches?'block':'none';$('zbar').hidden=curView=='walk';$('cmenu').hidden=true;$('zbar').querySelector('[data-z=cam]').style.display=pl?'none':'';$('rmPop').hidden=true;$('planSvg').style.display=pl?'block':'none';$('cv').style.display=pl?'none':'block';if(pl)drawPlan();else R3&&R3.setMode(curView);fbarUI()});
 window.vsOnFl=f=>{planFl=f;fbarUI()};
+let INV=(()=>{try{return JSON.parse(localStorage.getItem('vsInv'))||{x:false,y:false}}catch(e){return {x:false,y:false}}})();function walkInv(){return INV}
+['invX','invY'].forEach(id=>{const c=$(id);c.checked=INV[id=='invX'?'x':'y'];c.onchange=()=>{INV[id=='invX'?'x':'y']=c.checked;try{localStorage.setItem('vsInv',JSON.stringify(INV))}catch(e){}}});
 function fbarUI(){const on=curView!='ext';$('fbar').classList.toggle('on',on);let fls=S.fl>1?[[0,'Stue'],[1,S.fl==1.5?'Tagetage':'1. sal']]:[[0,'Stue']];if(kaelderFl(S)&&curView=='plan')fls=[[-1,'Kælder'],...fls];if(planFl==-1&&!(kaelderFl(S)&&curView=='plan'))planFl=0;$('fbar').innerHTML=fls.map(([k,l])=>`<button data-f="${k}" aria-pressed="${k==planFl}">${l}</button>`).join('')}
 function fsToggle(){const v=$('view');if(document.fullscreenElement)document.exitFullscreen();else if(v.requestFullscreen)v.requestFullscreen().catch(()=>toast('Fuld skærm virker ikke i denne browser'));else toast('Fuld skærm virker ikke i denne browser')}
 function zoomUI(k){if(k=='fs'){fsToggle();return}
@@ -1244,7 +1254,7 @@ $('stats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 // minikort i gå rundt
 let miniW=null,miniFl=-1;
 window.vsMini=(w,asp,fov)=>{miniW=w;const fl=Math.min(w.fl|0,S.fl>1?1:0);
- if(miniDirty||miniFl!==fl){miniDirty=false;miniFl=fl;let svg=planSVG(fl,false).replace(/<g data-dim="1">[\s\S]*?<\/g>/g,'').replace(/<text[^>]*>[^<]*<\/text>/g,'');
+ if(miniDirty||miniFl!==fl){miniDirty=false;miniFl=fl;let svg=planSVG(fl,false).replace(/<g data-dim="1">[\s\S]*?<\/g>/g,'').replace(/<text[^>]*>[^<]*<\/text>/g,m=>/font-weight="900"/.test(m)&&!/>Trappe</.test(m)?m.replace(/font-size="[^"]*"/,'font-size=".62"').replace(/fill="[^"]*"/,'fill="#1f2a33" stroke="#fff" stroke-width=".12" paint-order="stroke"'):'');
   const e1=fl==0?wingExt(S,1):0,e0=fl==0?wingExt(S,-1):0;svg=svg.replace(/viewBox="[^"]*"/,`viewBox="${-S.w/2-.5} ${-S.d/2-e0-.5} ${S.w+1} ${S.d+e0+e1+1}" preserveAspectRatio="xMidYMid meet"`).replace('</svg>','<path id="mmCone" fill="rgba(178,69,43,.3)" stroke="#b2452b" stroke-width=".06"/><circle id="mmDot" r=".38" fill="#b2452b" stroke="#fff" stroke-width=".14"/></svg>');
   $('miniSvg').innerHTML=svg;$('miniFl').textContent=fl==0?'Stueplan':S.fl==1.5?'Tagetage':'1. sal';miniW.k=''}
  const k=w.x.toFixed(2)+w.z.toFixed(2)+w.yaw.toFixed(3);if(w.k===k)return;w.k=k;
