@@ -53,6 +53,7 @@ main{position:relative;display:flex;flex-direction:column;min-height:0}
  <a class="home" href="index.html"><img src="logo.svg?v=17" width="30" height="30" alt="">Bolig Tracker</a>
  <h1>Villaskitse</h1>
  <span class="sp"></span>
+ <button class="tb" id="bHelp" title="Hjælp og rundvisning" aria-label="Hjælp">?<span class="lbl"> Hjælp</span></button>
  <button class="tb" id="bUndo" title="Fortryd (Ctrl+Z)" aria-label="Fortryd">↶<span class="lbl"> Fortryd</span></button>
  <button class="tb" id="bRedo" title="Gendan (Ctrl+Y)" aria-label="Gendan">↷<span class="lbl"> Gendan</span></button>
  <button class="tb" id="bShot">Gem billede</button>
@@ -99,15 +100,15 @@ details.sec[open]>summary::after{content:"–"}
 .pbig{font-size:24px;font-weight:900;margin:4px 0 2px}.ptab{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}.ptab td{padding:4px 0;border-bottom:1px solid var(--ln)}.ptab td+td{text-align:right;white-space:nowrap;padding-left:8px}
 </style>
 <aside id="panel">
- <details class="sec" open><summary>1 · Vælg et hus</summary><div class="gal" id="gal"></div></details>
- <details class="sec" open><summary>2 · Størrelse</summary>
+ <details class="sec" id="sec1" open><summary>1 · Vælg et hus</summary><div class="gal" id="gal"></div></details>
+ <details class="sec" id="sec2" open><summary>2 · Størrelse</summary>
   <div class="row"><label for="iW">Bredde</label><input type="range" id="iW" min="6" max="20" step=".1"><output id="oW"></output></div>
   <div class="row"><label for="iD">Dybde</label><input type="range" id="iD" min="6" max="16" step=".1"><output id="oD"></output></div>
   <div class="row"><label>Etager</label><div class="seg" id="sFl"></div></div>
   <div class="row"><label>Placering</label><div class="seg" id="sRd"></div></div>
   <p class="small" id="areaTxt"></p>
  </details>
- <details class="sec"><summary>3 · Tag</summary>
+ <details class="sec" id="sec3"><summary>3 · Tag</summary>
   <div class="row"><label>Tagform</label><div class="seg" id="sRoof"></div></div>
   <div class="row"><label for="iP">Hældning</label><input type="range" id="iP" min="5" max="60" step="1"><output id="oP"></output></div>
   <div class="row"><label>Materiale</label><div class="mat" id="mRoof"></div></div>
@@ -117,18 +118,18 @@ details.sec[open]>summary::after{content:"–"}
   <div class="row" id="pvRow"><label for="iPv">Andel</label><input type="range" id="iPv" min=".25" max="1" step=".05"><output id="oPv"></output></div>
   <p class="small" id="pvTxt"></p>
  </details>
- <details class="sec"><summary>4 · Facade</summary>
+ <details class="sec" id="sec4"><summary>4 · Facade</summary>
   <div class="row"><label>Materiale</label><div class="mat" id="mWall"></div></div>
   <div class="row"><label>Dørfarve</label><div class="sw" id="swDoor"></div></div>
  </details>
- <details class="sec"><summary>5 · Vinduer</summary>
+ <details class="sec" id="sec5"><summary>5 · Vinduer</summary>
   <div class="row"><label>Type</label><div class="seg" id="sWin"></div></div>
   <div class="row"><label>Rammefarve</label><div class="sw" id="swWin"></div></div>
   <div class="row"><label for="iWs">Størrelse</label><input type="range" id="iWs" min=".7" max="1.5" step=".05"><output id="oWs"></output></div>
   <div class="row"><label>Antal</label><div id="cnts" style="flex:1;display:grid;gap:4px"></div></div>
   <div class="row"><label>Havedør</label><label class="chk"><input type="checkbox" id="cPano">Stort glasparti mod haven</label></div>
  </details>
- <details class="sec"><summary>6 · Grund og regler</summary>
+ <details class="sec" id="sec6"><summary>6 · Grund og regler</summary>
   <div class="row"><input class="txt" id="iAdr" placeholder="Adresse, fx Jagtvej 13A, Hillerød" aria-label="Adresse"><button class="tb" id="bAdr">Find</button></div>
   <p class="small" id="adrTxt">Med adresse hentes kommuneplanens regler, og solen beregnes for stedet.</p>
   <div class="row"><label for="iGw">Grund bredde</label><input type="range" id="iGw" min="10" max="50" step=".5"><output id="oGw"></output></div>
@@ -142,19 +143,19 @@ details.sec[open]>summary::after{content:"–"}
   <div class="row"><label for="iBp">Maks. bebyggelse</label><input type="range" id="iBp" min="15" max="60" step="1"><output id="oBp"></output></div>
   <div class="badges" id="badges"></div>
  </details>
- <details class="sec"><summary>7 · Sol og skygge</summary>
+ <details class="sec" id="sec7"><summary>7 · Sol og skygge</summary>
   <div class="row"><label for="iDay">Dato</label><input type="range" id="iDay" min="1" max="365" step="1"><output id="oDay"></output></div>
   <div class="row"><label for="iHr">Klokken</label><input type="range" id="iHr" min="4" max="22" step=".25"><output id="oHr"></output></div>
   <div class="row"><label></label><div class="seg" id="sSunP"></div></div>
   <p class="small" id="sunTxt"></p>
  </details>
- <details class="sec"><summary>8 · Have og tilbygninger</summary>
+ <details class="sec" id="sec8"><summary>8 · Have og tilbygninger</summary>
   <div class="row"><label>Bil</label><div class="seg" id="sCar"></div></div>
   <div class="row"><label>Tilbygninger</label><label class="chk"><input type="checkbox" id="cUd">Udestue</label><label class="chk"><input type="checkbox" id="cAn">Anneks</label><label class="chk"><input type="checkbox" id="cPool">Pool</label></div>
   <div class="row"><label>Terrasse</label><div class="seg" id="sTer"></div></div>
   <p class="small">Garage, carport, udestue og anneks tæller ikke med i bebyggelsesprocenten op til 50 m² tilsammen (vejledende).</p>
  </details>
- <details class="sec"><summary>9 · Indretning</summary>
+ <details class="sec" id="sec9"><summary>9 · Indretning</summary>
   <div class="row"><label>Gulv</label><div class="mat" id="mFloor"></div></div>
   <div class="row"><label>Vægfarve</label><div class="mat" id="mIwall"></div></div>
   <p class="small">Planløsningen ændrer du i <b>Plan 2D</b>: træk i væggene, eller klik på et rum.</p>
@@ -261,10 +262,42 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.35)}
 .sv .in{padding:8px;display:grid;gap:4px}.sv .in b{font-size:15px}.sv .acts{display:flex;gap:4px;flex-wrap:wrap}.sv .acts button{min-height:34px;border:1px solid var(--ln);border-radius:8px;background:var(--panel);padding:0 8px;font-size:13px}
 .cmp{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}.cmp th,.cmp td{border-bottom:1px solid var(--ln);padding:6px;text-align:left;vertical-align:top}.cmp td.bt{color:var(--ok);font-weight:700}
 #printArea{display:none}
+#tourBlock{position:fixed;inset:0;z-index:90}#tourBlock[hidden],#tourHole[hidden],#tourCard[hidden]{display:none}
+#tourHole{position:fixed;z-index:91;border-radius:12px;box-shadow:0 0 0 9999px rgba(15,20,25,.55),0 0 0 3px var(--acc);pointer-events:none;transition:all .32s ease}
+#tourHole.none{box-shadow:0 0 0 9999px rgba(15,20,25,.55);width:0!important;height:0!important}
+#tourCard{position:fixed;z-index:92;width:min(360px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border-radius:16px;padding:18px 18px 14px;box-shadow:0 14px 44px rgba(0,0,0,.3);transition:top .32s ease,left .32s ease;font-size:16px;line-height:1.5}
+#tourCard h3{margin:2px 0 6px;font-size:20px;font-weight:900;padding-right:30px}#tourCard .tn{font-size:13px;color:var(--mut);font-weight:700}
+#tourCard .tb2 p{margin:0 0 8px}#tourCard .tx{position:absolute;right:8px;top:8px;border:0;background:none;font-size:18px;width:40px;height:40px;border-radius:10px;color:var(--mut)}#tourCard .tx:hover{background:var(--bg)}
+.tdots{display:flex;gap:5px;margin:8px 0 12px;flex-wrap:wrap}.tdots i{width:8px;height:8px;border-radius:50%;background:var(--ln)}.tdots i.on{background:var(--acc);width:20px;border-radius:4px}
+.tact{display:flex;gap:8px;justify-content:space-between}.tact button{min-height:46px;padding:0 16px;border-radius:23px;border:1px solid var(--ln);background:var(--panel);font-weight:800;font-size:16px;color:var(--ink)}.tact .pri{background:var(--acc);color:#fff;border-color:var(--acc);flex:1}
+.tact button:disabled{opacity:.35}
+@media(max-width:700px){#tourCard{left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto}}
+.help h3{margin:16px 0 6px;font-size:17px}.hbig{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hbig button{text-align:left;border:1px solid var(--ln);border-radius:12px;background:var(--bg);padding:14px;font-weight:900;font-size:17px;color:var(--ink)}.hbig button:hover{border-color:var(--acc)}.hbig small{display:block;font-weight:500;font-size:13.5px;color:var(--mut);margin-top:4px}
+.keys{width:100%;border-collapse:collapse;font-size:14px}.keys th,.keys td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--ln);vertical-align:top}.keys th{font-size:13px;color:var(--mut)}
+.help details{border-bottom:1px solid var(--ln);padding:4px 0}.help summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:800}.help details p{margin:2px 0 10px}
+@media(max-width:600px){.hbig{grid-template-columns:1fr}.keys td:nth-child(2),.keys th:nth-child(2){display:none}}
 @media print{.app,dialog,.chatbtn,.chatpanel{display:none!important}#printArea{display:block;color:#111;font:12pt/1.45 Nunito,sans-serif}#printArea h1{font-size:22pt;margin:0}#printArea img{width:100%;border-radius:6px}#printArea svg{width:100%;height:auto;max-height:120mm;break-inside:avoid}#printArea table{width:100%;border-collapse:collapse;font-size:11pt}#printArea td{border-bottom:1px solid #ccc;padding:3pt 0}#printArea td+td{text-align:right}#printArea .pp{break-before:page}@page{margin:14mm}}
 </style>
 <dialog class="dlg" id="dlgMine"><header><h2>Mine skitser</h2><button class="tb" id="bCmp" disabled>Sammenlign valgte</button><button class="tb" id="bMineX" aria-label="Luk">✕</button></header><div class="bd"><p class="small">Skitserne gemmes kun i denne browser. Vælg to for at sammenligne dem.</p><div class="saved" id="savedList"></div><div id="cmpBox"></div></div></dialog>
 <div id="printArea"></div>
+<div id="tourBlock" hidden></div><div id="tourHole" hidden></div>
+<div id="tourCard" role="dialog" aria-live="polite" aria-labelledby="tourT" hidden><button class="tx" id="tourX" aria-label="Luk rundvisningen">✕</button><div class="tn" id="tourN"></div><h3 id="tourT"></h3><div class="tb2" id="tourB"></div><div class="tdots" id="tourDots"></div><div class="tact"><button id="tourPrev">← Tilbage</button><button id="tourNext" class="pri">Næste →</button></div></div>
+<dialog class="dlg" id="dlgHelp"><header><h2>Hjælp</h2><button class="tb" id="bHelpX" aria-label="Luk">✕</button></header><div class="bd help">
+ <div class="hbig"><button id="hTour">▶ Start rundvisningen<small>15 korte trin på et prøvehus – ca. 2 minutter</small></button><button id="hChat">💬 Spørg tegneren<small>Skriv med dine egne ord, fx «hvordan flytter jeg en væg?»</small></button></div>
+ <h3>Sådan styrer du huset</h3>
+ <table class="keys"><tr><th></th><th>Mus</th><th>Touch</th><th>Tastatur</th></tr>
+ <tr><td>Drej</td><td>Træk</td><td>1 finger</td><td>Piletaster</td></tr><tr><td>Zoom</td><td>Scroll / + −</td><td>Knib</td><td>+ og −</td></tr><tr><td>Flyt billedet</td><td>Højreklik-træk eller shift-træk</td><td>2 fingre</td><td></td></tr>
+ <tr><td>Zoom ind på et sted</td><td>Dobbeltklik</td><td>Tryk to gange</td><td></td></tr><tr><td>Hele huset</td><td>⟲</td><td>⟲</td><td>0</td></tr><tr><td>Skift visning</td><td colspan="2">Knapperne øverst</td><td>1 – 4</td></tr>
+ <tr><td>Gå rundt indenfor</td><td>Træk for at kigge</td><td>Joystick</td><td>W A S D</td></tr><tr><td>Fortryd / gendan</td><td colspan="2">↶ ↷ øverst</td><td>Ctrl+Z / Ctrl+Y</td></tr><tr><td>Fuld skærm</td><td colspan="2">⛶</td><td>F</td></tr></table>
+ <h3>Ofte stillede spørgsmål</h3>
+ <details><summary>Bliver min skitse gemt?</summary><p>Ja, automatisk i din browser hver gang du ændrer noget. Med «Gem skitse» under «Pris og nøgletal» kan du gemme flere versioner og sammenligne dem. Skitserne ligger kun på din egen computer eller telefon – brug «Del» for at sende et link.</p></details>
+ <details><summary>Hvordan flytter jeg en væg eller deler et rum?</summary><p>Vælg <b>Plan 2D</b>. Træk i de røde prikker for at flytte en væg, eller klik på et rum for at omdøbe det, dele det i to eller fjerne væggen til naborummet.</p></details>
+ <details><summary>Hvorfor er et af tjekkene rødt?</summary><p>Under «Grund og regler» tjekker siden bebyggelsesprocent, højde, afstand til skel og antal etager. Rødt betyder, at huset sandsynligvis er for stort eller for højt. Skriv «kan huset være på grunden?» til tegneren, så foreslår den en løsning.</p></details>
+ <details><summary>Hvor præcis er prisen?</summary><p>Den er et groft pejlemærke ud fra kvadratmeterpris, materialer og tilvalg – ikke et tilbud. Den rigtige pris afhænger især af entreprenør, fundering, køkken og bad og egnen.</p></details>
+ <details><summary>Hvor kommer reglerne fra?</summary><p>Når du skriver en adresse, henter siden kommuneplanrammen fra Plandata.dk. Lokalplaner og servitutter kan siden ikke se – spørg altid kommunen, før du køber grund eller bygger.</p></details>
+ <details><summary>Kan jeg tegne et hus på en grund, der er til salg?</summary><p>Ja. På forsiden af Bolig Tracker har villaer med grund knappen «Tegn nyt hus på grunden», som åbner grunden her.</p></details>
+ <details><summary>Jeg kan ikke se 3D-huset</summary><p>Din browser understøtter måske ikke WebGL. Prøv en nyere Chrome, Edge, Firefox eller Safari. Plantegningen virker altid.</p></details>
+</div></dialog>
 <script src="vendor/three/three.min.js"></script>
 <script>
 {
@@ -307,11 +340,12 @@ try{const h=location.hash.match(/^#s=(.+)$/);if(h){S={...S,...JSON.parse(decodeU
 fixState(S);
 const clone=o=>JSON.parse(JSON.stringify(o));
 function commit(mut,label){hist.push(clone(S));if(hist.length>80)hist.shift();fut=[];mut(S);changed(label)}
-function changed(){try{localStorage.setItem('vsState',JSON.stringify(S))}catch(e){}syncUI();rebuild()}
+let tourOn=false;
+function changed(){if(!tourOn)try{localStorage.setItem('vsState',JSON.stringify(S))}catch(e){}syncUI();rebuild()}
 $('bUndo').onclick=()=>{if(!hist.length)return;fut.push(clone(S));S=hist.pop();changed();toast('Fortrudt','ok')};
 $('bRedo').onclick=()=>{if(!fut.length)return;hist.push(clone(S));S=fut.pop();changed()};
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'&&e.shiftKey&&document.activeElement.tagName!='INPUT'){e.preventDefault();$('bRedo').click();return}if((e.ctrlKey||e.metaKey)&&e.key=='z'&&document.activeElement.tagName!='INPUT'){e.preventDefault();$('bUndo').click()}if((e.ctrlKey||e.metaKey)&&e.key=='y'){e.preventDefault();$('bRedo').click()}});
-function toastAct(m,label,fn){const d=document.createElement('div');d.className='toast';d.textContent=m;const b=document.createElement('button');b.textContent=label;b.onclick=()=>{d.remove();fn()};d.append(b);$('toasts').append(d);setTimeout(()=>d.remove(),9000)}
+function toastAct(m,label,fn,ms=9000){const d=document.createElement('div');d.className='toast';d.textContent=m;const b=document.createElement('button');b.textContent=label;b.onclick=()=>{d.remove();fn()};d.append(b);$('toasts').append(d);setTimeout(()=>d.remove(),ms)}
 function toast(m,k){const d=document.createElement('div');d.className='toast'+(k?' '+k:'');d.textContent=m;$('toasts').append(d);setTimeout(()=>d.remove(),k=='ok'?2200:5200);while($('toasts').children.length>3)$('toasts').firstChild.remove()}
 
 /* ======================= GEOMETRI-MODEL ======================= */
@@ -863,7 +897,7 @@ $('cnts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 let playT=0;function playDay(){clearInterval(playT);S.sun.hr=5;playT=setInterval(()=>{S.sun.hr+=.25;if(S.sun.hr>21.5)clearInterval(playT);$('iHr')._sync();R3&&R3.placeSun()},60)}
 // visningsknapper
 $('vbar').innerHTML=[['ext','Udefra'],['doll','Dukkehus'],['walk','Gå rundt'],['plan','Plan 2D']].map(([k,l])=>`<button data-v="${k}" aria-pressed="${k=='ext'}">${l}</button>`).join('');
-$('vbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curView=b.dataset.v;[...$('vbar').children].forEach(x=>x.setAttribute('aria-pressed',x==b));const pl=curView=='plan';$('planTools').hidden=!pl;$('zbar').hidden=curView=='walk';$('cmenu').hidden=true;$('zbar').querySelector('[data-z=cam]').style.display=pl?'none':'';$('rmPop').hidden=true;$('planSvg').style.display=pl?'block':'none';$('cv').style.display=pl?'none':'block';if(pl)drawPlan();else R3&&R3.setMode(curView);fbarUI()});
+$('vbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curView=b.dataset.v;[...$('vbar').children].forEach(x=>x.setAttribute('aria-pressed',x==b));const pl=curView=='plan';$('planTools').hidden=!pl;$('joy').style.display=curView=='walk'&&matchMedia('(pointer:coarse)').matches?'block':'none';$('zbar').hidden=curView=='walk';$('cmenu').hidden=true;$('zbar').querySelector('[data-z=cam]').style.display=pl?'none':'';$('rmPop').hidden=true;$('planSvg').style.display=pl?'block':'none';$('cv').style.display=pl?'none':'block';if(pl)drawPlan();else R3&&R3.setMode(curView);fbarUI()});
 function fbarUI(){const on=curView!='ext';$('fbar').classList.toggle('on',on);const fls=S.fl>1?[[0,'Stue'],[1,S.fl==1.5?'Tagetage':'1. sal']]:[[0,'Stue']];$('fbar').innerHTML=fls.map(([k,l])=>`<button data-f="${k}" aria-pressed="${k==planFl}">${l}</button>`).join('')}
 function fsToggle(){const v=$('view');if(document.fullscreenElement)document.exitFullscreen();else if(v.requestFullscreen)v.requestFullscreen().catch(()=>toast('Fuld skærm virker ikke i denne browser'));else toast('Fuld skærm virker ikke i denne browser')}
 function zoomUI(k){if(k=='fs'){fsToggle();return}
@@ -873,7 +907,7 @@ function zoomUI(k){if(k=='fs'){fsToggle();return}
 $('zbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)zoomUI(b.dataset.z)});
 $('cmenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;R3&&R3.preset(b.dataset.p);$('cmenu').hidden=true});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#cmenu,[data-z=cam]'))$('cmenu').hidden=true});
-addEventListener('keydown',e=>{const tag=(document.activeElement||{}).tagName;if(/INPUT|TEXTAREA|SELECT/.test(tag)||e.ctrlKey||e.metaKey||e.altKey)return;
+addEventListener('keydown',e=>{if(tourOn)return;const tag=(document.activeElement||{}).tagName;if(/INPUT|TEXTAREA|SELECT/.test(tag)||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key=='Escape'){$('cmenu').hidden=true;$('rmPop').hidden=true;return}
  if(e.key=='+'||e.key=='='){zoomUI('in');e.preventDefault()}else if(e.key=='-'||e.key=='_'){zoomUI('out');e.preventDefault()}else if(e.key=='0'){zoomUI('fit')}
  else if(e.key=='f'||e.key=='F'){if(curView!='walk')fsToggle()}
@@ -1099,13 +1133,14 @@ function answerQ(t){
  if(/rum|værelse|soveværelse|køkken|bad|stue/.test(t)&&/hvilke|hvor mange|hvor stor|hvad/.test(t))return {html:roomsTxt()+'<p class="sm-hint">Du kan flytte vægge og omdøbe rum i «Plan 2D».</p>',chips:['Vis plantegningen','Et ekstra værelse']};
  if(/stor|m2|m²|kvadratmeter|areal|plads|bred|dyb|høj/.test(t)){const D=dims(),B0=bebyg();return {html:`<p>Huset er ${f1(S.w,1)} × ${f1(S.d,1)} m med ${S.fl==1.5?'1½':S.fl} ${S.fl==1?'plan':'etager'}. Etagearealet er ca. <b>${f1(B0.e,0)} m²</b>, og taget når ${f1(D.top,1)} m op.</p>${roomsTxt()}`,chips:['Gør huset større','Gør huset mindre','Hvad koster huset?']}}
  return null}
-function helpMsg(){return {html:`<p>Skriv med dine egne ord, hvad du vil ændre. Jeg forstår fx:</p><ul><li><b>Tag:</b> «gør taget sort», «valmtag», «stejlere tag», «solceller på taget»</li><li><b>Facade og vinduer:</b> «gule mursten», «hvide vinduer», «flere vinduer på bagsiden», «ryk vinduerne til venstre»</li><li><b>Størrelse:</b> «huset 2 meter bredere», «et hus på 150 m2», «2 etager», «et ekstra værelse»</li><li><b>Have:</b> «garage», «udestue», «pool», «træterrasse»</li><li><b>Se huset:</b> «gå ind i huset», «vis plantegningen», «vis solen kl 19 i juni»</li><li><b>Spørgsmål:</b> «hvad koster huset?», «må jeg bygge det her?», «hvad er en kvist?»</li></ul><p><b>Se huset:</b> knapperne + − ⟲ 📷 ⛶ nederst til venstre zoomer, centrerer, skifter kameravinkel og giver fuld skærm. På tastaturet: + og − zoomer, 0 centrerer, 1–4 skifter visning, pilene drejer huset.</p><p>Skriv «fortryd», hvis noget gik galt.</p>`,chips:['Gør taget sort','Hvad koster huset?','Gå ind i huset']}}
+function helpMsg(){return {html:`<p>Skriv med dine egne ord, hvad du vil ændre. Jeg forstår fx:</p><ul><li><b>Tag:</b> «gør taget sort», «valmtag», «stejlere tag», «solceller på taget»</li><li><b>Facade og vinduer:</b> «gule mursten», «hvide vinduer», «flere vinduer på bagsiden», «ryk vinduerne til venstre»</li><li><b>Størrelse:</b> «huset 2 meter bredere», «et hus på 150 m2», «2 etager», «et ekstra værelse»</li><li><b>Have:</b> «garage», «udestue», «pool», «træterrasse»</li><li><b>Se huset:</b> «gå ind i huset», «vis plantegningen», «vis solen kl 19 i juni»</li><li><b>Spørgsmål:</b> «hvad koster huset?», «må jeg bygge det her?», «hvad er en kvist?»</li></ul><p><b>Se huset:</b> knapperne + − ⟲ 📷 ⛶ nederst til venstre zoomer, centrerer, skifter kameravinkel og giver fuld skærm. På tastaturet: + og − zoomer, 0 centrerer, 1–4 skifter visning, pilene drejer huset.</p><p>Skriv «fortryd», hvis noget gik galt.</p>`,chips:['Start rundvisningen','Gør taget sort','Hvad koster huset?']}}
 const NEXT={roof:['Stejlere tag','Skifertag','Solceller på taget'],win:['Større vinduer','Hvide vinduer','Flere vinduer på bagsiden'],wall:['Gule mursten','Hvid puds','Sort træ'],house:['Hvad koster huset?','Kan huset være på grunden?','Gå ind i huset'],door:['Grøn hoveddør','Sort hoveddør'],sun:['Afspil en dag','Vis solen i december'],dorm:['Fjern kvistene','Tre kviste'],garage:['Hvad koster huset?','Træterrasse']};
 function setView(v){const b=$('vbar').querySelector(`[data-v="${v}"]`);if(b)b.click()}
 function agent(raw){let t=raw.toLowerCase().replace(/[“”"«»]/g,'').replace(/\s+/g,' ').trim();const isQ=/\?\s*$/.test(t)||/^(hvad|hvor|hvornår|hvordan|hvorfor|hvilke|hvilken|kan jeg|må jeg|er det|er der|har jeg|passer|kan huset)\b/.test(t);
  t=t.replace(/[?!.]+$/,'').trim();t=fixTypos(t);
  if(/^(hej|hejsa|hey|goddag|godmorgen|godaften|hallo)$/.test(t))return {html:'<p>Hej! Hvad vil du ændre ved huset? Du kan også skrive «hjælp».</p>',chips:['Hjælp','Gør taget sort','Hvad koster huset?']};
  if(/^(tak|mange tak|tusind tak|super|godt|fint|perfekt|dejligt|flot)\b/.test(t)&&t.split(' ').length<=3)return {html:'<p>Det var så lidt. Skal vi ændre noget mere?</p>',chips:['Gem skitse','Print skitsen','Hvad koster huset?']};
+ if(/rundvisning|vis mig rundt|guide|\btour\b|introduktion|hvordan kommer jeg i gang/.test(t)){setTimeout(startTour,300);return {html:'<p>Så starter vi rundvisningen.</p>'}}
  if(/^(hjælp|help|hvad kan du|hvad kan jeg skrive|hvordan virker det|hvordan bruger jeg)/.test(t))return helpMsg();
  if(CTX.reset&&/^nej\b/.test(t)){CTX.reset=false;return {html:'<p>Fint – jeg har ikke ændret noget.</p>'}}
  if(/^(fortryd|nej|nej tak|ikke det|det var bedre før|gå tilbage|lav det om|annuller|forkert)\b/.test(t)&&t.split(' ').length<=4){if(!hist.length)return {html:'<p>Der er ikke mere at fortryde.</p>'};$('bUndo').click();return {html:'<p>Jeg har fortrudt den sidste ændring.</p>',chips:['Fortryd igen']}}
@@ -1156,8 +1191,59 @@ $('chF').addEventListener('submit',e=>{e.preventDefault();const t=$('chI').value
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.textContent;if(t=='Gem skitse'){chatBubble('sm-q',t);saveSketch();chatBubble('sm-a','<p>Gemt. Du finder den under «Mine skitser».</p>');return}if(t=='Print skitsen'){printSheet();return}if(t=='Vis hele prisoverslaget'){$('secPrice').open=true;$('secPrice').scrollIntoView({behavior:'smooth'});return}chatSend(t)});
 chatBubble('sm-a','<p>Hej! Jeg er <b>tegneren</b>. Skriv med dine egne ord, hvad du vil ændre – fx «gør taget sort» eller «jeg vil gerne have en garage».</p><p>Du kan også spørge, fx «hvad koster huset?» eller «må jeg bygge det her?».</p>');
 chatChips(['Gør taget sort','Hvad koster huset?','Kan huset være på grunden?','Gå ind i huset','Hjælp']);
-try{if(!localStorage.getItem('vsChatSeen')&&innerWidth>=1200){openChat();localStorage.setItem('vsChatSeen','1')}}catch(e){}
+
+/* ======================= RUNDVISNING OG HJÆLP ======================= */
+const vbtn=v=>$('vbar').querySelector(`[data-v="${v}"]`);
+const openSec=(...ids)=>ids.forEach(id=>{const d=$(id);if(d)d.open=true});
+const TOUR=[
+ {t:null,h:'Velkommen til Villaskitse',b:'<p>Her kan du skitsere dit drømmehus – helt uden at være arkitekt.</p><p>Vi har hentet et <b>prøvehus</b>, så du kan se det hele. Dit eget hus er gemt imens og kommer tilbage, når rundvisningen slutter.</p>',on:()=>{vbtn('ext').click();R3&&R3.fit()}},
+ {t:'#sec1',h:'1. Vælg et hus',b:'<p>Start med en af de ti husstile – fra murermestervilla til moderne kubisk. Alt kan ændres bagefter.</p>',on:()=>openSec('sec1')},
+ {t:'#sec2',h:'2. Størrelse og etager',b:'<p>Træk i skyderne for at gøre huset bredere eller dybere, og vælg 1, 1½ eller 2 plan. Huset opdateres med det samme.</p>',on:()=>openSec('sec2')},
+ {t:'#sec3',h:'3. Tag og solceller',b:'<p>Vælg tagform, hældning og materiale – og sæt hak ved <b>solceller</b>, så lægges de på den tagflade, der får mest sol, med en beregning af strømmen.</p>',on:()=>openSec('sec3')},
+ {t:'#sec5',h:'4. Vinduer – med indbygget kontrol',b:'<p>Vælg vinduestype, størrelse og antal. Hvis et vindue støder op i taget eller ud over et hjørne, retter siden det selv og fortæller dig det.</p>',on:()=>openSec('sec5')},
+ {t:'#view',h:'5. Se huset i 3D',b:'<p><b>Træk</b> for at dreje huset og <b>scroll</b> (eller knib) for at zoome. Dobbeltklik zoomer ind præcis der, hvor du klikker.</p>',on:()=>{vbtn('ext').click();R3&&R3.preset('iso')}},
+ {t:'#zbar',h:'6. Zoom og kameravinkler',b:'<p>Knapperne her zoomer, viser hele huset (⟲), skifter kameravinkel (📷) og giver fuld skærm (⛶).</p>',on:()=>{R3&&R3.preset('garden')}},
+ {t:'#view',h:'7. Dukkehus',b:'<p>I <b>Dukkehus</b> løftes taget af, så du kan se ind i rummene ovenfra. Skift etage med knapperne øverst.</p>',on:()=>vbtn('doll').click()},
+ {t:'#view',h:'8. Gå rundt i huset',b:'<p>I <b>Gå rundt</b> står du inde i huset. Gå med piletasterne eller W A S D – på telefonen med joysticket – og træk for at kigge.</p>',on:()=>vbtn('walk').click()},
+ {t:'#view',h:'9. Plantegningen',b:'<p>Her kan du ændre rummene: <b>træk i de røde prikker</b> for at flytte en væg, eller <b>klik på et rum</b> for at omdøbe det, dele det eller fjerne en væg.</p>',on:()=>vbtn('plan').click()},
+ {t:'#sec6',h:'10. Grund og regler',b:'<p>Skriv en adresse, så henter siden kommunens regler. De grønne og røde tjek viser bebyggelse, højde og afstand til skel. Grunden kan også være skæv eller skrå.</p>',on:()=>{vbtn('ext').click();openSec('sec6')}},
+ {t:'#sec7',h:'11. Sol og skygge',b:'<p>Vælg dato og klokkeslæt – her en sommeraften – og se, hvor skyggerne falder i haven. «Afspil dag» lader solen gå hen over himlen.</p>',on:()=>{openSec('sec7');S.sun={day:172,hr:19.5};syncUI();rebuild();R3&&R3.preset('garden')}},
+ {t:'#chat',h:'12. Tegneren – skriv med dine egne ord',b:'<p>Skriv fx «gør taget sort», «jeg vil gerne have en garage» eller «hvad koster huset?». Tegneren ændrer huset og svarer på spørgsmål.</p><p>Se – vi har lige bedt den gøre taget sort.</p>',on:()=>{S.sun={day:172,hr:15};openChat();setTimeout(()=>chatSend('gør taget sort'),350)}},
+ {t:'#secPrice',h:'13. Pris og nøgletal',b:'<p>Et groft prisoverslag med alle poster, plus etageareal og bebyggelse. Herfra kan du også <b>gemme</b> skitser, <b>sammenligne</b> dem og <b>printe</b> en PDF.</p>',on:()=>{openSec('secPrice');priceUI()}},
+ {t:'#bHelp',h:'Det var det!',b:'<p>Du finder altid <b>Hjælp</b> og rundvisningen her. Med <b>Del</b> får du et link til din skitse.</p><p>Vil du beholde prøvehuset, eller tilbage til dit eget?</p>',last:1}];
+let TS=null;
+function startTour(){if(TS)return;$('dlgHelp').open&&$('dlgHelp').close();try{localStorage.setItem('vsTourOffered','1')}catch(e){}
+ TS={i:0,saved:clone(S),hist:hist.slice(),fut:fut.slice(),view:curView,chat:!$('chat').hidden,secs:[...document.querySelectorAll('details.sec')].map(d=>d.open)};
+ tourOn=true;const demo=fixState(Object.assign(fromTpl('landhus'),{garage:1,pv:1,ter:'trae',plot:Object.assign(JSON.parse(JSON.stringify(DEF.plot)),{w:24,d:42,road:'N'}),sun:{day:172,hr:15}}));
+ S=demo;hist=[];fut=[];changed();if(!$('chat').hidden){$('chat').hidden=true;$('chatBtn').hidden=false;chatOff()}
+ $('tourBlock').hidden=$('tourHole').hidden=$('tourCard').hidden=false;$('tourDots').innerHTML=TOUR.map(()=>'<i></i>').join('');tourGo(0)}
+function tourGo(i){TS.i=i;const st=TOUR[i];$('tourN').textContent=`Trin ${i+1} af ${TOUR.length}`;$('tourT').textContent=st.h;$('tourB').innerHTML=st.b;
+ [...$('tourDots').children].forEach((d,k)=>d.className=k==i?'on':'');$('tourPrev').disabled=i==0;
+ $('tourNext').textContent=st.last?'Behold prøvehuset':i==TOUR.length-2?'Afslut →':'Næste →';$('tourPrev').textContent=st.last?'Tilbage til mit hus':'← Tilbage';$('tourPrev').disabled=!st.last&&i==0;
+ if(st.t!='#chat'&&!$('chat').hidden){$('chat').hidden=true;$('chatBtn').hidden=false;chatOff()}
+ try{st.on&&st.on()}catch(e){console.error(e)}const el=st.t&&$(st.t.slice(1));if(el){const r=el.getBoundingClientRect(),mob=innerWidth<=700,lim=mob?innerHeight*.55:innerHeight;if(el.closest('aside')&&!mob)el.scrollIntoView({block:'start',behavior:'smooth'});else if(mob&&getComputedStyle(el).position!='fixed'&&(r.top<0||r.top>lim))(el.closest('header')||el.id=='view'||el.closest('#view')?scrollTo({top:0,behavior:'auto'}):el.scrollIntoView({block:'start',behavior:'auto'}))}
+ setTimeout(tourPlace,60);setTimeout(tourPlace,420);$('tourNext').focus({preventScroll:true})}
+function tourPlace(){if(!TS)return;const st=TOUR[TS.i],el=st.t&&document.querySelector(st.t),H=$('tourHole'),C=$('tourCard'),W=innerWidth,Hh=innerHeight,mob=W<=700;
+ if(!el||el.offsetParent===null&&getComputedStyle(el).position!='fixed'){H.classList.add('none');H.style.left=W/2+'px';H.style.top=Hh/2+'px';if(!mob){C.style.left=(W-C.offsetWidth)/2+'px';C.style.top=Math.max(12,(Hh-C.offsetHeight)/2)+'px'}return}
+ H.classList.remove('none');let r=el.getBoundingClientRect();const p=6,x0=Math.max(4,r.left-p),y0=Math.max(4,r.top-p),x1=Math.min(W-4,r.right+p),y1=Math.min((mob?Hh-C.offsetHeight-20:Hh)-4,r.bottom+p);
+ Object.assign(H.style,{left:x0+'px',top:y0+'px',width:Math.max(0,x1-x0)+'px',height:Math.max(0,y1-y0)+'px'});if(mob)return;
+ const cw=C.offsetWidth,ch=C.offsetHeight,m=16,cl=(v,a,b)=>Math.max(a,Math.min(b,v));let x,y;
+ if(x1+m+cw<W-12){x=x1+m;y=cl(y0,12,Hh-ch-12)}else if(x0-m-cw>12){x=x0-m-cw;y=cl(y0,12,Hh-ch-12)}else if(y1+m+ch<Hh-12){y=y1+m;x=cl(x0,12,W-cw-12)}else if(y0-m-ch>12){y=y0-m-ch;x=cl(x0,12,W-cw-12)}else{x=cl(x1-cw-18,12,W-cw-12);y=cl(y0+64,12,Hh-ch-12)}
+ C.style.left=x+'px';C.style.top=y+'px'}
+function endTour(keep){if(!TS)return;const T=TS;TS=null;tourOn=false;$('tourBlock').hidden=$('tourHole').hidden=$('tourCard').hidden=true;
+ if(keep){hist=T.hist;hist.push(T.saved);fut=[];changed();toast('Prøvehuset er nu din skitse – «Fortryd» henter dit gamle hus','ok')}
+ else{S=T.saved;hist=T.hist;fut=T.fut;changed();toast('Dit eget hus er hentet tilbage','ok')}
+ document.querySelectorAll('details.sec').forEach((d,k)=>d.open=T.secs[k]);vbtn(T.view=='walk'?'ext':T.view).click();
+ if(!T.chat&&!$('chat').hidden){$('chat').hidden=true;$('chatBtn').hidden=false;chatOff()}R3&&R3.fit();$('bHelp').focus({preventScroll:true})}
+$('tourNext').onclick=()=>{if(!TS)return;if(TOUR[TS.i].last)endTour(true);else tourGo(TS.i+1)};
+$('tourPrev').onclick=()=>{if(!TS)return;if(TOUR[TS.i].last)endTour(false);else if(TS.i>0)tourGo(TS.i-1)};
+$('tourX').onclick=()=>endTour(false);
+addEventListener('keydown',e=>{if(!TS)return;if(e.key=='Escape'){endTour(false)}else if(e.key=='ArrowRight'){$('tourNext').click()}else if(e.key=='ArrowLeft'){if(TS.i>0&&!TOUR[TS.i].last)tourGo(TS.i-1)}else if(e.key!='Enter'&&e.key!='Tab'&&e.key!=' ')return;if(e.key!='Tab'&&e.key!=' '&&e.key!='Enter')e.preventDefault();e.stopImmediatePropagation()},true);
+addEventListener('resize',()=>TS&&tourPlace());document.querySelector('aside').addEventListener('scroll',()=>TS&&tourPlace(),{passive:true});addEventListener('scroll',()=>TS&&tourPlace(),{passive:true});
+$('bHelp').onclick=()=>$('dlgHelp').showModal();$('bHelpX').onclick=()=>$('dlgHelp').close();$('hTour').onclick=startTour;$('hChat').onclick=()=>{$('dlgHelp').close();openChat();$('chI').focus()};
+$('dlgHelp').addEventListener('click',e=>{if(e.target==$('dlgHelp'))$('dlgHelp').close()});
 fromListing();
+try{if(!localStorage.getItem('vsTourOffered')&&!window.__vsLoaded&&!new URLSearchParams(location.search).get('lot')){localStorage.setItem('vsTourOffered','1');setTimeout(()=>toastAct('Ny her? Tag en rundvisning på 2 minutter.','Start rundvisning',startTour,16000),900)}}catch(e){}
 if(window.__vsLoaded=='saved'&&!new URLSearchParams(location.search).get('lot'))toastAct('Din seneste skitse er hentet frem.','Start forfra',()=>{commit(s=>{const k={plot:s.plot,sun:s.sun};Object.keys(s).forEach(x=>delete s[x]);Object.assign(s,JSON.parse(JSON.stringify(DEF)),fromTpl('murermester'),k)});R3&&R3.fit();toast('Du starter forfra','ok')});
 else if(window.__vsLoaded=='share')toast('Du ser en delt skitse. Dine ændringer gemmes kun hos dig.','ok');
 
