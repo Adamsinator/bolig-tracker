@@ -170,3 +170,17 @@ No logarithmic depth buffer (it disables polygonOffset). Near plane adapts to or
 - `polyC`/`polyArea` regner relativt til første punkt – ellers giver UTM-koordinater flere meters afrundingsfejl (en bygning midt på grunden blev klassificeret som nabo).
 - Terræn: `data/vs/dhm/<tx>_<ty>.json` – DHM/Terræn som 400×400 gitter (5 m) pr. matrikelflise, decimeter som gzip'ede int16-deltaer. Hentes via Datafordelerens WCS (`dhm_terraen`, WCS 1.0.0 med server-side resampling) af `scripts/vs_fetch_dhm.py` / `vs-dhm-fetch.yml`. `loadSite` lægger et plan gennem punkter på grunden (mindste kvadrater): faldet vej→have bruges som `plot.fall` (maks ±3 m), sidefald og kote vises som tekst (`plot.terr`).
 - Måleværktøj (`meas`, knap 📏 / tast L), før/efter-split (`oldView='split'`, to renders med scissor; det nuværende hus ligger i `oldG`), havens ting (`S.garden`, katalog `GARDEN`, flyttes via `S.pos['g'+id]`), højdegrænseplan pr. skel (`hgpCheck`, `S.showHgp` tegner planerne), skygge på naboen (`shadowOnNeighbours`), arkitekt-PDF (`archSheet` + `sitePlanSVG` + `R3.views()`), grafikniveau (`LOD` 0–2, `localStorage.vsQ`, Auto skruer ned ved >42 ms pr. frame over 45 frames).
+
+## Villaskitse – runde 21/12 (2)
+- **Tagetage**: `atticFinish()` bygger hvidt skråloft (gitter under tagfladerne fra `roofPlanes()`, 0,45 m under tagfladen, hanebåndsloft ved 2,4 m), skunkvægge hvor højden < 1 m (med kollision) og indervægge der følger taget (ExtrudeGeometry). Indervægge på tagetagen bygges udskudt via `ATT`.
+- **Kviste**: hovedtaget får huller ved kvistene (`quadsGeoH` med `ShapeUtils.triangulateShape`), kvisten har hvide indersider.
+- **Skorsten** starter ved tagfladen (`roofYLocal`).
+- **Døre**: `extraDoors()` – bryggersdør ud for bryggerset og terrassedør (`gdoor`) fra stue/alrum mod haven, når der ikke er glasparti. `noXdoor` slår dem fra. Indvendige dørblade åbner ind i rummet, ikke ud i gang/entré.
+- **Køkken**: ø og spisebord placeres så de aldrig overlapper (ø+barstole og bord+stole).
+- **Pulttag**: hældning højst `PULTMAX`=20°.
+- **Solceller**: kviste blokerer kun deres egen højde; både stående og liggende paneler prøves.
+- **Grund**: `plot.mode` fiktiv/adresse; 6b vises kun med rigtig adresse. Standard afstand til vej 5 m; regel ≥ 2,5 m til vejskel (BR18 § 177).
+- **Grundramme**: forkant vælges så hele matriklen ligger bag den; v forskydes i stedet for at klemmes (flaglod/pibestilk).
+- **Delte bygninger**: en bygning med flere DAR-adgangspunkter skæres til den del, der er nærmest vores adresse.
+- **Nabotage**: `footRects()` deler omrids i rektangler, så hver fløj får sit eget tag; rejsning begrænset.
+- **BBR**: `scripts/vs_fetch_bbr.py` → `data/vs/bbr/<tx>_<ty>.json` (etager, udnyttet tagetage, materialer, år, anvendelse). Koblet på OSM-bygningen via punkt-i-polygon; bruges til etager, farver, fladt tag og «Tegn det nuværende hus».

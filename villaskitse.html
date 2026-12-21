@@ -148,22 +148,26 @@ details.sec[open]>summary::after{content:"–"}
   <div class="row"><label>Havedør</label><div class="chks"><label class="chk"><input type="checkbox" id="cPano">Stort glasparti mod haven</label></div></div>
  </details>
  <details class="sec" id="sec6"><summary>6 · Grund og regler</summary>
-  <div class="row" style="position:relative"><input class="txt" id="iAdr" placeholder="Adresse, fx Jagtvej 13A, Hillerød" aria-label="Adresse" autocomplete="off"><button class="tb" id="bAdr">Find</button><div class="sugg" id="adrSugg" hidden></div></div>
-  <div class="row"><label for="selMuni">Kommune</label><select id="selMuni" class="txt" style="flex:1"><option value="">Vælg kommune …</option></select></div>
+  <div class="row"><label>Grunden</label><div class="seg" id="sPlotMode"></div></div>
+  <p class="small" id="modeTxt"></p>
+  <div id="adrBox"><div class="row" style="position:relative"><input class="txt" id="iAdr" placeholder="Adresse, fx Jagtvej 13A, Hillerød" aria-label="Adresse" autocomplete="off"><button class="tb" id="bAdr">Find</button><div class="sugg" id="adrSugg" hidden></div></div>
+  <p class="small" id="adrTxt">Skriv adressen. Så hentes de rigtige skel, huset der står der i dag, naboerne, terrænet og kommuneplanens regler.</p></div>
+  <div class="row" id="rowMuni"><label for="selMuni">Kommune</label><select id="selMuni" class="txt" style="flex:1"><option value="">Vælg kommune …</option></select></div>
   <div id="muniBox" class="small"></div>
-  <p class="small" id="adrTxt">Med adresse hentes kommuneplanens regler, og solen beregnes for stedet.</p>
-  <div class="row"><label for="iGw">Grund bredde</label><input type="range" id="iGw" min="10" max="50" step=".5"><output id="oGw"></output></div>
+  <div id="fikBox"><div class="row"><label for="iGw">Grund bredde</label><input type="range" id="iGw" min="10" max="50" step=".5"><output id="oGw"></output></div>
   <div class="row"><label for="iGd">Grund dybde</label><input type="range" id="iGd" min="15" max="70" step=".5"><output id="oGd"></output></div>
   <div class="row"><label for="iGb">Bredde bagtil</label><input type="range" id="iGb" min="6" max="60" step=".5"><output id="oGb"></output></div>
+  <p class="small">Bredde bagtil gør grunden skæv (trapez).</p></div>
   <div class="row"><label for="iFall">Terrænfald</label><input type="range" id="iFall" min="-3" max="3" step=".1"><output id="oFall"></output></div>
-  <p class="small">Bredde bagtil gør grunden skæv (trapez). Terrænfald er højdeforskellen fra vejen til bagskel: plus betyder, at haven ligger lavere end vejen.</p>
+  <p class="small">Terrænfald er højdeforskellen fra vejen til bagskel: plus betyder, at haven ligger lavere end vejen.</p>
+  <p class="small"><b>Husets placering</b> – BR18 kræver mindst 2,5 m til vejskel og naboskel; mange lokalplaner kræver 5 m til vej, og en parkeret bil fylder ca. 5 m.</p>
   <div class="row"><label for="iSb">Afstand vej</label><input type="range" id="iSb" min="2.5" max="15" step=".5"><output id="oSb"></output></div>
   <div class="row"><label for="iSx">Sideforskydning</label><input type="range" id="iSx" min="-10" max="10" step=".25"><output id="oSx"></output></div>
   <div class="row"><label>Vejen ligger mod</label><div class="seg" id="sRoad"></div></div>
   <div class="row"><label for="iBp">Maks. bebyggelse</label><input type="range" id="iBp" min="15" max="60" step="1"><output id="oBp"></output></div>
   <div class="badges" id="badges"></div>
  </details>
- <details class="sec" id="secOld"><summary>6b · Nuværende hus og køb</summary>
+ <details class="sec" id="secOld" hidden><summary>6b · Nuværende hus og køb</summary>
   <p class="small" id="oldTxt">Skriv en adresse under «Grund og regler», så vises det hus, der står på grunden i dag.</p>
   <div class="row"><label>Plan</label><div class="seg" id="sScn"></div></div>
   <div class="row" id="rowReno"><label>Renovering</label><div class="seg" id="sReno"></div></div>
@@ -176,7 +180,8 @@ details.sec[open]>summary::after{content:"–"}
  </details>
  <details class="sec" id="sec7"><summary>7 · Sol og skygge</summary>
   <div class="row"><label for="iDay">Dato</label><input type="range" id="iDay" min="1" max="365" step="1"><output id="oDay"></output></div>
-  <div class="row"><label for="iHr">Klokken</label><input type="range" id="iHr" min="4" max="22" step=".25"><output id="oHr"></output></div>
+  <div class="row" hidden><label for="iHr">Klokken</label><input type="range" id="iHr" min="4" max="22" step=".25"><output id="oHr"></output></div>
+  <p class="small">Klokkeslættet vælger du på slideren under 3D-billedet – tryk ▶ for at se solen gå hen over dagen.</p>
   <div class="row"><label></label><div class="seg" id="sSunP"></div></div>
   <p class="small" id="sunTxt"></p>
    <div class="row"><label>Grafik</label><div class="seg" id="sQual"></div></div>
@@ -367,7 +372,8 @@ body.touring .chatbtn,body.touring .toasts{display:none!important}
  <details><summary>Hvordan flytter jeg en væg eller deler et rum?</summary><p>Vælg <b>Plan 2D</b>. Træk i de røde prikker for at flytte en væg, eller klik på et rum for at omdøbe det, dele det i to eller fjerne væggen til naborummet.</p></details>
  <details><summary>Hvorfor er et af tjekkene rødt?</summary><p>Under «Grund og regler» tjekker siden bebyggelsesprocent, højde, afstand til skel og antal etager. Rødt betyder, at huset sandsynligvis er for stort eller for højt. Skriv «kan huset være på grunden?» til tegneren, så foreslår den en løsning.</p></details>
  <details><summary>Hvor præcis er prisen?</summary><p>Den er et groft pejlemærke ud fra kvadratmeterpris, materialer og tilvalg – ikke et tilbud. Den rigtige pris afhænger især af entreprenør, fundering, køkken og bad og egnen.</p></details>
- <details><summary>Hvordan får jeg min grund ind?</summary><p>Skriv adressen under «Grund og regler» (eller til tegneren). Så henter siden grundens skel fra Matriklen, terrænets fald fra Danmarks Højdemodel, finder kommunen og kommuneplanens regler. Det virker i Region Hovedstaden; andre steder skriver du selv grundens mål.</p></details>
+ <details><summary>Fiktiv grund eller rigtig adresse?</summary><p>Øverst under «Grund og regler» vælger du. <b>Fiktiv grund</b>: du sætter selv bredde, dybde og fald – godt til at lege med en drømmegrund. <b>Rigtig adresse</b>: siden henter de rigtige skel, huset der står der i dag, naboerne og terrænet. Afsnittet «Nuværende hus og køb» vises først, når der er en rigtig adresse.</p></details>
+ <details><summary>Hvordan får jeg min grund ind?</summary><p>Vælg «Rigtig adresse» under «Grund og regler», og skriv adressen (eller skriv den til tegneren). Så henter siden grundens skel fra Matriklen, terrænets fald fra Danmarks Højdemodel, finder kommunen og kommuneplanens regler. Det virker i Region Hovedstaden; andre steder skriver du selv grundens mål.</p></details>
  <details><summary>Kan jeg få kælder?</summary><p>Ja, under «Størrelse»: uden vinduer, med vinduer i lyskasser, eller fritlagt med vinduer og dør ud til en lavere have. Den fritlagte del tæller med i etagearealet og som en etage. Kælderens plan ses i «Plan 2D».</p></details>
  <details><summary>Kan jeg have flere huse?</summary><p>Ja. Tryk 🏠 øverst: her kan du lave et nyt hus, kopiere det du har, skifte mellem dine huse og starte forfra. Alt gemmes automatisk.</p></details>
  <details><summary>Hvor kommer reglerne fra?</summary><p>Når du skriver en adresse, henter siden kommuneplanrammen fra Plandata.dk. Lokalplaner og servitutter kan siden ikke se – spørg altid kommunen, før du køber grund eller bygger.</p></details>
@@ -378,10 +384,13 @@ body.touring .chatbtn,body.touring .toasts{display:none!important}
  <details><summary>Hvordan indretter jeg haven?</summary><p>Under «Have og tilbygninger» kan du tilføje træer, buske, bede, skur, drivhus, legehus, trampolin og bålplads. De lægges i haven, og «Flyt ting» tændes, så du trækker dem på plads. Du kan også skrive «plant tre træer» eller «tilføj et drivhus» til tegneren.</p></details>
  <details><summary>Hvad er højdegrænseplanet?</summary><p>Efter bygningsreglementet må ingen del af et parcelhus være højere end 1,4 gange afstanden til naboskel. Siden tjekker det mod hvert skel og viser resultatet under «Grund og regler». Sæt hak i «Vis i 3D» for at se planerne – grønne er overholdt, røde er overskredet. Under «Sol og skygge» kan du se, hvor langt husets skygge når ind på naboens grund.</p></details>
  <details><summary>Kan jeg sende skitsen til en arkitekt?</summary><p>Ja. Tryk <b>📐 Til arkitekt (PDF)</b> under «Pris og nøgletal». Du får en PDF med situationsplan, afstande til skel, regler, højdegrænseplan, terræn, plantegninger og perspektiver.</p></details>
+ <details><summary>Hvor mange solceller er der plads til?</summary><p>Siden lægger paneler på 1,1 × 1,7 m på den tagflade, der vender bedst mod syd, med 40 cm fri kant ved tagfod, kip og gavle og fri plads omkring kviste og skorsten. Den prøver både stående og liggende paneler og bruger det, der giver flest. Med «Andel» kan du vælge færre.</p></details>
+ <details><summary>Hvor langt fra vejen skal huset stå?</summary><p>Bygningsreglementet kræver mindst 2,5 m til vejskel og naboskel for et parcelhus. Mange lokalplaner kræver 5 m til vej, og en parkeret bil fylder ca. 5 m – derfor starter skitsen med 5 m. Tjek altid lokalplanen.</p></details>
+ <details><summary>Hvorfor ligner nabohusene ikke helt?</summary><p>Husenes omrids kommer fra OpenStreetMap, og etager og materialer fra BBR, hvor de er registreret. Tagform og farver er et kvalificeret gæt, så det er en skitse af kvarteret – ikke en fotografisk kopi.</p></details>
  <details><summary>Det kører langsomt på min telefon</summary><p>Under «Sol og skygge» kan du vælge grafik: Auto, Høj, Mellem eller Lav. På Auto skruer siden selv ned for detaljer, hvis billedet hakker.</p></details>
  <details><summary>Hvordan ser jeg skyggerne på forskellige tidspunkter?</summary><p>Træk i solskyderen ☀ nederst i 3D-visningen, eller tryk ▶ for at afspille en hel dag. Dato vælger du under «Sol og skygge».</p></details>
  <details><summary>Kan jeg gå rundt udenfor, som i Street View?</summary><p>Ja. Vælg «Gå rundt» og tryk «🚶 Vejen», så står du på gaden foran huset. Gå med piletasterne, W/S eller ved at klikke på jorden, og zoom med + og − (eller knib på touchpad/telefon). Med en adresse står nabohusene og vejene, hvor de står i virkeligheden.</p></details>
- <details><summary>Hvor kommer data fra?</summary><p>Kun fra åbne, offentlige kilder: adresser (DAR), matrikelgrænser (Matriklen) og kommunegrænser (DAGI) fra Klimadatastyrelsen via Datafordeleren (<a href="https://www.sdfe.dk/Media/638052180760639799/Vilk%C3%A5r%20for%20brug%20af%20frie%20geografiske%20data,%20opdateret%20november%202022.pdf" target="_blank" rel="noopener">vilkår</a>), kommuneplanrammer fra Plandata.dk og bygninger og veje fra © OpenStreetMap-bidragydere (ODbL). Styrelserne står ikke bag siden. Dine skitser gemmes kun i din browser.</p></details>
+ <details><summary>Hvor kommer data fra?</summary><p>Kun fra åbne, offentlige kilder: adresser (DAR), matrikelgrænser (Matriklen), bygningers etager, materialer og opførelsesår (BBR) og kommunegrænser (DAGI) fra Klimadatastyrelsen via Datafordeleren (<a href="https://www.sdfe.dk/Media/638052180760639799/Vilk%C3%A5r%20for%20brug%20af%20frie%20geografiske%20data,%20opdateret%20november%202022.pdf" target="_blank" rel="noopener">vilkår</a>), kommuneplanrammer fra Plandata.dk og bygninger og veje fra © OpenStreetMap-bidragydere (ODbL). Styrelserne står ikke bag siden. Dine skitser gemmes kun i din browser.</p></details>
  <details><summary>Jeg kan ikke se 3D-huset</summary><p>Din browser understøtter måske ikke WebGL. Prøv en nyere Chrome, Edge, Firefox eller Safari. Plantegningen virker altid.</p></details>
 </div></dialog>
 <script src="vendor/three/three.min.js"></script>
@@ -413,7 +422,7 @@ const TPL=[
  T('nordisk','Nordisk sort træhus','Gavl mod vejen, uden udhæng',{w:8,d:13,fl:1.5,roof:'sadel',pitch:45,rd:'z',wall:'trae_sort',rmat:'tegl_sort',win:'moderne',wc:'#1f1f21',door:'#b88d5e',dorm:0,chim:0,cnt:{front:[2,1],back:[1,1],side:[3,0]},pano:1,eave:.08}),
  T('typehus','70\'er typehus','Gule sten og lavt eternittag',{w:15,d:9,fl:1,roof:'sadel',pitch:20,rd:'x',wall:'tegl_gul',rmat:'eternit',win:'tofag',wc:'#6b4a2f',door:'#6b4a2f',dorm:0,chim:1,cnt:{front:[4,0],back:[3,0],side:[1,0]},pano:1})
 ];
-const DEF={tpl:'murermester',ws:1,shift:{},plot:{w:20,d:40,bw:null,fall:0,sb:6,sx:0,road:'N',bp:30,lat:55.68,lon:12.57,adr:'',rules:null},sun:{day:172,hr:15},carp:0,garage:0,udestue:0,anneks:0,pool:0,ter:'fliser',pv:0,pvShare:1,floor:'eg',iwall:'hvid',plan:null,kaelder:'ingen',shape:'I',wing:{w:5.5,l:6},wside:'R'};
+const DEF={tpl:'murermester',ws:1,shift:{},plot:{w:20,d:40,bw:null,fall:0,sb:5,sx:0,road:'N',bp:30,lat:55.68,lon:12.57,adr:'',rules:null},sun:{day:172,hr:15},carp:0,garage:0,udestue:0,anneks:0,pool:0,ter:'fliser',pv:0,pvShare:1,floor:'eg',iwall:'hvid',plan:null,kaelder:'ingen',shape:'I',wing:{w:5.5,l:6},wside:'R'};
 const keepOf=s=>{const k={};['plot','sun','carp','garage','udestue','anneks','pool','ter','pv','pvShare','floor','iwall','kaelder','kdir','ch','pos','shape','wing','wside','scn','reno','buy','exist','showOld','oldView','garden','noAutoTrees','showHgp'].forEach(x=>{if(s[x]!==undefined)k[x]=JSON.parse(JSON.stringify(s[x]))});return k};
 const fixState=s=>{const d=JSON.parse(JSON.stringify(DEF));for(const k in d)if(s[k]===undefined)s[k]=d[k];for(const k in d.plot)if(s.plot[k]===undefined)s.plot[k]=d.plot[k];return s};
 function fromTpl(id){const t=TPL.find(x=>x.id==id)||TPL[0];return {...JSON.parse(JSON.stringify(DEF)),tpl:t.id,w:t.w,d:t.d,fl:t.fl,roof:t.roof,pitch:t.pitch,rd:t.rd,wall:t.wall,rmat:t.rmat,rcol:null,wcol:null,win:t.win,wc:t.wc,door:t.door,dorm:t.dorm,chim:t.chim,cnt:JSON.parse(JSON.stringify(t.cnt)),pano:t.pano,eave:t.eave??.45}}
@@ -442,13 +451,22 @@ const FY=[0.3,3.05,5.8];                          // gulvkoter: stue, 1. sal/tag
 function dims(st=S){
  const fl=st.fl,mans=st.roof=='mansard',ch=st.ch||2.5;FY[1]=.3+ch+.25;FY[2]=FY[1]+ch+.25;
  const wt=mans?(fl==2.5?FY[2]:FY[1])+.35:fl==1?.3+ch:fl==1.5?FY[1]+.9:fl==2?FY[1]+ch:FY[2]+.9;
- const tan=Math.tan(st.pitch*Math.PI/180);
+ const tan=Math.tan(Math.min(st.pitch,st.roof=='pult'?PULTMAX:75)*Math.PI/180);
  const rx=st.rd=='x',L=rx?st.w:st.d,Sp=rx?st.d:st.w;
  const rise=st.roof=='flad'?0:st.roof=='pult'?st.d*tan:st.roof=='mansard'?2.5+(Sp/2-.9)*tan:(Sp/2)*tan;
  const top=st.roof=='flad'?wt+.35:wt+rise;
  return {wt,tan,rx,L,Sp,rise,top,mans}}
 const FAC=['front','back','left','right'];
 const NFL=st=>st.fl==1?1:st.fl==2.5?3:2;
+const PULTMAX=20;
+// ekstra døre: bryggersdør og terrassedør (når der ikke er glasparti), placeret ud for rummet
+function extraDoors(st){if(st.noXdoor)return [];const R=roomsM(st,0);if(!R)return [];const out=[],FAC4=['back','left','right','front'];
+ const FBX={front:(w,d)=>({o:[w/2,0,-d/2],u:[-1,0,0],n:[0,0,1]}),back:(w,d)=>({o:[-w/2,0,d/2],u:[1,0,0],n:[0,0,-1]}),left:(w,d)=>({o:[-w/2,0,-d/2],u:[0,0,1],n:[1,0,0]}),right:(w,d)=>({o:[w/2,0,d/2],u:[0,0,-1],n:[-1,0,0]})};
+ const touch=(r,f)=>{const b=FBX[f](st.w,st.d),C=[[r.x0,r.z0],[r.x1,r.z0],[r.x1,r.z1],[r.x0,r.z1]],dn=C.map(([x,z])=>(x-b.o[0])*b.n[0]+(z-b.o[2])*b.n[2]),ss=C.map(([x,z])=>(x-b.o[0])*b.u[0]+(z-b.o[2])*b.u[2]);return Math.min(...dn)<.6?[Math.min(...ss),Math.max(...ss)]:null};
+ const wingF=new Set(wingBlocks(st).map(b=>b.dir>0?'back':'front'));
+ const br=R.rooms.find(r=>/Bryggers/.test(r.n));if(br)for(const f of FAC4){if(f=='front')continue;const t=touch(br,f);if(t&&t[1]-t[0]>=1.4){out.push({f,k:'door',side:1,s:(t[0]+t[1])/2,w:.9});break}}
+ if(!st.pano){const lv=R.rooms.filter(r=>/Stue|Alrum|Køkken-alrum/.test(r.n)).sort((a,b)=>(b.x1-b.x0)*(b.z1-b.z0)-(a.x1-a.x0)*(a.z1-a.z0));for(const r of lv){const t=touch(r,'back');if(t&&t[1]-t[0]>=2&&!wingF.has('back')){out.push({f:'back',k:'gdoor',s:(t[0]+t[1])/2,w:1.0});break}}}
+ return out}
 const isAttic=(st,fl)=>(st.fl==1.5&&fl==1)||(st.fl==2.5&&fl==2);
 const flName=(st,fl)=>fl==-1?'Kælder':fl==0?'Stueplan':isAttic(st,fl)?'Tagetage':fl==1?'1. sal':'2. sal';
 const flShort=(st,fl)=>fl==-1?'Kælder':fl==0?'Stue':isAttic(st,fl)?'Tagetage':fl==1?'1. sal':'2. sal';
@@ -482,6 +500,7 @@ function genOpen(st=S){
    // dør på forsiden
    if(f=='front'&&fl==0){items.push({f,fl,k:'door',s:len/2,w:1.0,h:2.15,y:y0,fixed:1})}
    if(f=='back'&&fl==0&&st.pano){items.push({f,fl,k:'pano',s:len/2,w:Math.min(3.2,len-1.2),h:Math.min(2.3,ceil-y0-.05),y:y0,fixed:1})}
+   if(fl==0)extraDoors(st).filter(e=>e.f==f).forEach(e=>items.push({f,fl,k:e.k,s:e.s,w:e.w,h:Math.min(2.15,ceil-y0-.05),y:y0,fixed:1}));
    // tagetage på langsider/valm uden gavl kræver kviste
    const needDorm=isAttic(st,fl)&&!gab&&st.roof!='pult'&&st.roof!='flad';
    if(needDorm){
@@ -591,13 +610,15 @@ function pvCalc(st=S){const D=dims(st),A=roadA(st.plot),PW=1.13,PL=1.72,KW=.44;
   // udelukkede intervaller (kviste, skorsten) i lokal x
   const ex=[];const O=genOpen(st).list.filter(o=>o.k=='dormer');
   O.forEach(o=>{let wx,wz;if(o.f=='front'){wx=st.w/2-o.s;wz=-1}else if(o.f=='back'){wx=-st.w/2+o.s;wz=1}else if(o.f=='left'){wx=-st.d/2+o.s;wz=-1}else{wx=st.d/2-o.s;wz=1}
-   const lx=D.rx?wx:-wx;const side=D.rx?wz:(o.f=='left'?-1:1);if(st.roof!='pult'&&side==best.sg)ex.push([lx-o.w/2-.75,lx+o.w/2+.75,0])});
+   const lx=D.rx?wx:-wx;const side=D.rx?wz:(o.f=='left'?-1:1);if(st.roof!='pult'&&side==best.sg)ex.push([lx-o.w/2-.6,lx+o.w/2+.6,0,Ulen-2.75])});
   if(st.chim){const cx=D.rx?st.w*.22:-(st.d*.22);ex.push([cx-.75,cx+.75,1])}
-  const slopeLen=Ulen/Math.cos(pr),rows=Math.floor((slopeLen-.8)/(PL+.03));
-  for(let r=0;r<rows;r++){const s0=.4+r*(PL+.03),s1=s0+PL,u0=s0*Math.cos(pr),u1=s1*Math.cos(pr),uc=(u0+u1)/2,hl=half(u0);if(hl<PW)continue;
-   const n=Math.floor(2*hl/(PW+.02));for(let c=0;c<n;c++){const x=-hl+(2*hl-n*(PW+.02))/2+(c+.5)*(PW+.02);
-    if(ex.some(([a,b,top])=>x+PW/2>a&&x-PW/2<b&&(!top||r<2)))continue;
-    const z=ridgeZ+best.sg*uc,yy=yR-uc*t;res.panels.push({x,z,y:yy+.08*Math.cos(pr),zOff:best.sg*.08*Math.sin(pr),rx:best.sg<0?-pr:pr})}}
+  // prøv både stående og liggende paneler – brug den der giver flest
+  const slopeLen=Ulen/Math.cos(pr),lay=(pw,pl)=>{const out=[],rows=Math.floor((slopeLen-.8)/(pl+.03));
+   for(let r=0;r<rows;r++){const s0=.4+r*(pl+.03),s1=s0+pl,u0=s0*Math.cos(pr),u1=s1*Math.cos(pr),uc=(u0+u1)/2,hl=half(u0);if(hl<pw)continue;
+    const n=Math.floor(2*hl/(pw+.02));for(let c=0;c<n;c++){const x=-hl+(2*hl-n*(pw+.02))/2+(c+.5)*(pw+.02);
+     if(ex.some(([a,b,top,uD])=>x+pw/2>a&&x-pw/2<b&&(top?r<2:u1>uD)))continue;
+     const z=ridgeZ+best.sg*uc,yy=yR-uc*t;out.push({x,z,y:yy+.08*Math.cos(pr),zOff:best.sg*.08*Math.sin(pr),rx:best.sg<0?-pr:pr,land:pw>pl?1:0})}}return out};
+  const P1=lay(PW,PL),P2=lay(PL,PW);res.panels=P2.length>P1.length?P2:P1;res.land=P2.length>P1.length
   const dv=best.dev;res.f=(dv<=90?1-.2*(dv/90)**2:.8-.25*((dv-90)/90)**2)*(1-.00012*(st.pitch-38)**2)}
  res.panels.sort((a,b)=>Math.abs(a.x)-Math.abs(b.x));const keep=Math.round(res.panels.length*(st.pvShare??1));res.panels=res.panels.slice(0,keep);
  res.n=res.panels.length;res.kwp=res.n*KW;res.kwh=Math.round(res.kwp*1000*(res.f||0)/50)*50;return res}
@@ -689,6 +710,14 @@ function init3D(){
  const world=new THREE.Group(),house=new THREE.Group(),site=new THREE.Group();sc.add(world);world.add(house,site);
  const add=(geo,mat,par,x=0,y=0,z=0,sh=true)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);if(sh){o.castShadow=true;o.receiveShadow=true}par.add(o);return o};
  const box=(w,h,d,mat,par,x,y,z,sh)=>add(new THREE.BoxGeometry(w,h,d),mat,par,x,y,z,sh);
+ const quadsGeoH=(polys,holes)=>{if(!holes||!holes.length)return quadsGeo(polys);const pos=[],uv=[],V2=THREE.Vector2;
+  polys.forEach(p=>{const a=new THREE.Vector3(...p[0]),b=new THREE.Vector3(...p[1]),c=new THREE.Vector3(...p[p.length-1]);const ex=b.clone().sub(a).normalize(),n=b.clone().sub(a).cross(c.clone().sub(a)).normalize(),ey=n.clone().cross(ex).normalize();const U=v=>{const d=new THREE.Vector3(...v).sub(a);return[d.dot(ex),d.dot(ey)]};
+   const C2=p.map(v=>[v[0],v[2]]),hs=Math.abs(n.y)>.15?holes.filter(h=>inPoly((h[0]+h[1])/2,(h[2]+h[3])/2,C2)&&[[h[0],h[2]],[h[1],h[2]],[h[1],h[3]],[h[0],h[3]]].every(q=>inPoly(q[0],q[1],C2))):[];
+   if(!hs.length){for(let i=1;i<p.length-1;i++){[p[0],p[i],p[i+1]].forEach(v=>{pos.push(...v);uv.push(...U(v))})}return}
+   const Y=(x,z)=>a.y-(n.x*(x-a.x)+n.z*(z-a.z))/n.y,cont=C2.map(q=>new V2(q[0],q[1])),H=hs.map(h=>[new V2(h[0],h[2]),new V2(h[1],h[2]),new V2(h[1],h[3]),new V2(h[0],h[3])]);
+   if(THREE.ShapeUtils.isClockWise(cont))cont.reverse();H.forEach(h=>{if(!THREE.ShapeUtils.isClockWise(h))h.reverse()});
+   const all=cont.concat(...H),F=THREE.ShapeUtils.triangulateShape(cont,H);F.forEach(f=>{let P3=f.map(k=>[all[k].x,Y(all[k].x,all[k].y),all[k].y]);const e1=new THREE.Vector3(...P3[1]).sub(new THREE.Vector3(...P3[0])),e2=new THREE.Vector3(...P3[2]).sub(new THREE.Vector3(...P3[0]));if(e1.cross(e2).dot(n)<0)P3=[P3[0],P3[2],P3[1]];P3.forEach(v=>{pos.push(...v);uv.push(...U(v))})})});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g};
  const quadsGeo=(polys)=>{const pos=[],uv=[];polys.forEach(p=>{const a=new THREE.Vector3(...p[0]),b=new THREE.Vector3(...p[1]),c=new THREE.Vector3(...p[p.length-1]);const ex=b.clone().sub(a).normalize(),n=b.clone().sub(a).cross(c.clone().sub(a)).normalize(),ey=n.clone().cross(ex).normalize();const U=v=>{const d=new THREE.Vector3(...v).sub(a);return[d.dot(ex),d.dot(ey)]};for(let i=1;i<p.length-1;i++){[p[0],p[i],p[i+1]].forEach(v=>{pos.push(...v);uv.push(...U(v))})}});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g};
  const FB={front:(w,d)=>({o:[w/2,0,-d/2],u:[-1,0,0],n:[0,0,1]}),back:(w,d)=>({o:[-w/2,0,d/2],u:[1,0,0],n:[0,0,-1]}),left:(w,d)=>({o:[-w/2,0,-d/2],u:[0,0,1],n:[1,0,0]}),right:(w,d)=>({o:[w/2,0,d/2],u:[0,0,-1],n:[-1,0,0]})};
  const basis=(f,st)=>{const b=FB[f](st.w,st.d);const m=new THREE.Matrix4().makeBasis(new THREE.Vector3(...b.u),new THREE.Vector3(0,1,0),new THREE.Vector3(...b.n));m.setPosition(...b.o);return m};
@@ -726,7 +755,7 @@ function init3D(){
   const mFrame=M({color:new THREE.Color(st.wc)}),mDoor=M({color:new THREE.Color(st.door)});
   const O=genOpen(st);house.userData.notes=O.notes;
   // ---- ydervægge med huller ----
-  const TW=.35;walkSegs=[[],[],[]];
+  const TW=.35;walkSegs=[[],[],[]];ATT=[];
  // ---- vinkelhuse: fløje (L, U, H) ----
  // hver fløj er en 1-plans bygning med saddeltag, der stikker ud fra hovedhusets bag- (dir 1) eller forside (dir -1)
  function wingFrame(o,u,n){const up=new THREE.Vector3(0,1,0),U=new THREE.Vector3(...u),N=new THREE.Vector3(...n);return new THREE.Matrix4().makeBasis(U,up,N).setPosition(o[0],o[1],o[2])}
@@ -786,7 +815,9 @@ function init3D(){
     if(o.k=='pass'){const dz=TW+.03,zc=dz/2;box(.014,o.h,dz,mInner,g2,o.s-o.w/2+.007,o.y+o.h/2,zc,false);box(.014,o.h,dz,mInner,g2,o.s+o.w/2-.007,o.y+o.h/2,zc,false);box(o.w-.028,.014,dz,mInner,g2,o.s,o.y+o.h-.007,zc,false);box(o.w,.02,TW+.03,mFloor,g2,o.s,o.y-.01,zc,false);g2.applyMatrix4(basis(f,st));house.add(g2);return}
     if(o.k=='door'){box(o.w-.06,o.h-.03,.06,mDoor,g2,o.s,o.y+o.h/2,.06);box(.04,.25,.05,M({color:0xc8b070}),g2,o.s+o.w/2-.18,o.y+1.05,.02);{const z0=.1,dz=TW-z0+.016,zc=z0+dz/2;box(.014,o.h,dz,mInner,g2,o.s-o.w/2+.007,o.y+o.h/2,zc,false);box(.014,o.h,dz,mInner,g2,o.s+o.w/2-.007,o.y+o.h/2,zc,false);box(o.w-.028,.014,dz,mInner,g2,o.s,o.y+o.h-.007,zc,false)}}
     else{const fw=.07,depth=.1,q=.005;box(o.w-2*q,fw,depth,mFrame,g2,o.s,o.y+q+fw/2,depth);box(o.w-2*q,fw,depth,mFrame,g2,o.s,o.y+o.h-q-fw/2,depth);box(fw,o.h-2*fw-2*q,depth,mFrame,g2,o.s-o.w/2+q+fw/2,o.y+o.h/2,depth);box(fw,o.h-2*fw-2*q,depth,mFrame,g2,o.s+o.w/2-q-fw/2,o.y+o.h/2,depth);
-     const cols=o.k=='pano'?Math.max(2,Math.round(o.w/1.1)):o.k=='dormer'?2:sty.c,rows=o.k=='pano'?1:o.k=='dormer'?2:sty.r;
+     const cols=o.k=='pano'?Math.max(2,Math.round(o.w/1.1)):o.k=='dormer'?2:o.k=='gdoor'?1:sty.c,rows=o.k=='pano'||o.k=='gdoor'?1:o.k=='dormer'?2:sty.r;
+     if(o.k=='gdoor'){box(o.w-.12,.45,.05,mFrame,g2,o.s,o.y+.3,depth);box(.03,.22,.06,M({color:0x8c8f93}),g2,o.s+o.w/2-.16,o.y+1.05,depth-.06)}
+     if(o.k=='pano'){const pw=o.w/cols;box(.03,.22,.06,M({color:0x8c8f93}),g2,o.s-o.w/2+pw-.12,o.y+1.05,depth-.06);box(.03,.22,.06,M({color:0x8c8f93}),g2,o.s-o.w/2+pw-.12,o.y+1.05,depth+.06)}
      for(let i=1;i<cols;i++)box(i%(cols>3&&sty.c==2?cols/2:1)==0||cols<=3?.06:.03,o.h,.05,mFrame,g2,o.s-o.w/2+o.w*i/cols,o.y+o.h/2,depth);
      for(let j=1;j<rows;j++)box(o.w,.03,.04,mFrame,g2,o.s,o.y+o.h*j/rows,depth-.01);
      if(sty.tr&&o.k=='win')box(o.w-.02,.06,.05,mFrame,g2,o.s,o.y+o.h*sty.tr,depth);
@@ -796,20 +827,21 @@ function init3D(){
     if(o.k=='dormer'){ // kvist: krop + lille saddeltag
      const dw=o.w+.6,dh=o.h+.55,dd=2.2,y0=o.y-.25,body=new THREE.Group();
      const sh2=new THREE.Shape([[0,0],[dw,0],[dw,dh],[dw/2,dh+dw/2*.8],[0,dh]].map(p=>new THREE.Vector2(p[0],p[1])));const hh=new THREE.Path();hh.moveTo(.3,.25);hh.lineTo(dw-.3,.25);hh.lineTo(dw-.3,.25+o.h);hh.lineTo(.3,.25+o.h);hh.lineTo(.3,.25);sh2.holes.push(hh);
-     const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(sh2,{depth:.15,bevelEnabled:false}),mWall);fr.position.set(o.s-dw/2,y0,-.25);fr.castShadow=true;body.add(fr);
+     const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(sh2,{depth:.15,bevelEnabled:false}),mWall);fr.position.set(o.s-dw/2,y0,-.25);fr.castShadow=true;body.add(fr);{const fi=new THREE.Mesh(new THREE.ExtrudeGeometry(sh2,{depth:.01,bevelEnabled:false}),mInner);fi.position.set(o.s-dw/2,y0,-.099);body.add(fi)}
      box(.12,dh,dd-.15,mWall,body,o.s-dw/2+.06,y0+dh/2,-.1+(dd-.15)/2);box(.12,dh,dd-.15,mWall,body,o.s+dw/2-.06,y0+dh/2,-.1+(dd-.15)/2);
+     [-1,1].forEach(sg=>box(.012,dh-.02,dd-.2,mInner,body,o.s+sg*(dw/2-.127),y0+dh/2,-.1+(dd-.15)/2,false));box(dw-.25,.012,dd-.2,mInner,body,o.s,y0+dh-.02,-.1+(dd-.15)/2,false);
      const rl=Math.hypot(dw/2+.15,dw/2*.8);[-1,1].forEach(s=>{const r=box(rl,.08,dd+.2,mRoof,body,o.s+s*(dw/4+.07),y0+dh+dw/4*.8,-.35+dd/2);r.rotation.z=-s*Math.atan2(.8*dw/2,dw/2)});
      g2.add(body);g2.children.forEach(c=>{if(c!==body&&c.position)c.position.z-=.25})}
     g2.applyMatrix4(basis(f,st));(isAttic(st,o.fl)||o.k=='dormer'?roofGroup:house).add(g2)});
    // gå-kollision: ydervægge (dør = hul)
-   const b=FB[f](st.w,st.d),len=flen(f,st);for(const fl of [0,1]){let parts=[[0,len]];O.list.filter(o=>o.f==f&&o.fl==fl&&(o.k=='door'||o.k=='pano'||o.k=='pass')).forEach(o=>{const a=o.s-o.w/2,c=o.s+o.w/2;parts=parts.flatMap(([p,q])=>q<=a||p>=c?[[p,q]]:[[p,a],[c,q]].filter(([u,v])=>v-u>.05))});
+   const b=FB[f](st.w,st.d),len=flen(f,st);for(const fl of [0,1]){let parts=[[0,len]];O.list.filter(o=>o.f==f&&o.fl==fl&&(o.k=='door'||o.k=='pano'||o.k=='pass'||o.k=='gdoor')).forEach(o=>{const a=o.s-o.w/2,c=o.s+o.w/2;parts=parts.flatMap(([p,q])=>q<=a||p>=c?[[p,q]]:[[p,a],[c,q]].filter(([u,v])=>v-u>.05))});
     parts.forEach(([p,q])=>{const A=[b.o[0]+b.u[0]*p+b.n[0]*.17,b.o[2]+b.u[2]*p+b.n[2]*.17],B=[b.o[0]+b.u[0]*q+b.n[0]*.17,b.o[2]+b.u[2]*q+b.n[2]*.17];walkSegs[fl].push([A,B])})}}
   // sokkel
   box(st.w+.04,.28,st.d+.04,mPlinth,house,0,.14,0);
   if(kaelderFl(st))buildBasement(st,D,mWall);
   // ---- gulve, lofter, indervægge, møbler, trapper ----
   const nFl=NFL(st);
-  WINL={};genOpen(st).list.forEach(o=>{if(o.k=='dormer')return;const p=new THREE.Vector3(o.s,0,0).applyMatrix4(basis(o.f,st));(WINL[o.fl]=WINL[o.fl]||[]).push({x:p.x,z:p.z,half:o.w/2,y0:o.y,y1:o.y+o.h,door:o.k=='door'||o.k=='pass'})});
+  WINL={};genOpen(st).list.forEach(o=>{if(o.k=='dormer')return;const p=new THREE.Vector3(o.s,0,0).applyMatrix4(basis(o.f,st));(WINL[o.fl]=WINL[o.fl]||[]).push({x:p.x,z:p.z,half:o.w/2,y0:o.y,y1:o.y+o.h,door:o.k=='door'||o.k=='pass'||o.k=='gdoor'||o.k=='pano'})});
   for(let fl=0;fl<nFl;fl++){const R=roomsM(st,fl);if(!R)continue;const grp=fl==0?house:fl==1?upperGroup:upper2Group;const y=FY[fl];
    // gulv (med trappehul på 1. sal)
    const fsh=new THREE.Shape([[-st.w/2+.35,-st.d/2+.35],[st.w/2-.35,-st.d/2+.35],[st.w/2-.35,st.d/2-.35],[-st.w/2+.35,st.d/2-.35]].map(p=>new THREE.Vector2(p[0],p[1])));
@@ -821,8 +853,10 @@ function init3D(){
    if(ceilY&&!(fl==0&&nFl>1)){const cg=new THREE.PlaneGeometry(st.w-.7,st.d-.7);cg.rotateX(Math.PI/2);add(cg,mInner,ceilGroup,0,ceilY,0,false)}
    // indervægge
    const wallH=fl==0?(nFl>1?FY[1]-.25-y:D.wt-y):isAttic(st,fl)?2.3:fl==1&&st.fl==2.5?FY[2]-.25-y:D.wt-y;
+   const attic=isAttic(st,fl)&&st.roof!='flad';if(attic)ATT.push({fl,y,grp,walls:[],fills:[],R});
    innerWalls(st,fl).forEach(s=>{const lim=(s.o=='h'?st.w:st.d)/2-TW-.01;let a=Math.max(s.a,-lim),b=Math.min(s.b,lim);if(b-a<.05)return;
-    if(isAttic(st,fl)&&!['flad','pult'].includes(st.roof)){ // klip under skråt tag
+    if(attic){ATT[ATT.length-1].walls.push({o:s.o,k:s.k,a,b});walkSegs[fl].push(s.o=='h'?[[a,s.k],[b,s.k]]:[[s.k,a],[s.k,b]]);return}
+    if(false){ // klip under skråt tag
      const clear=(x,z)=>{const c=D.rx?Math.abs(z):Math.abs(x);return (D.wt-y)+(D.Sp/2-c)*D.tan-.45};
      const ok=t=>{const x=s.o=='h'?t:s.k,z=s.o=='h'?s.k:t;return clear(x,z)>=wallH};let lo=null,hi=null;for(let t=a;t<=b+1e-6;t+=.05){if(ok(t)){if(lo===null)lo=t;hi=t}}if(lo===null)return;a=lo;b=hi}
     const L=b-a;if(L<.1)return;const g=s.o=='h'?new THREE.BoxGeometry(L,wallH,.1):new THREE.BoxGeometry(.1,wallH,L);add(g,mInner,grp,s.o=='h'?(a+b)/2:s.k,y+wallH/2,s.o=='h'?s.k:(a+b)/2);
@@ -839,10 +873,12 @@ function init3D(){
      // gerigter og overligger omkring indvendige døre
      if(d.o=='h'){[-1,1].forEach(a=>box(.075,2.08,.15,mWhite,grp,d.c+a*(h+.0225),y+1.04,d.z,false))}else{[-1,1].forEach(a=>box(.15,2.08,.075,mWhite,grp,d.x,y+1.04,d.c+a*(h+.0225),false))}
      if(d.o=='h')box(d.w+.12,.07,.15,mWhite,grp,d.c,y+2.115,d.z,false);else box(.15,.07,d.w+.12,mWhite,grp,d.x,y+2.115,d.c,false);
-     const top=y+wallH-.003,lb=y+2.14;if(top-lb>.05){if(d.o=='h')box(d.w+.004,top-lb,.096,mInner,grp,d.c,(lb+top)/2,d.z,false);else box(.096,top-lb,d.w+.004,mInner,grp,d.x,(lb+top)/2,d.c,false)}
+     const top=y+wallH-.003,lb=y+2.14;if(attic){ATT[ATT.length-1].fills.push(d)}else if(top-lb>.05){if(d.o=='h')box(d.w+.004,top-lb,.096,mInner,grp,d.c,(lb+top)/2,d.z,false);else box(.096,top-lb,d.w+.004,mInner,grp,d.x,(lb+top)/2,d.c,false)}
      if(d.open)return;
-     for(const [hs,sd] of [[-1,1],[1,1],[-1,-1],[1,-1]]){const bx=d.o=='h'?zone(d.c+hs*(h-.06)-.03,d.c+hs*(h-.06)+.03,sd>0?d.z+.05:d.z-.05-lw,sd>0?d.z+.05+lw:d.z-.05):zone(sd>0?d.x+.05:d.x-.05-lw,sd>0?d.x+.05+lw:d.x-.05,d.c+hs*(h-.06)-.03,d.c+hs*(h-.06)+.03);
-      if(hit(bx))continue;DOORSW[fl+':'+di]=[hs,sd];if(d.o=='h')box(.04,2.0,lw,mdl,grp,d.c+hs*(h-.06),y+1.0,d.z+sd*(lw/2+.05));else box(lw,2.0,.04,mdl,grp,d.x+sd*(lw/2+.05),y+1.0,d.c+hs*(h-.06));break}})}
+     const roomAt=(x,z)=>(R.rooms.find(r=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1)||{}).n||'',narrow=n=>/Gang|Entré|Trappe/.test(n),sideRoom=sd=>d.o=='h'?roomAt(d.c,d.z+sd*.5):roomAt(d.x+sd*.5,d.c);
+     const cand=[[-1,1],[1,1],[-1,-1],[1,-1]].sort((p,q)=>(narrow(sideRoom(p[1]))?1:0)-(narrow(sideRoom(q[1]))?1:0));
+     for(const [hs,sd] of cand){const bx=d.o=='h'?zone(d.c+hs*(h-.06)-.03,d.c+hs*(h-.06)+.03,sd>0?d.z+.05:d.z-.05-lw,sd>0?d.z+.05+lw:d.z-.05):zone(sd>0?d.x+.05:d.x-.05-lw,sd>0?d.x+.05+lw:d.x-.05,d.c+hs*(h-.06)-.03,d.c+hs*(h-.06)+.03);
+      if(hit(bx))continue;DOORSW[fl+':'+di]=[hs,sd];if(d.o=='h'){box(.04,2.0,lw,mdl,grp,d.c+hs*(h-.06),y+1.0,d.z+sd*(lw/2+.05));box(.1,.025,.025,mHandle,grp,d.c+hs*(h-.06),y+1.02,d.z+sd*(lw-.03))}else{box(lw,2.0,.04,mdl,grp,d.x+sd*(lw/2+.05),y+1.0,d.c+hs*(h-.06));box(.025,.025,.1,mHandle,grp,d.x+sd*(lw-.03),y+1.02,d.c+hs*(h-.06))}break}})}
    {const mb=M({color:0xf7f6f3});innerWalls(st,fl).forEach(w=>{const lim=(w.o=='h'?st.w:st.d)/2-.37,a0=Math.max(w.a,-lim),b0=Math.min(w.b,lim),L=b0-a0,m=(a0+b0)/2;if(L<.1)return;[-1,1].forEach(sg=>{if(w.o=='h')box(L,.08,.015,mb,grp,m,y+.04,w.k+sg*.058,false);else box(.015,.08,L,mb,grp,w.k+sg*.058,y+.04,m,false)})});
     const iw=st.w/2-.36,id=st.d/2-.36;box(2*iw,.08,.015,mb,grp,0,y+.04,-id,false);box(2*iw,.08,.015,mb,grp,0,y+.04,id,false);box(.015,.08,2*id,mb,grp,-iw,y+.04,0,false);box(.015,.08,2*id,mb,grp,iw,y+.04,0,false);
    }
@@ -851,7 +887,8 @@ function init3D(){
   house.add(upperGroup,upper2Group,ceilGroup);
   // ---- tag ----
   buildRoof(st,D,mRoof);buildWings(st,D,mWall,mRoof);house.add(roofGroup);
-  if(st.chim){const cx=D.rx?st.w*.22:0,cz=D.rx?0:st.d*.22;box(.6,D.top-D.wt+1.1,.8,mWall,roofGroup,cx,D.wt+(D.top-D.wt+1.1)/2+.2,cz);box(.75,.08,.95,M({color:0x3a3a3a}),roofGroup,cx,D.top+1.3,cz)}
+  const rp0=roofPlanes();atticFinish(st,rp0,O);
+  if(st.chim){const cx=D.rx?st.w*.22:0,cz=D.rx?0:st.d*.22,ry=roofYLocal(rp0,roofGroup,cx,cz),y0=isFinite(ry)?Math.max(D.wt,ry-.35):D.wt,y1=D.top+1.3;box(.6,y1-y0,.8,mWall,roofGroup,cx,(y0+y1)/2,cz);box(.75,.08,.95,M({color:0x3a3a3a}),roofGroup,cx,y1,cz)}
   // ---- grund ----
   buildSite(st,D,mWall,mRoof);
   const rp=roofPlanes();if(!/nomerge/.test(location.search))[house,roofGroup,upperGroup,upper2Group,ceilGroup,site].forEach(mergeGroup);
@@ -860,7 +897,31 @@ function init3D(){
   applyMode();placeSun();req();
   if(!camInit){camInit=1;resetCam()}
  }
- let WINL={},STAIRS=[];
+ let WINL={},STAIRS=[],ATT=[];const mHandle=M({color:0x8c8f93});
+ function roofYLocal(rp,grp,x,z){grp.updateMatrixWorld(true);const v=new THREE.Vector3(x,0,z).applyMatrix4(grp.matrixWorld),ty=v.y;let m=Infinity;rp.forEach(q=>{m=Math.min(m,(q.d-q.n.x*v.x-q.n.z*v.z)/q.n.y)});return m-ty}
+ // tagetage: hvidt skråloft, hanebåndsloft, skunkvægge og indervægge der følger taget
+ function atticFinish(st,rp,O){if(!rp.length||!ATT.length)return;const CEIL=2.4,K=1.0,TW=.35;
+  ATT.forEach(A=>{const {y,grp,fl}=A,hL=(x,z)=>Math.min(roofYLocal(rp,grp,x,z)-.45,y+CEIL);
+   const x0=-st.w/2+TW,x1=st.w/2-TW,z0=-st.d/2+TW,z1=st.d/2-TW,nx=Math.max(4,Math.ceil((x1-x0)/.25)),nz=Math.max(4,Math.ceil((z1-z0)/.25)),dx=(x1-x0)/nx,dz=(z1-z0)/nz;
+   // kviste: huller i loftet
+   const holes=O.list.filter(o=>o.k=='dormer'&&o.fl==fl).map(o=>{const dw=o.w+.6,B=basis(o.f,st),P=[[o.s-dw/2,-.5],[o.s+dw/2,-.5],[o.s+dw/2,1.95],[o.s-dw/2,1.95]].map(([a,b])=>new THREE.Vector3(a,0,b).applyMatrix4(B));return [Math.min(...P.map(p=>p.x))+.05,Math.max(...P.map(p=>p.x))-.05,Math.min(...P.map(p=>p.z))+.05,Math.max(...P.map(p=>p.z))-.05]});
+   const H=[];for(let i=0;i<=nx;i++){H.push([]);for(let j=0;j<=nz;j++)H[i].push(hL(x0+i*dx,z0+j*dz))}
+   const st2=(i,j)=>{const cx=x0+(i+.5)*dx,cz=z0+(j+.5)*dz;if(holes.some(h=>cx>h[0]&&cx<h[1]&&cz>h[2]&&cz<h[3]))return 2;return Math.min(H[i][j],H[i+1][j],H[i][j+1],H[i+1][j+1])<y+K?1:0};
+   const ST=[];for(let i=0;i<nx;i++){ST.push([]);for(let j=0;j<nz;j++)ST[i].push(st2(i,j))}
+   const pos=[],kn=[];const V=(i,j)=>[x0+i*dx,H[i][j],z0+j*dz];
+   for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){if(ST[i][j])continue;const a=V(i,j),b=V(i+1,j),c=V(i+1,j+1),d=V(i,j+1);pos.push(...a,...b,...c,...a,...c,...d);
+    [[i-1,j,a,d],[i+1,j,b,c],[i,j-1,a,b],[i,j+1,d,c]].forEach(([ii,jj,p,q])=>{if(ii<0||jj<0||ii>=nx||jj>=nz||ST[ii][jj]!==1)return;kn.push([p,q])})}
+   if(pos.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();add(g,mInner,grp,0,0,0,false)}
+   // skunkvægge (lodrette) + kollision
+   if(kn.length){const kp=[];kn.forEach(([p,q])=>{kp.push(p[0],y,p[2],q[0],y,q[2],q[0],q[1],q[2],p[0],y,p[2],q[0],q[1],q[2],p[0],p[1],p[2]);walkSegs[fl].push([[p[0],p[2]],[q[0],q[2]]])});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(kp,3));g.computeVertexNormals();add(g,mInner,grp,0,0,0,false);
+    const mb=M({color:0xf7f6f3});kn.forEach(([p,q])=>{const L=Math.hypot(q[0]-p[0],q[2]-p[2]);const b=box(Math.abs(q[0]-p[0])>.01?L:.015,.08,Math.abs(q[0]-p[0])>.01?.015:L,mb,grp,(p[0]+q[0])/2,y+.04,(p[2]+q[2])/2,false)})}
+   // indervægge op til loftet
+   A.walls.forEach(w=>{const pts=[];const N=Math.max(2,Math.ceil((w.b-w.a)/.2));for(let k=0;k<=N;k++){const t=w.a+(w.b-w.a)*k/N,h=w.o=='h'?hL(t,w.k):hL(w.k,t);pts.push([t,h-y])}
+    const ok=pts.filter(p=>p[1]>=K-.05);if(ok.length<2)return;const a=ok[0][0],b=ok[ok.length-1][0];if(b-a<.1)return;
+    const sh=new THREE.Shape([new THREE.Vector2(a,0),new THREE.Vector2(b,0),...ok.slice().reverse().map(p=>new THREE.Vector2(p[0],p[1]-.002))]);const g=new THREE.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:false});
+    if(w.o=='h')add(g,mInner,grp,0,y,w.k-.05,false);else{g.rotateY(-Math.PI/2);add(g,mInner,grp,w.k+.05,y,0,false)}});
+   // overliggere over døre
+   A.fills.forEach(d=>{const lb=y+2.14,top=(d.o=='h'?hL(d.c,d.z):hL(d.x,d.c))-.003;if(top-lb<.05)return;if(d.o=='h')box(d.w+.004,top-lb,.096,mInner,grp,d.c,(lb+top)/2,d.z,false);else box(.096,top-lb,d.w+.004,mInner,grp,d.x,(lb+top)/2,d.c,false)})})}
  function furnish(r,y,g,fl){const cx=(r.x0+r.x1)/2,cz=(r.z0+r.z1)/2,w=r.x1-r.x0,d=r.z1-r.z0,n=r.n;const C=c=>M({color:c});
   // høje møbler må ikke stå foran et vindue
   const blocks=o=>{const P=o.geometry.parameters,hw=P.width/2,hd=P.depth/2,y0=o.position.y-P.height/2,y1=o.position.y+P.height/2;return (WINL[fl]||[]).some(v=>v.y1>y0+.05&&v.y0<y1-.05&&Math.abs(v.x-o.position.x)<hw+v.half+.05&&Math.abs(v.z-o.position.z)<hd+v.half+.05)};
@@ -877,8 +938,13 @@ function init3D(){
    if(w>3.2){const ax=r.x0+.6;box(.75,.4,.75,cu,g,ax,y+.2,sz-1.1);box(.75,.4,.15,cu,g,ax,y+.55,sz-.8)}plant(r.x1-.4,r.z1-.4);add(new THREE.CylinderGeometry(.015,.015,1.5,6),C(0x333333),g,r.x1-.45,y+.75,sz-1.2);add(new THREE.CylinderGeometry(.14,.2,.28,12),mLampShade,g,r.x1-.45,y+1.55,sz-1.2,false);lamp(cx,cz)}
   else if(/Køkken/.test(n)){const kw=Math.min(3.6,w*.75),wood=C(0x9b7a55),cab=C(0xe8e6e1),top=C(0x4a4a4a);box(kw,.88,.6,cab,g,cx,y+.44,r.z0+.5);box(kw,.04,.64,top,g,cx,y+.9,r.z0+.5);tall(box(kw,.7,.35,cab,g,cx,y+1.85,r.z0+.38));
    box(.6,.02,.45,C(0x222222),g,cx-kw/4,y+.925,r.z0+.5);box(.5,.03,.4,C(0xb8bcc0),g,cx+kw/4,y+.925,r.z0+.5);tall(box(.62,2.0,.62,C(0xd9d9d9),g,cx-kw/2-.33,y+1,r.z0+.5));
-   if(d>3.2){box(1.8,.88,.9,cab,g,cx,y+.44,cz-.1);box(2,.04,.98,top,g,cx,y+.9,cz-.1);[-.6,0,.6].forEach(o=>{add(new THREE.CylinderGeometry(.17,.17,.05,12),C(0x3d3a36),g,cx+o,y+.68,cz+.55);add(new THREE.CylinderGeometry(.02,.02,.66,6),C(0x3d3a36),g,cx+o,y+.33,cz+.55)})}
-   if(d>4.2){const tz=r.z1-1.2;box(1.8,.05,.9,wood,g,cx,y+.74,tz);legs(cx,tz,1.8,.9,.72,wood);[-.5,.5].forEach(o=>{chair(cx+o,tz-.65,0,wood);chair(cx+o,tz+.65,Math.PI,wood)});[-.45,.45].forEach(o=>lamp(cx+o,tz,1.7))}else lamp(cx,cz)}
+   // ø og spisebord må aldrig overlappe: ø (inkl. barstole) fylder z0+1.8..z0+3.75, bord med stole fylder 2,2 m
+   const isl=(x,z)=>{box(1.8,.88,.9,cab,g,x,y+.44,z);box(2,.04,.98,top,g,x,y+.9,z);[-.6,0,.6].forEach(o=>{add(new THREE.CylinderGeometry(.17,.17,.05,12),C(0x3d3a36),g,x+o,y+.68,z+.72);add(new THREE.CylinderGeometry(.02,.02,.66,6),C(0x3d3a36),g,x+o,y+.33,z+.72)})};
+   const tbl=(x,z)=>{box(1.8,.05,.9,wood,g,x,y+.74,z);legs(x,z,1.8,.9,.72,wood);[-.5,.5].forEach(o=>{chair(x+o,z-.72,0,wood);chair(x+o,z+.72,Math.PI,wood)});[-.45,.45].forEach(o=>lamp(x+o,z,1.7))};
+   const iz=r.z0+2.3;if(d>=6.2){isl(cx,iz);tbl(cx,r.z1-1.2)}
+   else if(d>=4.3&&w>=6){isl(r.x0+1.6,iz);tbl(r.x1-1.6,Math.max(iz,r.z1-1.2))}
+   else if(d>=4.3){tbl(cx,Math.max(r.z0+2.1,r.z1-1.2))}
+   else if(d>=3.4){isl(cx,Math.min(iz,r.z1-1.25));lamp(cx,cz)}else lamp(cx,cz)}
   else if(/Sove|Værelse|Børne/.test(n)){const dbl=/Sove/.test(n),bw=dbl?1.8:.9;if(w>1.6&&d>2.2){const bz=r.z1-1.1;box(bw+.1,.3,2.1,C(0x8b6b4a),g,cx,y+.15,bz);box(bw,.18,2,C(0xf4f2ee),g,cx,y+.39,bz);box(bw+.02,.08,1.4,C(dbl?0x7f93a8:0xc7a07a),g,cx,y+.5,bz-.25);box(bw+.1,.9,.08,C(0x6e5238),g,cx,y+.45,r.z1-.06);
     (dbl?[-.45,.45]:[0]).forEach(o=>box(.6,.14,.35,C(0xffffff),g,cx+o,y+.55,r.z1-.35));if(w>bw+1.2){[-1,1].slice(0,dbl?2:1).forEach(a=>{const nx=cx+a*(bw/2+.3);box(.45,.5,.4,C(0xe8e6e1),g,nx,y+.25,r.z1-.3);add(new THREE.CylinderGeometry(.1,.13,.18,10),mLampShade,g,nx,y+.62,r.z1-.3,false)})}
     if(d>3.2){const cw=C(0xe8e6e1),wr=box(Math.min(2,w-.4),2.1,.6,cw,g,cx,y+1.05,r.z0+.35);if(blocks(wr)){g.remove(wr);const L=Math.min(2,d-2.6);if(L>1){const tries=[[r.x0+.35,r.z0+.3+L/2],[r.x1-.35,r.z0+.3+L/2]];for(const [x,z] of tries){const a=box(.6,2.1,L,cw,g,x,y+1.05,z);if(!blocks(a))break;g.remove(a)}}}}if(!dbl&&w>2.4){box(1.1,.04,.55,C(0x9b7a55),g,r.x1-.7,y+.74,cz-.3);legs(r.x1-.7,cz-.3,1.1,.55,.72,C(0x9b7a55));chair(r.x1-.7,cz+.15,Math.PI,C(0x3d3a36))}}rug(cx,r.z1-2.4,1.6,1,0xd9cdb8);lamp(cx,cz)}
@@ -891,7 +957,7 @@ function init3D(){
  const mLampShade=new THREE.MeshBasicMaterial({color:new THREE.Color(0xfff3d6).convertSRGBToLinear()}),mMirror=P({color:0xb9c6cc,shininess:200,specular:0xffffff,reflectivity:.8,combine:THREE.MixOperation});
  function buildRoof(st,D,mRoof){
   const e=st.roof=='flad'?0:(st.eave??.45),go=st.roof=='sadel'||st.roof=='halvvalm'?Math.min(e,.25):e,t=D.tan,wt=D.wt;
-  const pvAdd=par=>{if(!st.pv)return;pvCalc(st).panels.forEach(q=>{const b=box(1.09,.04,1.68,mPanel,par,q.x,q.y,q.z+(q.zOff||0));b.rotation.x=q.rx})};
+  const pvAdd=par=>{if(!st.pv)return;pvCalc(st).panels.forEach(q=>{const b=box(q.land?1.68:1.09,.04,q.land?1.09:1.68,mPanel,par,q.x,q.y,q.z+(q.zOff||0));b.rotation.x=q.rx})};
   const g=new THREE.Group(),L2=D.L/2,S2=D.Sp/2;const P3=(x,y,z)=>[x,y,z];let polys=[];
   const ye=wt-e*t;
   if(st.roof=='sadel'){const yr=wt+S2*t;polys=[[P3(-L2-go,ye,-S2-e),P3(L2+go,ye,-S2-e),P3(L2+go,yr,0),P3(-L2-go,yr,0)],[P3(L2+go,ye,S2+e),P3(-L2-go,ye,S2+e),P3(-L2-go,yr,0),P3(L2+go,yr,0)]]}
@@ -904,7 +970,8 @@ function init3D(){
    const W2=st.w/2+e,y0=wt-e*t,y1=wt+(st.d+e)*t;const m=new THREE.Mesh(quadsGeo([[[W2,y0,-st.d/2-e],[-W2,y0,-st.d/2-e],[-W2,y1,st.d/2+e],[W2,y1,st.d/2+e]]]),mRoof);m.userData.mainRoof=1;m.castShadow=m.receiveShadow=true;roofGroup.add(m);
    const th=box(st.w+2*e,.18,Math.hypot(st.d+2*e,(st.d+2*e)*t),M({color:0x3a3a3a}),roofGroup,0,(y0+y1)/2-.11,0);th.rotation.x=-Math.atan(t);pvAdd(roofGroup);return}
   else if(st.roof=='flad'){box(st.w-.4,.2,st.d-.4,mRoof,roofGroup,0,wt+.05,0);box(st.w+.04,.08,st.d+.04,M({color:0x8a8a8a}),roofGroup,0,wt+.39,0);pvAdd(roofGroup);return}
-  const m=new THREE.Mesh(quadsGeo(polys),mRoof);m.userData.mainRoof=1;m.castShadow=m.receiveShadow=true;g.add(m);
+  const dh=genOpen(st).list.filter(o=>o.k=='dormer').map(o=>{const dw=o.w+.6,B=basis(o.f,st),P=[[o.s-dw/2+.13,-.05],[o.s+dw/2-.13,1.85]].map(([aa,bb])=>new THREE.Vector3(aa,0,bb).applyMatrix4(B)).map(v=>D.rx?[v.x,v.z]:[-v.z,v.x]);return [Math.min(P[0][0],P[1][0]),Math.max(P[0][0],P[1][0]),Math.min(P[0][1],P[1][1]),Math.max(P[0][1],P[1][1])]});
+  const m=new THREE.Mesh(quadsGeoH(polys,dh),mRoof);m.userData.mainRoof=1;m.castShadow=m.receiveShadow=true;g.add(m);
   // tagkant/sternbrædt
   if(st.roof=='sadel'){const yr=wt+S2*t;box(.25,.18,2*L2+2*go,M({color:0x222222}),g,0,yr+.05,0).rotation.y=Math.PI/2}
   pvAdd(g);if(!D.rx)g.rotation.y=Math.PI/2;roofGroup.add(g)}
@@ -973,6 +1040,12 @@ function init3D(){
   const {ux,uz}=best,vx=-uz,vz=ux;let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;p.forEach(([x,z])=>{const a=x*ux+z*uz,b=x*vx+z*vz;a0=Math.min(a0,a);a1=Math.max(a1,a);b0=Math.min(b0,b);b1=Math.max(b1,b)});
   if(a1-a0<b1-b0)return obb2(p,vx,vz,-ux,-uz);return {ux,uz,vx,vz,a0,a1,b0,b1}}
  function obb2(p,ux,uz,vx,vz){let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;p.forEach(([x,z])=>{const a=x*ux+z*uz,b=x*vx+z*vz;a0=Math.min(a0,a);a1=Math.max(a1,a);b0=Math.min(b0,b);b1=Math.max(b1,b)});return {ux,uz,vx,vz,a0,a1,b0,b1}}
+ function footRects(P,O){const Q=P.map(([x,z])=>[x*O.ux+z*O.uz,x*O.vx+z*O.vz]),cut=vs=>{const o=[];vs.slice().sort((a,b)=>a-b).forEach(v=>{if(!o.length||v-o[o.length-1]>.6)o.push(v)});return o};
+  const A=cut(Q.map(q=>q[0])),B=cut(Q.map(q=>q[1])),one=[{a0:O.a0,a1:O.a1,b0:O.b0,b1:O.b1}];if(A.length>16||B.length>16||A.length<2||B.length<2)return one;
+  const rows=[];for(let j=0;j<B.length-1;j++){const bc=(B[j]+B[j+1])/2,runs=[];let st=-1;for(let i=0;i<A.length;i++){const inn=i<A.length-1&&inPoly((A[i]+A[i+1])/2,bc,Q);if(inn&&st<0)st=i;if(!inn&&st>=0){runs.push([st,i]);st=-1}}rows.push(runs)}
+  const out=[],open=[];for(let j=0;j<rows.length;j++){const nxt=[];rows[j].forEach(([i0,i1])=>{const o=open.find(r=>r.i0==i0&&r.i1==i1&&r.j1==j);if(o){o.j1=j+1;nxt.push(o)}else{const r={i0,i1,j0:j,j1:j+1};out.push(r);nxt.push(r)}});open.length=0;open.push(...nxt)}
+  const R=out.map(r=>({a0:A[r.i0],a1:A[r.i1],b0:B[r.j0],b1:B[r.j1]})),cov=R.reduce((s,r)=>s+(r.a1-r.a0)*(r.b1-r.b0),0),pa=polyArea(P);
+  if(!R.length||cov<pa*.75||cov>pa*1.25||R.length>8)return one;return R}
  // én samlet geometri til alle nabohuse (få draw calls)
  function massing(list,ox,zr,Y,ghost){const pos=[],col=[],uvs=[],c=new THREE.Color(),tri=(a,b,d,cl,U)=>{pos.push(...a,...b,...d);for(let k=0;k<3;k++)col.push(cl.r,cl.g,cl.b);uvs.push(...(U||[.02,.02,.02,.02,.02,.02]))};
   list.forEach((b,ix)=>{const P=b.p.map(([u,v])=>[ox+u,zr+v]);if(P.length<3)return;const ar=polyArea(P);if(ar<6)return;if(!ghost)for(let i=0;i<P.length;i++)outSegs.push([P[i],P[(i+1)%P.length]]);
@@ -1005,6 +1078,8 @@ function init3D(){
   g.fillStyle='#f6f5f1';g.fillRect(60*u,9*u,8*u,110*u);g.fillRect(9*u,52*u,110*u,6*u);g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.moveTo(12*u,48*u);g.lineTo(40*u,12*u);g.lineTo(54*u,12*u);g.lineTo(12*u,62*u);g.fill()},1,1,128);
  const doorT=tex((g,sz)=>{const u=sz/64;g.fillStyle='#f3f2ee';g.fillRect(0,0,sz,sz);g.fillStyle='#3c3a37';g.fillRect(5*u,4*u,54*u,60*u);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(12*u,10*u,40*u,20*u);g.fillRect(12*u,36*u,40*u,22*u);g.fillStyle='#c9b27a';g.fillRect(48*u,34*u,4*u,3*u)},1,1,64);
  const ctxG=new THREE.Group(),oldG=new THREE.Group();world.add(ctxG,oldG);let ctxKey='',ctxSegs=[],oldSegs=[],ctxRoad=false,splitF=.5;
+ const bbrWallC=(w,h)=>({1:h<.62?(h<.31?0xb5513a:0xa9472f):h<.85?0xd9c38f:0xf1ede4,2:0xece6da,6:0xd7d2c8,3:0xb9bab5,10:0xb9bab5,4:0xf3efe6,5:[0x2f3133,0x8b3a2b,0xd8c48a,0x6b5a45][Math.floor(h*4)],8:0x9da1a6,11:0xe8e6e1,12:0x9fb4c0}[w]||0xe8dcc3);
+ const bbrRoofC=(r,h,y)=>({5:y>1985&&h<.35?0x2c2d30:h<.8?0xb0533a:0x9c4a33,4:h<.5?0x4e5054:0x5b5d61,3:0x8d9094,10:0x7d8085,2:0x2e2f31,1:0x3a3b3d,6:0x5f6368,7:0xa08a5c,11:0x6b6e73,12:0x9fb4c0,20:0x5d7a3f}[r]||ROOFC[Math.floor(h*7)%ROOFC.length]);
  const WALLC=[0xb5513a,0xa9472f,0xd9c38f,0xf1ede4,0xece6da,0xc3613e,0x9e4a33,0xe8dcc3,0xd7d2c8],ROOFC=[0x5b5d61,0x6b6e73,0xb0533a,0x9c4a33,0x7d8085,0x4e5054,0xa65a3c];
  function town(list,ox,zr,Y,rdP,old,tg=ctxG){const W={p:[],c:[],u:[]},R={p:[],c:[],u:[]},T={p:[],c:[]},WIN={p:[],u:[]},DR={p:[],u:[]},segs=[],cc=new THREE.Color();
   const tri=(B,a,b,d,cl,U)=>{B.p.push(...a,...b,...d);if(cl&&B.c)for(let k=0;k<3;k++)B.c.push(cl.r,cl.g,cl.b);if(B.u)B.u.push(...(U||[0,0,0,0,0,0]))};
@@ -1013,7 +1088,8 @@ function init3D(){
   const nearRoad=(x,z)=>{let best=null,bd=1e9;rdP.forEach(r=>{for(let k=0;k<r.length-1;k++){const [ax,az]=r[k],[bx,bz]=r[k+1],vx=bx-ax,vz=bz-az,l2=vx*vx+vz*vz||1e-9;let t=((x-ax)*vx+(z-az)*vz)/l2;t=Math.max(0,Math.min(1,t));const px=ax+vx*t,pz=az+vz*t,d=Math.hypot(x-px,z-pz);if(d<bd){bd=d;best=[px,pz]}}});return best};
   list.forEach((b,ix)=>{const P=b.p.map(([u,v])=>[ox+u,zr+v]);if(P.length<3)return;const ar=polyArea(P);if(ar<6)return;const h0=(ix*2654435761>>>0)%997/997;
    const cz=polyC(P),y0=Y(cz[1])-.05,gar=['garage','shed','carport','garages','roof'].includes(b.t)||ar<30,lv=b.lv||(gar?1:ar>400?3:ar<70?1:1.5),floors=Math.max(1,Math.floor(lv)),eave=gar?2.4:Math.max(2.7,(b.h&&b.lv?b.h-(lv%1?1.6:2.2):floors*2.75+.45));
-   const wc=cc.set(gar?0xd8d4cc:WALLC[Math.floor(h0*WALLC.length)]).convertSRGBToLinear().clone(),rc=cc.set(ROOFC[Math.floor(h0*7)%ROOFC.length]).convertSRGBToLinear().clone(),dark=cc.set(0x55524e).convertSRGBToLinear().clone(),white=cc.set(0xf4f3ef).convertSRGBToLinear().clone();
+   const bi=b.bbr||{},wcol=gar&&!bi.wall?0xd8d4cc:bi.wall?bbrWallC(bi.wall,h0):WALLC[Math.floor(h0*WALLC.length)],rcol=bi.roof?bbrRoofC(bi.roof,h0,bi.year):ROOFC[Math.floor(h0*7)%ROOFC.length];
+   const wc=cc.set(wcol).convertSRGBToLinear().clone(),rc=cc.set(rcol).convertSRGBToLinear().clone(),dark=cc.set(0x55524e).convertSRGBToLinear().clone(),white=cc.set(0xf4f3ef).convertSRGBToLinear().clone();
    const ccw=P.reduce((s,p,i)=>{const q=P[(i+1)%P.length];return s+(q[0]-p[0])*(q[1]+p[1])},0)>0;const rp=nearRoad(cz[0],cz[1]);let doorW=-1,dBest=-2;
    const walls=[];for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],[a,c]=ccw?[p,q]:[q,p],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.3)continue;const tx=(c[0]-a[0])/L,tz=(c[1]-a[1])/L;let nx=tz,nz=-tx;{const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;if(inPoly(mx+nx*.3,mz+nz*.3,P)){nx=-nx;nz=-nz}}walls.push({a,c,L,tx,tz,nx,nz});if(rp&&L>3){const dx=rp[0]-(a[0]+c[0])/2,dz=rp[1]-(a[1]+c[1])/2,dl=Math.hypot(dx,dz)||1,dt=(dx*nx+dz*nz)/dl;if(dt>dBest){dBest=dt;doorW=walls.length-1}}segs.push([p,q])}
    const pl=.35;walls.forEach((w,wi)=>{const {a,c,L}=w,sh=wc.clone().multiplyScalar(.84+.16*Math.abs(Math.sin(Math.atan2(w.tz,w.tx)+.6)));
@@ -1021,17 +1097,22 @@ function init3D(){
     quad(W,[a[0],y0+pl,a[1]],[c[0],y0+pl,c[1]],[c[0],y0+eave,c[1]],[a[0],y0+eave,a[1]],sh,[0,0,L/1.6,0,L/1.6,(eave-pl)/1.6,0,(eave-pl)/1.6]);
     if(gar||L<2.4)return;const n=Math.max(1,Math.round(L/3.3)),o=.03,put=(B,s,y,ww,hh)=>{const px=a[0]+w.tx*s+w.nx*o,pz=a[1]+w.tz*s+w.nz*o,l=[px-w.tx*ww/2,pz-w.tz*ww/2],r=[px+w.tx*ww/2,pz+w.tz*ww/2];quad(B,[l[0],y,l[1]],[r[0],y,r[1]],[r[0],y+hh,r[1]],[l[0],y+hh,l[1]],null,[0,0,1,0,1,1,0,1])};
     const dk=wi==doorW?Math.floor(n/2):-1;for(let f=0;f<floors;f++)for(let k=0;k<n;k++){const s=(k+.5)*L/n;if(f==0&&k==dk){put(DR,s,y0+pl,1.0,2.15);boxT(a[0]+w.tx*s+w.nx*.35,y0,a[1]+w.tz*s+w.nz*.35,1.4,pl-.05,.7,dark);continue}const yy=y0+pl+f*2.75+.8;if(yy+1.3>y0+eave-.15)continue;put(WIN,s,yy,1.15,1.3)}});
-   const flat=ar>450||['apartments','commercial','industrial','retail','office','school'].includes(b.t)||gar;
+   const flat=bi.roof?(bi.flat||(ar>450&&bi.roof!=5)):(ar>450||['apartments','commercial','industrial','retail','office','school'].includes(b.t)||gar);
    if(flat){const sh=new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(x,-z))),g=new THREE.ShapeGeometry(sh),pa=g.attributes.position,ia=g.index?g.index.array:[],V=k=>[pa.getX(k),y0+eave+.01,-pa.getY(k)],rf=gar?dark:rc.clone().lerp(dark,.5);for(let k=0;k<ia.length;k+=3)tri(T,V(ia[k]),V(ia[k+2]),V(ia[k+1]),rf);g.dispose();
     walls.forEach(w=>{quad(T,[w.a[0]+w.nx*.06,y0+eave-.1,w.a[1]+w.nz*.06],[w.c[0]+w.nx*.06,y0+eave-.1,w.c[1]+w.nz*.06],[w.c[0]+w.nx*.06,y0+eave+.18,w.c[1]+w.nz*.06],[w.a[0]+w.nx*.06,y0+eave+.18,w.a[1]+w.nz*.06],gar?white:dark)});return}
-   const O=obb(P),ov=.4,pitch=lv%1?42:30,tn=Math.tan(pitch*Math.PI/180),hb=(O.b1-O.b0)/2,bm=(O.b0+O.b1)/2,a0=O.a0-ov*.6,a1=O.a1+ov*.6,Wp=(aa,bb,y)=>[aa*O.ux+bb*O.vx,y,aa*O.uz+bb*O.vz];
-   const ye=y0+eave-ov*tn,yr=y0+eave+hb*tn,r1=Wp(a0,bm-hb-ov,ye),r2=Wp(a1,bm-hb-ov,ye),r3=Wp(a1,bm,yr),r4=Wp(a0,bm,yr),r5=Wp(a1,bm+hb+ov,ye),r6=Wp(a0,bm+hb+ov,ye),sl=Math.hypot(hb+ov,yr-ye),La=a1-a0;
-   [[r1,r2,r3,r4],[r5,r6,r4,r3]].forEach(([A,B,C,D])=>{quad(R,A,B,C,D,rc,[0,0,La/2.6,0,La/2.6,sl/2.6,0,sl/2.6]);quad(R,A,D,C,B,rc.clone().multiplyScalar(.6),[0,0,0,0,0,0,0,0])});
-   // gavle og sternbrædder
-   const g1=Wp(O.a0,O.b0,y0+eave),g2=Wp(O.a0,O.b1,y0+eave),g3=Wp(O.a0,bm,yr-.02),g4=Wp(O.a1,O.b0,y0+eave),g5=Wp(O.a1,O.b1,y0+eave),g6=Wp(O.a1,bm,yr-.02);tri(W,g1,g2,g3,wc,[0,0,0,0,0,0]);tri(W,g1,g3,g2,wc);tri(W,g4,g6,g5,wc);tri(W,g4,g5,g6,wc);
-   [[r1,r2],[r6,r5]].forEach(([A,B])=>quad(T,A,B,[B[0],B[1]-.2,B[2]],[A[0],A[1]-.2,A[2]],white));
-   [[r1,r4],[r2,r3],[r6,r4],[r5,r3]].forEach(([A,B])=>{quad(T,A,B,[B[0],B[1]-.18,B[2]],[A[0],A[1]-.18,A[2]],white);quad(T,B,A,[A[0],A[1]-.18,A[2]],[B[0],B[1]-.18,B[2]],white)});
-   if(!gar&&h0<.55){const ca=O.a0+(O.a1-O.a0)*(.3+h0*.4),cp=Wp(ca,bm+.2,0);boxT(cp[0],yr-.6,cp[2],.55,1.5,.55,cc.set(0x8e3b2a).convertSRGBToLinear().clone());boxT(cp[0],yr+.9,cp[2],.68,.08,.68,dark)}});
+   const O=obb(P),ov=.4,pitch=b.pitch||(lv%1?42:30),tnP=Math.tan(pitch*Math.PI/180),maxRise=lv%1?6:4.2;
+   // del grundplanen op i rektangler, så hver fløj får sit eget tag (L-, T-, Z-huse)
+   const RS=footRects(P,O);let big=null;
+   RS.forEach(rc0=>{let {a0:A0,a1:A1,b0:B0,b1:B1}=rc0,ux=O.ux,uz=O.uz,vx=O.vx,vz=O.vz;if(B1-B0>A1-A0){[A0,A1,B0,B1]=[B0,B1,-A1,-A0];[ux,uz,vx,vz]=[O.vx,O.vz,-O.ux,-O.uz]}
+    const Wp=(aa,bb,y)=>[aa*ux+bb*vx,y,aa*uz+bb*vz],hb=(B1-B0)/2,bm=(B0+B1)/2;if((A1-A0)*(B1-B0)<5||hb<1.2){const ye2=y0+eave+.02;quad(T,Wp(A0,B0,ye2),Wp(A1,B0,ye2),Wp(A1,B1,ye2),Wp(A0,B1,ye2),rc.clone().lerp(dark,.5));return}
+    const rise=Math.min(hb*tnP,maxRise),tn=rise/hb,a0=A0-ov*.6,a1=A1+ov*.6,ye=y0+eave-ov*tn,yr=y0+eave+rise;
+    const r1=Wp(a0,bm-hb-ov,ye),r2=Wp(a1,bm-hb-ov,ye),r3=Wp(a1,bm,yr),r4=Wp(a0,bm,yr),r5=Wp(a1,bm+hb+ov,ye),r6=Wp(a0,bm+hb+ov,ye),sl=Math.hypot(hb+ov,yr-ye),La=a1-a0;
+    [[r1,r2,r3,r4],[r5,r6,r4,r3]].forEach(([A,B,C,D])=>{quad(R,A,B,C,D,rc,[0,0,La/2.6,0,La/2.6,sl/2.6,0,sl/2.6]);quad(R,A,D,C,B,rc.clone().multiplyScalar(.6),[0,0,0,0,0,0,0,0])});
+    const g1=Wp(A0,B0,y0+eave),g2=Wp(A0,B1,y0+eave),g3=Wp(A0,bm,yr-.02),g4=Wp(A1,B0,y0+eave),g5=Wp(A1,B1,y0+eave),g6=Wp(A1,bm,yr-.02);tri(W,g1,g2,g3,wc,[0,0,0,0,0,0]);tri(W,g1,g3,g2,wc);tri(W,g4,g6,g5,wc);tri(W,g4,g5,g6,wc);
+    [[r1,r2],[r6,r5]].forEach(([A,B])=>quad(T,A,B,[B[0],B[1]-.2,B[2]],[A[0],A[1]-.2,A[2]],white));
+    [[r1,r4],[r2,r3],[r6,r4],[r5,r3]].forEach(([A,B])=>{quad(T,A,B,[B[0],B[1]-.18,B[2]],[A[0],A[1]-.18,A[2]],white);quad(T,B,A,[A[0],A[1]-.18,A[2]],[B[0],B[1]-.18,B[2]],white)});
+    const ar2=(A1-A0)*(B1-B0);if(!big||ar2>big.ar)big={ar:ar2,Wp,A0,A1,bm,yr}});
+   if(big&&!gar&&h0<.55){const ca=big.A0+(big.A1-big.A0)*(.3+h0*.4),cp=big.Wp(ca,big.bm+.2,0);boxT(cp[0],big.yr-.6,cp[2],.55,1.5,.55,cc.set(0x8e3b2a).convertSRGBToLinear().clone());boxT(cp[0],big.yr+.9,cp[2],.68,.08,.68,dark)}});
   const mk=(B,mat,cols)=>{if(!B.p.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));if(cols)g.setAttribute('color',new THREE.Float32BufferAttribute(B.c,3));if(B.u)g.setAttribute('uv',new THREE.Float32BufferAttribute(B.u,2));g.computeVertexNormals();const o=new THREE.Mesh(g,mat);o.castShadow=true;o.receiveShadow=true;tg.add(o)};
   aoRing(tg,list.map(b=>b.p.map(([u,v])=>[ox+u,zr+v])).filter(P=>P.length>=3&&polyArea(P)>=6),Y,1.0);
   mk(W,M({vertexColors:true,map:brickT}),1);mk(R,M({vertexColors:true,map:tileT}),1);mk(T,M({vertexColors:true}),1);mk(WIN,P({map:winT,shininess:60,specular:0x555555}),0);mk(DR,M({map:doorT}),0);return segs}
@@ -1310,7 +1391,7 @@ function init3D(){
    else{if(oldV(S)=='split')oldG.visible=false;R.render(sc,cam)}dirty--}requestAnimationFrame(loop)}
  let vOff=0;const rs=()=>{const v=$('view'),w=v.clientWidth,h=Math.max(1,v.clientHeight);R.setSize(w,h,false);const o=Math.min(vOff,w*.45);if(o>20){cam.aspect=(w+o)/h;cam.setViewOffset(w+o,h,o,0,w,h)}else{cam.aspect=w/h;cam.clearViewOffset()}cam.updateProjectionMatrix();req()};new ResizeObserver(rs).observe($('view'));rs();
  requestAnimationFrame(loop);if(LOD<2)setTimeout(()=>applyLOD(LOD),0);
- R3={setLOD:l=>applyLOD(l),lod:()=>LOD,setSplit:f=>{splitF=Math.max(.02,Math.min(.98,f));reqCam()},setMeasure,isMeasure:()=>meas.on,walkOut:()=>{const G=plotGeo();walk.x=-1.2;walk.z=G.zr-5;walk.yaw=Math.PI;walk.pitch=.04;walk.fl=0;walk.via=null;walk.target=null;walk.by=null;curFl=0;if(window.vsOnFl)window.vsOnFl(0);applyMode();req()},walkIn:()=>{walk.sk=null;walk.by=null;startWalk();applyMode()},nudge:(k,dx,dz,mirror)=>{if(!movables.find(x=>x.k==k))return false;const base=JSON.parse(JSON.stringify(S));mv={k,def:defPos(k)};if(mirror){const cur=k=='ud'?(base.pos&&base.pos.ud!=null?base.pos.ud:movables.find(x=>x.k=='ud').x):(base.pos&&base.pos[k]?base.pos[k].x:mv.def.x);dx=-2*cur}moveTo(k,{x:dx,z:dz},base);mv=null;return true},proj:k=>{const m=movables.find(x=>x.k==k);if(!m)return null;const v=new THREE.Vector3(m.x,plotGeo().y(m.z)+(k=='house'?1:.3),m.z).project(cam),r=cv.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},setMove,isMove:()=>moveMode,setOffset:px=>{vOff=px;rs()},zoom:zoomBy,fit:()=>{flyTo({rad:fitRad(),t:new THREE.Vector3(0,dims().top/2.5,0)})},preset,orbit:(a,b)=>{flyTo({th:(fly?fly.b.th:th)+a,ph:Math.max(.12,Math.min(1.52,(fly?fly.b.ph:ph)+b))},200)},pick:(px,py)=>{const r=cv.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((px-r.left)/r.width*2-1,-(py-r.top)/r.height*2+1),cam);return rc.intersectObjects(world.children,true).slice(0,4).map(h=>({type:h.object.geometry.type,col:h.object.material.color&&h.object.material.color.getHexString(),pos:h.object.position.toArray().map(v=>+v.toFixed(2)),par:h.object.parent===house?'house':h.object.parent===roofGroup?'roof':h.object.parent&&h.object.parent.parent===roofGroup?'roof>g':h.object.parent&&h.object.parent.parent===house?'house>g':'other',pt:h.point.toArray().map(v=>+v.toFixed(2)),params:h.object.geometry.parameters?JSON.stringify(h.object.geometry.parameters).slice(0,80):''}))},cam:(a,b,c)=>{th=a;ph=b;rad=c},bench:n=>{const g=R.getContext(),t=performance.now();for(let i=0;i<n;i++){R.shadowMap.needsUpdate=true;R.render(sc,cam)}g.finish();return (performance.now()-t)/n},info:()=>({calls:R.info.render.calls,tris:R.info.render.triangles,geos:R.info.memory.geometries,tex:R.info.memory.textures}),build,placeSun,applyMode,setMode:m=>{mode=m;if(m=='walk')startWalk();if(m=='doll'){ph=.75;rad=Math.max(S.w,S.d)*2+6;tgt.set(0,FY[curFl],0)}if(m=='ext')resetCam();applyMode()},setFl:f=>{curFl=f;walk.fl=Math.min(f,NFL(S)-1);if(mode=='doll')tgt.set(0,FY[f],0);applyMode()},shot:()=>{R.render(sc,cam);return R.domElement.toDataURL('image/jpeg',.92)},views:()=>{const o=[th,ph,rad,tgt.clone()],m0=mode,out=[],top=dims().top;if(mode!='ext'){mode='ext';applyMode()}const V=[[th,ph,rad],[Math.PI+.12,1.38,fitRad()*.9],[.12,1.38,fitRad()*.9],[Math.PI/2+.05,1.4,fitRad()*.9],[Math.PI+.7,1.05,fitRad()]];V.forEach(([a,b,r],i)=>{th=a;ph=b;rad=r;if(i)tgt.set(0,top/2.6,0);cam.position.set(tgt.x+rad*Math.sin(ph)*Math.sin(th),tgt.y+rad*Math.cos(ph),tgt.z+rad*Math.sin(ph)*Math.cos(th));cam.lookAt(tgt);cam.updateMatrixWorld();R.shadowMap.needsUpdate=true;R.render(sc,cam);out.push(R.domElement.toDataURL('image/jpeg',.88))});[th,ph,rad]=o;tgt.copy(o[3]);reqCam();return out},notes:()=>house.userData.notes||[]};window.__vs=R3;R3.scene=()=>sc;R3.look=(x,y,z,a,b,r)=>{tgt.set(x,y,z);th=a;ph=b;rad=r;reqCam()};R3.movs=()=>movables.map(m=>({k:m.k,x:m.x,z:m.z,w:m.w,d:m.d}));R3.walk=()=>walk;R3.stair=()=>STAIRS[0]||null;R3.camera=()=>cam;R3.renderer=()=>R;
+ R3={walkPos:()=>({x:walk.x,z:walk.z,yaw:walk.yaw,fl:walk.fl}),dbgAtt:()=>{const rp=roofPlanes();return {n:rp.length,planes:rp.map(q=>[q.n.x,q.n.y,q.n.z,q.d].map(v=>+v.toFixed(3))),att:ATT.map(a=>({fl:a.fl,y:a.y,w:a.walls.length})),ug:upperGroup.matrixWorld.elements.slice(12,15)}},walkAt:(x,z,yaw,pitch,fl)=>{walk.x=x;walk.z=z;walk.yaw=yaw;walk.pitch=pitch||0;walk.fl=fl||0;curFl=fl||0;walk.target=null;walk.via=null;walk.by=null;walk.sk=[S.w,S.d,S.fl,S.shape,S.rd].join('|');if(window.vsOnFl)window.vsOnFl(curFl);applyMode();req()},rooms:fl=>roomsM(S,fl||0),setLOD:l=>applyLOD(l),lod:()=>LOD,setSplit:f=>{splitF=Math.max(.02,Math.min(.98,f));reqCam()},setMeasure,isMeasure:()=>meas.on,walkOut:()=>{const G=plotGeo();walk.x=-1.2;walk.z=G.zr-5;walk.yaw=Math.PI;walk.pitch=.04;walk.fl=0;walk.via=null;walk.target=null;walk.by=null;curFl=0;if(window.vsOnFl)window.vsOnFl(0);applyMode();req()},walkIn:()=>{walk.sk=null;walk.by=null;startWalk();applyMode()},nudge:(k,dx,dz,mirror)=>{if(!movables.find(x=>x.k==k))return false;const base=JSON.parse(JSON.stringify(S));mv={k,def:defPos(k)};if(mirror){const cur=k=='ud'?(base.pos&&base.pos.ud!=null?base.pos.ud:movables.find(x=>x.k=='ud').x):(base.pos&&base.pos[k]?base.pos[k].x:mv.def.x);dx=-2*cur}moveTo(k,{x:dx,z:dz},base);mv=null;return true},proj:k=>{const m=movables.find(x=>x.k==k);if(!m)return null;const v=new THREE.Vector3(m.x,plotGeo().y(m.z)+(k=='house'?1:.3),m.z).project(cam),r=cv.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},setMove,isMove:()=>moveMode,setOffset:px=>{vOff=px;rs()},zoom:zoomBy,fit:()=>{flyTo({rad:fitRad(),t:new THREE.Vector3(0,dims().top/2.5,0)})},preset,orbit:(a,b)=>{flyTo({th:(fly?fly.b.th:th)+a,ph:Math.max(.12,Math.min(1.52,(fly?fly.b.ph:ph)+b))},200)},pick:(px,py)=>{const r=cv.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((px-r.left)/r.width*2-1,-(py-r.top)/r.height*2+1),cam);return rc.intersectObjects(world.children,true).slice(0,4).map(h=>({type:h.object.geometry.type,col:h.object.material.color&&h.object.material.color.getHexString(),pos:h.object.position.toArray().map(v=>+v.toFixed(2)),par:h.object.parent===house?'house':h.object.parent===roofGroup?'roof':h.object.parent&&h.object.parent.parent===roofGroup?'roof>g':h.object.parent&&h.object.parent.parent===house?'house>g':'other',pt:h.point.toArray().map(v=>+v.toFixed(2)),params:h.object.geometry.parameters?JSON.stringify(h.object.geometry.parameters).slice(0,80):''}))},cam:(a,b,c)=>{th=a;ph=b;rad=c},bench:n=>{const g=R.getContext(),t=performance.now();for(let i=0;i<n;i++){R.shadowMap.needsUpdate=true;R.render(sc,cam)}g.finish();return (performance.now()-t)/n},info:()=>({calls:R.info.render.calls,tris:R.info.render.triangles,geos:R.info.memory.geometries,tex:R.info.memory.textures}),build,placeSun,applyMode,setMode:m=>{mode=m;if(m=='walk')startWalk();if(m=='doll'){ph=.75;rad=Math.max(S.w,S.d)*2+6;tgt.set(0,FY[curFl],0)}if(m=='ext')resetCam();applyMode()},setFl:f=>{curFl=f;walk.fl=Math.min(f,NFL(S)-1);if(mode=='doll')tgt.set(0,FY[f],0);applyMode()},shot:()=>{R.render(sc,cam);return R.domElement.toDataURL('image/jpeg',.92)},views:()=>{const o=[th,ph,rad,tgt.clone()],m0=mode,out=[],top=dims().top;if(mode!='ext'){mode='ext';applyMode()}const V=[[th,ph,rad],[Math.PI+.12,1.38,fitRad()*.9],[.12,1.38,fitRad()*.9],[Math.PI/2+.05,1.4,fitRad()*.9],[Math.PI+.7,1.05,fitRad()]];V.forEach(([a,b,r],i)=>{th=a;ph=b;rad=r;if(i)tgt.set(0,top/2.6,0);cam.position.set(tgt.x+rad*Math.sin(ph)*Math.sin(th),tgt.y+rad*Math.cos(ph),tgt.z+rad*Math.sin(ph)*Math.cos(th));cam.lookAt(tgt);cam.updateMatrixWorld();R.shadowMap.needsUpdate=true;R.render(sc,cam);out.push(R.domElement.toDataURL('image/jpeg',.88))});[th,ph,rad]=o;tgt.copy(o[3]);reqCam();return out},notes:()=>house.userData.notes||[]};window.__vs=R3;R3.scene=()=>sc;R3.look=(x,y,z,a,b,r)=>{tgt.set(x,y,z);th=a;ph=b;rad=r;reqCam()};R3.movs=()=>movables.map(m=>({k:m.k,x:m.x,z:m.z,w:m.w,d:m.d}));R3.walk=()=>walk;R3.stair=()=>STAIRS[0]||null;R3.camera=()=>cam;R3.renderer=()=>R;
  build();
 }
 
@@ -1338,8 +1419,8 @@ function planSVG(fl,edit=true){
  const P2={front:(o)=>[W2-o.s,-D2,'h'],back:(o)=>[-W2+o.s,D2,'h'],left:(o)=>[-W2,-D2+o.s,'v'],right:(o)=>[W2,D2-o.s,'v']};
  // vinduer: hul i muren med glaslinjer; yderdøre: hul + dørslag
  O.forEach(o=>{const [x,y,dir]=P2[o.f](o);const hw=o.w/2,inn=(o.f=='front'||o.f=='left')?1:-1;const yy=dir=='h'?y+inn*.175:y,xx=dir=='v'?x+inn*.175:x;
-  if(o.k=='door'||o.k=='pass'){s+=dir=='h'?`<rect x="${x-hw}" y="${y-.19}" width="${o.w}" height=".38" fill="#fbfaf8"/>`:`<rect x="${x-.19}" y="${y-hw}" width=".38" height="${o.w}" fill="#fbfaf8"/>`;
-   if(o.k=='door'){const hx=dir=='h'?x-hw:x+inn*.35,hy=dir=='h'?y+inn*.35:y-hw,ex=dir=='h'?x+hw:hx,ey=dir=='h'?hy:y+hw,ox=dir=='h'?hx:hx+inn*o.w,oy=dir=='h'?hy+inn*o.w:hy;s+=`<path d="M${ex} ${ey} A${o.w} ${o.w} 0 0 ${inn>0?1:0} ${ox} ${oy}" fill="none" stroke="#8a8a8a" stroke-width=".03"/><line x1="${hx}" y1="${hy}" x2="${ox}" y2="${oy}" stroke="#333" stroke-width=".05"/>`}}
+  if(o.k=='door'||o.k=='pass'||o.k=='gdoor'){s+=dir=='h'?`<rect x="${x-hw}" y="${y-.19}" width="${o.w}" height=".38" fill="#fbfaf8"/>`:`<rect x="${x-.19}" y="${y-hw}" width=".38" height="${o.w}" fill="#fbfaf8"/>`;
+   if(o.k=='door'||o.k=='gdoor'){const hx=dir=='h'?x-hw:x+inn*.35,hy=dir=='h'?y+inn*.35:y-hw,ex=dir=='h'?x+hw:hx,ey=dir=='h'?hy:y+hw,ox=dir=='h'?hx:hx+inn*o.w,oy=dir=='h'?hy+inn*o.w:hy;s+=`<path d="M${ex} ${ey} A${o.w} ${o.w} 0 0 ${inn>0?1:0} ${ox} ${oy}" fill="none" stroke="#8a8a8a" stroke-width=".03"/><line x1="${hx}" y1="${hy}" x2="${ox}" y2="${oy}" stroke="#333" stroke-width=".05"/>`}}
   else s+=dir=='h'?`<rect x="${x-hw}" y="${y-.175}" width="${o.w}" height=".35" fill="#fff" stroke="#222" stroke-width=".02"/><line x1="${x-hw}" x2="${x+hw}" y1="${y-.04}" y2="${y-.04}" stroke="#2f6f9f" stroke-width=".025"/><line x1="${x-hw}" x2="${x+hw}" y1="${y+.04}" y2="${y+.04}" stroke="#2f6f9f" stroke-width=".025"/>`:`<rect x="${x-.175}" y="${y-hw}" width=".35" height="${o.w}" fill="#fff" stroke="#222" stroke-width=".02"/><line y1="${y-hw}" y2="${y+hw}" x1="${x-.04}" x2="${x-.04}" stroke="#2f6f9f" stroke-width=".025"/><line y1="${y-hw}" y2="${y+hw}" x1="${x+.04}" x2="${x+.04}" stroke="#2f6f9f" stroke-width=".025"/>`});
  // indvendige dørslag (samme side som i 3D)
  R.doors.forEach((d,di)=>{if(d.open)return;const v=DOORSW[fl+':'+di]||[-1,1],[hs,sd]=v,h=d.w/2,lw=d.w-.06;
@@ -1444,7 +1525,9 @@ const seg=(id,opts,get,set)=>{const el=$(id);el.innerHTML=opts.map(([v,l])=>`<bu
 seg('sFl',[[1,'1 plan'],[1.5,'1½ plan'],[2,'2 plan'],[2.5,'2½ plan']],()=>S.fl,(s,v)=>setFloors(s,+v));
 seg('sCh',[[2.4,'2,4 m'],[2.5,'2,5 m'],[2.6,'2,6 m'],[2.8,'2,8 m'],[3,'3,0 m']],()=>S.ch||2.5,(s,v)=>s.ch=+v);
 seg('sRd',[['x','Langside mod vej'],['z','Gavl mod vej']],()=>S.rd,(s,v)=>s.rd=v);
-seg('sRoof',Object.entries(ROOFT),()=>S.roof,(s,v)=>{s.roof=v;if(v=='flad')s.pitch=2;else if(s.pitch<10)s.pitch=v=='pult'?12:35;if(v=='mansard')s.pitch=22});
+const plotMode=st=>st.plot.mode||(st.plot.adr?'adresse':'fiktiv');
+seg('sPlotMode',[['fiktiv','Fiktiv grund'],['adresse','Rigtig adresse']],()=>plotMode(S),(s,v)=>{if(v=='fiktiv'){s.plot.mode='fiktiv';['poly','ctx','roadDeg','terr','area','areaSrc','rules'].forEach(k=>delete s.plot[k]);s.plot.adr='';s.scn='nyt';s.oldView='nyt';s.plot.sx=0;s.plot.sb=5}else{s.plot.mode='adresse';setTimeout(()=>{const i=$('iAdr');i&&i.focus()},50)}});
+seg('sRoof',Object.entries(ROOFT),()=>S.roof,(s,v)=>{s.roof=v;if(v=='flad')s.pitch=2;else if(v=='pult')s.pitch=s.pitch>=5&&s.pitch<=PULTMAX?s.pitch:10;else if(s.pitch<10)s.pitch=35;if(v=='mansard')s.pitch=22});
 seg('sWin',Object.entries(WSTY).map(([k,v])=>[k,v.n]),()=>S.win,(s,v)=>s.win=v);
 seg('sRoad',Object.keys({N:0,NØ:0,Ø:0,SØ:0,S:0,SV:0,V:0,NV:0}).map(k=>[k,k]),()=>S.plot.road,(s,v)=>s.plot.road=v);
 seg('sShape',[['I','Lige'],['L','L-form'],['U','U-form'],['H','H-form']],()=>S.shape||'I',(s,v)=>{s.shape=v;if(v!='I'&&!s.wing)s.wing={w:5.5,l:6}});
@@ -1454,7 +1537,7 @@ seg('sKdir',[['have','Haven'],['vej','Vejen']],()=>kdirOf(S),(s,v)=>s.kdir=v);
 var GARDEN={trae:{n:'Træ',w:3.4,d:3.4,h:5,p:[1500,6000]},busk:{n:'Busk',w:1.8,d:1.8,h:1.6,p:[300,1200]},bed:{n:'Bed',w:3,d:1.2,h:.6,p:[3000,9000]},skur:{n:'Skur',w:2.4,d:2,h:2.4,p:[15000,40000]},drivhus:{n:'Drivhus',w:2.6,d:3.2,h:3,p:[20000,60000]},legehus:{n:'Legehus',w:1.9,d:1.9,h:1.6,p:[8000,25000]},trampolin:{n:'Trampolin',w:3.6,d:3.6,h:1,p:[3000,9000]},baalplads:{n:'Bålplads',w:3.6,d:3.6,h:.5,p:[4000,12000]}};
 var RENO={let:[5000,10000,'let (overflader, køkken/bad)'],mellem:[10000,16000,'mellem (også el, vinduer, isolering)'],total:[18000,22000,'gennemgribende (tag, dræn, alt nyt)']};
 function oldHouse(st=S){const ex=st.plot&&st.plot.ctx&&st.plot.ctx.exist,X=st.exist||{};if(!ex&&!X.ba)return null;
- const lv=ex&&ex.lv?ex.lv:X.fl||1,fp=ex?ex.a:null,ba=X.ba||(fp?Math.round(fp*(lv>=2?lv*.88:lv>1?1.55:.9)):null);return {ex,fp,lv,ba,year:X.year||null,src:X.ba?'salgsopstillingen':'kortet'}}
+ const lv=ex&&ex.lv?ex.lv:X.fl||1,fp=ex?ex.a:null,ba=X.ba||(fp?Math.round(fp*(lv>=2?lv*.88:lv>1?1.55:.9)):null);const bb=ex&&ex.bbr;return {ex,fp,lv,ba:X.ba||(bb&&bb.area&&bb.use>=110&&bb.use<200?bb.area:ba),year:X.year||(bb&&bb.year)||null,src:X.ba?'salgsopstillingen':bb?'BBR':'kortet',bbr:bb}}
 function oldUI(){const O=oldHouse(),has=!!O;$('rowReno').hidden=!has||S.scn!='behold';$('bFromOld').hidden=!(O&&O.ex);$('oldBar').hidden=!(O&&O.ex);$('splitBar').hidden=!(O&&O.ex)||oldV(S)!='split';[...$('oldBar').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==oldV(S)));
  $('iBuy').value=S.buy?S.buy.toLocaleString('da-DK'):'';
  $('oldTxt').innerHTML=!has?'Skriv en adresse under «Grund og regler», så vises det hus, der står på grunden i dag. Du kan også læse tallene fra salgsopstillingen.':
@@ -1486,7 +1569,8 @@ function fitOld(s,O){const P=O.ex.p,c=polyC(P);let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9
  // husets akse følger vejen; brug bredde/dybde af omrids langs vejen
  const fp=polyArea(P),bw=Math.max(5,a1-a0),bd=Math.max(5,b1-b0),k=Math.sqrt(fp/(bw*bd));
  s.w=Math.round(Math.min(26,Math.max(6,bw*k))*10)/10;s.d=Math.round(Math.min(16,Math.max(5.5,bd*k))*10)/10;setFloors(s,O.lv>=2.5?2.5:O.lv>=2?2:O.lv>1?1.5:1);
- s.plot.sx=R1(-(a0+a1)/2);s.plot.sb=R1(Math.max(1.5,(b0+b1)/2-s.d/2));s.scn='behold';s.shape='I'}
+ s.plot.sx=R1(-(a0+a1)/2);s.plot.sb=R1(Math.max(1.5,(b0+b1)/2-s.d/2));s.scn='behold';s.shape='I';
+ const B=O.ex.bbr;if(B){const wm={1:'tegl_rod',2:'puds_hvid',6:'puds_gra',4:'puds_hvid',5:'trae_sort',3:'puds_gra',10:'puds_gra'}[B.wall],rm={5:'tegl_rod',4:'tegl_gra',3:'eternit',10:'eternit',2:'tagpap',1:'tagpap',6:'zink',7:'straa'}[B.roof];if(wm){s.wall=wm;delete s.wcol}if(rm){s.rmat=rm;delete s.rcol}if(B.flat){s.roof='flad';s.pitch=2}else if(s.roof=='flad'){s.roof='sadel';s.pitch=O.lv>1&&O.lv<2?45:30}else if(O.lv%1)s.pitch=Math.max(s.pitch,42)}}
 // salgsopstilling: læses lokalt med pdf.js
 let PDFJS=null;async function pdfText(file){if(!PDFJS){PDFJS=await import('./vendor/pdfjs/pdf.min.mjs');PDFJS.GlobalWorkerOptions.workerSrc='vendor/pdfjs/pdf.worker.min.mjs'}
  const doc=await PDFJS.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,disableFontFace:true}).promise;let t='';for(let i=1;i<=Math.min(doc.numPages,12);i++){const pg=await doc.getPage(i),c=await pg.getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}doc.destroy();return t}
@@ -1601,7 +1685,7 @@ window.vsMini=(w,asp,fov)=>{miniW=w;const fl=Math.min(w.fl|0,NFL(S)-1);
  const c=$('mmCone'),d=$('mmDot');if(!c)return;c.setAttribute('d',`M${w.x.toFixed(2)} ${w.z.toFixed(2)} L${pt(w.yaw-h)} L${pt(w.yaw-h/2)} L${pt(w.yaw)} L${pt(w.yaw+h/2)} L${pt(w.yaw+h)} Z`);d.setAttribute('cx',w.x);d.setAttribute('cy',w.z)};
 $('mini').addEventListener('click',e=>{const sv=$('miniSvg').querySelector('svg');if(!sv||!miniW)return;const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const P=pt.matrixTransform(sv.getScreenCTM().inverse());
  miniW.x=Math.max(-S.w/2+.5,Math.min(S.w/2-.5,P.x));miniW.z=Math.max(-S.d/2+.5,Math.min(S.d/2-.5,P.y));toast('Du står nu her','ok')});
-function pvUI(){if(!S.pv){$('pvTxt').textContent='';return}const pv=pvCalc();$('pvTxt').innerHTML=pv.n?`<b>${pv.n} paneler · ${f1(pv.kwp,1)} kWp · ca. ${pv.kwh.toLocaleString('da-DK')} kWh om året.</b> Tagfladen vender mod ${AZN(pv.az)}${pv.tilt==10?' (stativer på fladt tag)':''}. En typisk husstand bruger 4.000–5.000 kWh om året; en varmepumpe og elbil kan fordoble det.`:(pv.note||'Der er ikke plads til solceller på tagfladen.')}
+function pvUI(){if(!S.pv){$('pvTxt').textContent='';return}const pv=pvCalc();$('pvTxt').innerHTML=pv.n?`<b>${pv.n} paneler · ${f1(pv.kwp,1)} kWp · ca. ${pv.kwh.toLocaleString('da-DK')} kWh om året.</b> Tagfladen vender mod ${AZN(pv.az)}${pv.tilt==10?' (stativer på fladt tag)':''}. En typisk husstand bruger 4.000–5.000 kWh om året; en varmepumpe og elbil kan fordoble det.<br><span class="small">Pladsen: kun den tagflade der vender bedst mod syd, 40 cm fri kant ved tagfod, kip og gavle, og fri plads om kviste og skorsten. Paneler på 1,1 × 1,7 m, ${pv.land?'liggende':'stående'} – det der giver flest.</span>`:(pv.note||'Der er ikke plads til solceller på tagfladen.')}
 let MUNI=null;const muniReady=()=>MUNI||(loadMuni().then(m=>{MUNI=m;if($('secPrice').open)priceUI()}).catch(()=>{}),null);
 function marketHTML(){return ''}
 function priceUI(){const P=priceEst(),B0=bebyg(),D=dims(),pv=S.pv?pvCalc():null;
@@ -1609,7 +1693,8 @@ function priceUI(){const P=priceEst(),B0=bebyg(),D=dims(),pv=S.pv?pvCalc():null;
  $('priceBox').innerHTML=`<div class="pbig">${kr(P.lo)} – ${kr(P.hi)}</div>${S.buy?`<div class="mstat">Med købsprisen på ${kr(S.buy)}: <b>${kr(S.buy+P.lo)} – ${kr(S.buy+P.hi)}</b> i alt.</div>`:''}${O?`<div class="mstat">Samme hus på to måder: <b>${lbl[cur]}</b> ${kr(P.lo)}–${kr(P.hi)} · ${lbl[cur=='nyt'?'behold':'nyt']} ${kr(alt.lo)}–${kr(alt.hi)} Ombygning kræver, at det gamle hus er i en stand, der kan bære det.</div>`:''}<p class="small">Groft pejlemærke inkl. moms, uden ${S.buy?'købspris':'grund'}. Ikke et tilbud: prisen afhænger især af entreprenør, køkken/bad, fundering og egnen.</p>${SRC_HTML}
  <table class="ptab">${P.lines.map(l=>`<tr><td>${l[0]}</td><td>${kr(l[1])}–${kr(l[2])}</td></tr>`).join('')}</table>
  <table class="ptab"><tr><td>Etageareal</td><td>${f1(B0.e,0)} m²</td></tr><tr><td>Bebyggelse</td><td>${f1(B0.pct,0)} % af ${f1(B0.area,0)} m²</td></tr><tr><td>Kiphøjde</td><td>${f1(D.top,1)} m</td></tr>${pv&&pv.n?`<tr><td>Solceller</td><td>${pv.kwh.toLocaleString('da-DK')} kWh/år</td></tr>`:''}</table>`}
-function syncUI(lite){statsUI(lite);$('rowKdir').hidden=S.kaelder!='fritlagt';{const sh=S.shape||'I',B=wingBlocks(S);$('wingRows').hidden=sh=='I';$('rowWside').hidden=sh!='L';$('wingTxt').textContent=sh=='I'?'':!B.length?'Huset er for smalt til fløje – gør det bredere.':`${B.length==1?'Fløjen':B.length+' fløje'} i 1 plan, i alt ${f1(wingArea(S),0)} m². ${sh=='H'?'To fløje mod vejen og to mod haven.':sh=='U'?'Begge fløje går mod haven og giver en læ gårdhave.':'Fløjen går mod haven.'}`}$('kldTxt').textContent={ingen:'',lukket:'Kælder under hele huset uden vinduer – til teknik, vask og opbevaring. Tæller ikke med i etagearealet.',lys:'Kælder med vinduer i lyskasser, så der kommer dagslys ned. Tæller normalt ikke med i etagearealet.',fritlagt:'Underetage med vinduer og dør direkte ud til haven, som ligger lavere. Den fritlagte del tæller med i etagearealet og som en etage.'}[S.kaelder||'ingen'];document.querySelectorAll('#panel [id]').forEach(el=>el._sync&&el._sync());[...$('gal').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==S.tpl));$('kvN').textContent=S.dorm;$('cChim').checked=!!S.chim;$('cPv').checked=!!S.pv;$('pvRow').style.display=S.pv?'':'none';$('cUd').checked=!!S.udestue;$('cAn').checked=!!S.anneks;$('cPool').checked=!!S.pool;pvUI();oldUI();gardenUI();$('qHr')._sync&&$('qHr')._sync();if(!lite&&$('secPrice').open)priceUI();$('bUndo').disabled=!hist.length;$('bRedo').disabled=!fut.length;$('cPano').checked=!!S.pano;cntUI();badges();fbarUI();if(curView=='plan')drawPlan()}
+function syncUI(lite){statsUI(lite);{const md=plotMode(S),real=!!S.plot.poly;$('adrBox').hidden=md!='adresse';$('fikBox').hidden=md=='adresse'&&real;$('secOld').hidden=!(md=='adresse'&&S.plot.ctx);$('sRoad').closest('.row').hidden=real;
+  $('modeTxt').innerHTML=md=='adresse'?(real?`Rigtig grund: <b>${esc(S.plot.adr||'')}</b>${S.plot.area?` · ${S.plot.area.toLocaleString('da-DK')} m² ifølge Matriklen`:''}. Afsnit 6b viser huset, der står der i dag.`:'Find adressen nedenfor. Indtil da tegnes en fiktiv grund.'):'Du tegner på en fiktiv grund med de mål, du vælger. Vælg «Rigtig adresse» for at tegne på en bestemt grund.'}{const ip=$('iP'),mx=S.roof=='pult'?PULTMAX:60;if(+ip.max!==mx){ip.max=mx;ip.value=Math.min(S.pitch,mx)}}$('rowKdir').hidden=S.kaelder!='fritlagt';{const sh=S.shape||'I',B=wingBlocks(S);$('wingRows').hidden=sh=='I';$('rowWside').hidden=sh!='L';$('wingTxt').textContent=sh=='I'?'':!B.length?'Huset er for smalt til fløje – gør det bredere.':`${B.length==1?'Fløjen':B.length+' fløje'} i 1 plan, i alt ${f1(wingArea(S),0)} m². ${sh=='H'?'To fløje mod vejen og to mod haven.':sh=='U'?'Begge fløje går mod haven og giver en læ gårdhave.':'Fløjen går mod haven.'}`}$('kldTxt').textContent={ingen:'',lukket:'Kælder under hele huset uden vinduer – til teknik, vask og opbevaring. Tæller ikke med i etagearealet.',lys:'Kælder med vinduer i lyskasser, så der kommer dagslys ned. Tæller normalt ikke med i etagearealet.',fritlagt:'Underetage med vinduer og dør direkte ud til haven, som ligger lavere. Den fritlagte del tæller med i etagearealet og som en etage.'}[S.kaelder||'ingen'];document.querySelectorAll('#panel [id]').forEach(el=>el._sync&&el._sync());[...$('gal').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==S.tpl));$('kvN').textContent=S.dorm;$('cChim').checked=!!S.chim;$('cPv').checked=!!S.pv;$('pvRow').style.display=S.pv?'':'none';$('cUd').checked=!!S.udestue;$('cAn').checked=!!S.anneks;$('cPool').checked=!!S.pool;pvUI();oldUI();gardenUI();$('qHr')._sync&&$('qHr')._sync();if(!lite&&$('secPrice').open)priceUI();$('bUndo').disabled=!hist.length;$('bRedo').disabled=!fut.length;$('cPano').checked=!!S.pano;cntUI();badges();fbarUI();if(curView=='plan')drawPlan()}
 let lastNotes='';function rebuild(){if(S.roof=='flad'&&(S.fl==1.5||S.fl==2.5))setFloors(S,2);if(R3){R3.build();const n=R3.notes().join('|');if(n&&n!=lastNotes)R3.notes().forEach(t=>toast(t));lastNotes=n}else{const n=genOpen().notes;n.forEach(t=>toast(t))}}
 
 /* ---- del, billede ---- */
@@ -1640,13 +1725,15 @@ async function muniUI(){const M=await loadMuni().catch(()=>null);if(!M)return;co
  $('muniBox').innerHTML=m?`<div class="mstat">Kommune: <b>${m.name}</b>. Byggeprisen regnes med niveau for ${rf[1].toLowerCase()}.</div>`:'<span>Vælg kommune, eller skriv en adresse ovenfor.</span>'}
 async function applyAddress(a,fromChat){const lat=a.lat,lon=a.lon,msgs=[];$('adrTxt').textContent='Henter grund og regler …';$('adrSugg').hidden=true;$('iAdr').value=a.t;
  const [site,slug,rules]=await Promise.all([loadSite(lat,lon).catch(e=>{console.warn(e);return null}),muniAt(lat,lon).catch(()=>null),fetchRules(lat,lon)]);const area=site?site.area:null;
- commit(s=>{Object.assign(s.plot,{lat,lon,adr:a.t,muni:slug||s.plot.muni||'',fromListing:s.plot.fromListing});if(site){Object.assign(s.plot,{w:site.w,d:site.d,bw:Math.abs(site.bw-site.w)>.5?site.bw:null,area,areaSrc:'Matriklen',poly:site.poly,roadDeg:site.A,fall:site.terr?Math.max(-3,Math.min(3,site.terr.fall)):(s.plot.fall||0),terr:site.terr||null,ctx:{exist:site.exist,own:site.own,nb:site.nb,rd:site.rd,nbp:site.nbp,road:site.road,osm:site.osm}});
+ commit(s=>{Object.assign(s.plot,{mode:'adresse',lat,lon,adr:a.t,muni:slug||s.plot.muni||'',fromListing:s.plot.fromListing});if(site){Object.assign(s.plot,{w:site.w,d:site.d,bw:Math.abs(site.bw-site.w)>.5?site.bw:null,area,areaSrc:'Matriklen',poly:site.poly,roadDeg:site.A,fall:site.terr?Math.max(-3,Math.min(3,site.terr.fall)):(s.plot.fall||0),terr:site.terr||null,ctx:{exist:site.exist,own:site.own,nb:site.nb,rd:site.rd,nbp:site.nbp,road:site.road,osm:site.osm}});
    const ex=site.exist;if(ex){const c=polyC(ex.p);s.plot.sx=R1(-c[0]);s.plot.sb=R1(Math.max(1.5,Math.min(site.d-s.d-1,c[1]-s.d/2)))}else{s.plot.sx=0;s.plot.sb=Math.max(3,Math.min(8,site.d*.2))}}
   else{delete s.plot.poly;delete s.plot.ctx;delete s.plot.roadDeg}
   if(rules){s.plot.rules={nr:rules.plannr,navn:rules.plannavn,bp:rules.bebygpct,maxetager:rules.maxetager,maxh:rules.maxbygnhjd};if(rules.bebygpct)s.plot.bp=rules.bebygpct}});
  const M=await loadMuni().catch(()=>null),mn=slug&&M?(M.list.find(x=>x.slug==slug)||{}).name:null;
  if(site){const ex=site.exist;msgs.push(`Grunden er <b>${area.toLocaleString('da-DK')} m²</b> ifølge Matriklen og er tegnet med de rigtige skel${site.road?` mod ${esc(site.road)}`:''}.`);
-  if(ex)msgs.push(`Det nuværende hus (ca. ${ex.a} m² grundplan${ex.lv?`, ${ex.lv} etage${ex.lv>1?'r':''}`:''}${ex.shared?', del af et række- eller dobbelthus':''}) er vist som gråt omrids – det nye hus står samme sted, til du flytter det.`);else if(site.osm)msgs.push('Der står ingen bygning på grunden i kortdata.');
+  const bt=ex&&ex.bbr,lvT=v=>v==1.5?'1½ plan':v==2.5?'2½ plan':v+' plan';
+  if(ex)msgs.push(`Det nuværende hus (ca. ${ex.a} m² grundplan${ex.lv?`, ${lvT(ex.lv)}`:''}${bt?`${bt.year?`, opført ${bt.year}`:''}${WALLN[bt.wall]?`, ${WALLN[bt.wall]}`:''}${ROOFN[bt.roof]?` og ${ROOFN[bt.roof]} på taget`:''}${bt.area?`, ${bt.area} m² i alt ifølge BBR`:''}`:''}${ex.shared>1?`, én af ${ex.shared} boliger i samme bygning – kun din del er vist`:ex.shared?', del af et række- eller dobbelthus':''}) kan ses med knapperne <b>Begge</b> og <b>Nuværende</b> over 3D-billedet. Det nye hus står samme sted, til du flytter det.`);
+  if(ex&&site.parcelAdr>0)msgs.push(`Bemærk: der ligger ${site.parcelAdr} andre adresse${site.parcelAdr>1?'r':''} på samme matrikel (fx klyngehuse, ejerlejligheder eller en fælles grund). Arealet og byggeprocenten gælder hele matriklen.`);if(!ex&&site.osm)msgs.push('Der står ingen bygning på grunden i kortdata.');
   if(site.terr){const T2=site.terr;msgs.push(`Terrænet (Danmarks Højdemodel): grunden ligger ca. ${f1(T2.kote,1)} m over havet og ${Math.abs(T2.fall)<.3?'er næsten flad fra vej til bagskel':`falder ${f1(Math.abs(T2.fall),1)} m ${T2.fall>0?'fra vejen ned mod haven':'fra haven ned mod vejen'}`}${Math.abs(T2.side)>=.5?` og ${f1(Math.abs(T2.side),1)} m fra side til side (vises ikke)`:''}.${Math.abs(T2.fall)>3?' Det er mere end skitsen kan vise – den er sat til 3 m.':''}`)}
   if(!site.osm)msgs.push('Naboer og veje kunne ikke hentes lige nu – grunden er tegnet uden.');else msgs.push('<span class="small">Bygninger og veje: © OpenStreetMap-bidragydere.</span>')}
  else msgs.push('Grundens skel kunne ikke slås op her – tast målene ind. Matrikeldata dækker Region Hovedstaden.');
@@ -1673,7 +1760,8 @@ function siteFrame(ring,roads,ax,ay){let best=null;
  for(let i=0;i<ring.length;i++){const j=(i+1)%ring.length,[x0,y0]=ring[i],[x1,y1]=ring[j],L=Math.hypot(x1-x0,y1-y0);if(L<2.5)continue;const mx=(x0+x1)/2,my=(y0+y1)/2;
   let nx=(y1-y0)/L,ny=-(x1-x0)/L;if(inPoly(mx+nx*.4,my+ny*.4,ring)){nx=-nx;ny=-ny}
   let d=99;for(const rd of roads){if(ROADW[rd.k]<3)continue;for(let k=0;k<rd.p.length-1;k++)d=Math.min(d,segD(mx+nx*1,my+ny*1,...rd.p[k],...rd.p[k+1]))}
-  const sc=(roads.length?d:segD(ax,ay,x0,y0,x1,y1))-Math.min(L,30)*.08;if(!best||sc<best.sc)best={sc,mx,my,nx,ny,L,d}}
+  let vmin=0;for(const [px,py] of ring)vmin=Math.min(vmin,-((px-mx)*nx+(py-my)*ny));
+  const sc=(roads.length?d:segD(ax,ay,x0,y0,x1,y1))-Math.min(L,30)*.08+Math.max(0,-vmin-1)*.35;if(!best||sc<best.sc)best={sc,mx,my,nx,ny,L,d}}
  if(!best)return null;const A=(Math.atan2(best.nx,best.ny)*180/Math.PI+360)%360,a=A*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
  const T=(x,y)=>{const de=x-best.mx,dn=y-best.my;return [de*ca-dn*sa,-de*sa-dn*ca]};return {A,T,roadDist:best.d}}
 function hull(P){const p=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}for(const q of p.reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}return lo.slice(0,-1).concat(up.slice(0,-1))}
@@ -1690,6 +1778,11 @@ async function osmTiles(x,y){const tx=Math.floor(x/MAT_T),ty=Math.floor(y/MAT_T)
   (d.r||[]).forEach(r=>{const pts=[];for(let i=3;i<r.length;i+=2)pts.push([ox+r[i]/10,oy+r[i+1]/10]);if(!pts.some(([a,b])=>(a-x)**2+(b-y)**2<R2*1.6))return;roads.push({k:OSM_RT[r[0]]||'residential',p:pts,n:r[2]||''})})});
  return {blds,roads}}
 // terræn fra Danmarks Højdemodel (5 m gitter, decimeter)
+const bbrTile=(()=>{const C=new Map();return (tx,ty)=>{const k=tx+'_'+ty;if(!C.has(k))C.set(k,fetch('data/vs/bbr/'+k+'.json').then(r=>r.ok?r.json():null).then(d=>{if(!d)return [];const f=d.f,n=f.length,out=[];for(let i=0;i+n<=d.b.length;i+=n){const o={};for(let j=0;j<n;j++)o[f[j]]=d.b[i+j];o.x=d.o[0]+o.x/10;o.y=d.o[1]+o.y/10;out.push(o)}return out}).catch(()=>[]));return C.get(k)}})();
+// BBR-koder → hvad vi tegner
+function bbrInfo(r){if(!r)return null;const et=r.byg054AntalEtager|0,tt=r.byg044ArealAfUdnyttetDelAfTagetage|0,wall=r.byg032YdervaeggensMateriale|0,roof=r.byg033Tagdaekningsmateriale|0;
+ return {lv:et>0?et+(tt>0?.5:0):null,wall,roof,year:r.byg026Opfoerelsesaar|0,use:r.byg021BygningensAnvendelse|0,ba:r.byg041BebyggetAreal|0,area:r.byg038SamletBygningsareal|0,flat:[1,11,20].includes(roof)}}
+const WALLN={1:'mursten',2:'letbeton',3:'eternit',4:'bindingsværk',5:'træ',6:'beton',8:'metal',10:'fibercement',11:'plast',12:'glas'},ROOFN={1:'fladt tagpap',2:'tagpap',3:'eternit',4:'betontagsten',5:'tegl',6:'metal',7:'strå',10:'fibercement',11:'plast',12:'glas',20:'grønt tag'};
 const dhmTile=(()=>{const C=new Map();return (tx,ty)=>{const k=tx+'_'+ty;if(!C.has(k))C.set(k,fetch('data/vs/dhm/'+k+'.json').then(r=>r.ok?r.json():null).then(async d=>{if(!d)return null;const bin=atob(d.d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const buf=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),D=new Int16Array(buf),n=d.n,m=d.m||d.n,H=new Float32Array(n*m);let first=d.b;
   for(let r=0;r<m;r++){first+=D[r*n];let v=first;H[r*n]=v/10;for(let c=1;c<n;c++){v+=D[r*n+c];H[r*n+c]=v/10}}return {x0:d.o[0],y1:d.o[1]+m*d.s,s:d.s,n,m,H}}).catch(()=>{C.delete(k);return null}));return C.get(k)}})();
 async function terrainAt(pts){const out=[];for(const [x,y] of pts){const t=await dhmTile(Math.floor(x/MAT_T),Math.floor(y/MAT_T));if(!t){out.push(null);continue}const cx=(x-t.x0)/t.s-.5,ry=(t.y1-y)/t.s-.5,c0=Math.max(0,Math.min(t.n-2,Math.floor(cx))),r0=Math.max(0,Math.min(t.m-2,Math.floor(ry))),fx=Math.min(1,Math.max(0,cx-c0)),fy=Math.min(1,Math.max(0,ry-r0)),H=t.H,n=t.n;
@@ -1702,16 +1795,29 @@ async function loadSite(lat,lon){const [x,y]=toUTM32(lat,lon);const P=await find
  let roads=[],blds=[],els=null;const OT=await osmTiles(x,y).catch(()=>null);if(OT){roads=OT.roads;blds=OT.blds;els=true}else{els=await osmAround(lat,lon)}
  if(els&&els!==true)for(const e of els){if(!e.geometry)continue;const pts=e.geometry.map(g=>toUTM32(g.lat,g.lon));if(e.tags&&e.tags.highway){roads.push({k:e.tags.highway,p:pts,n:e.tags.name||''})}else if(e.tags&&e.tags.building&&pts.length>=4){const lv=parseFloat(e.tags['building:levels']),h=parseFloat(e.tags.height);blds.push({p:pts.slice(0,-1),lv:isFinite(lv)?lv:null,h:isFinite(h)?h:null,t:e.tags.building,roof:e.tags['roof:shape']||''})}}
  const F=siteFrame(P.ring,roads,x,y);if(!F)return null;
- let poly=P.ring.map(p=>F.T(...p)).map(([u,v])=>[u,Math.max(0,v)]);const d=Math.max(...poly.map(p=>p[1]));
+ const vOff=Math.max(0,-Math.min(...P.ring.map(p=>F.T(...p)[1])));{const T0=F.T;F.T=(x,y)=>{const r=T0(x,y);return [r[0],r[1]+vOff]}}
+ let poly=P.ring.map(p=>F.T(...p));const d=Math.max(...poly.map(p=>p[1]));
  const s0=sliceU(poly,Math.min(1.5,d*.1))||[Math.min(...poly.map(p=>p[0])),Math.max(...poly.map(p=>p[0]))],c0=(s0[0]+s0[1])/2;poly=poly.map(([u,v])=>[R1(u-c0),R1(v)]);
  const s1=sliceU(poly,d-Math.min(1.5,d*.1))||s0.map(u=>u-c0),w=Math.max(6,s0[1]-s0[0]),bw=Math.max(4,s1[1]-s1[0]);
  const TT=(px,py)=>{const [u,v]=F.T(px,py);return [R1(u-c0),R1(v)]};
+ // BBR: etager, materialer og år pr. bygning (punkt i omridset)
+ let BB=[];try{const tx0=Math.floor((x-150)/2000),tx1=Math.floor((x+150)/2000),ty0=Math.floor((y-150)/2000),ty1=Math.floor((y+150)/2000),L=[];for(let a=tx0;a<=tx1;a++)for(let c=ty0;c<=ty1;c++)L.push(bbrTile(a,c));BB=(await Promise.all(L)).flat().filter(r=>Math.abs(r.x-x)<160&&Math.abs(r.y-y)<160)}catch(e){}
+ const bbrIn=P=>{const hit=BB.filter(r=>inPoly(r.x,r.y,P));if(!hit.length)return null;const res=hit.filter(r=>{const u=r.byg021BygningensAnvendelse|0;return u>=110&&u<200});return bbrInfo((res.length?res:hit).sort((a,b)=>(b.byg041BebyggetAreal|0)-(a.byg041BebyggetAreal|0))[0])};
  // eksisterende bygninger på grunden og naboer
  let exist=null;const own=[],nb=[],area0=polyArea(P.ring);
  for(const b of blds){const c=polyC(b.p),inside=inPoly(c[0],c[1],P.ring),loc=b.p.map(p=>TT(...p)),[cu,cv]=TT(...c);if(Math.hypot(cu,cv-d/2)>95)continue;const ar=polyArea(b.p);
   const lv=b.lv??(['garage','shed','carport','garages','roof'].includes(b.t)||ar<35?1:null);const h=b.h??(lv?lv*2.9+.4:null);
-  const o={p:loc,lv,h,t:b.t,a:Math.round(ar)};if(inside)own.push(o);else nb.push(o)}
- const HS=['house','detached','residential','semidetached_house','terrace','apartments','farm'],sc=o=>o.a*(HS.includes(o.t)?1.6:o.t=='yes'?1:.3);own.sort((a,b)=>sc(b)-sc(a));if(own.length&&own[0].a>=30)exist=own.shift();
+  const bb=bbrIn(b.p);const o={p:loc,lv:bb&&bb.lv?bb.lv:lv,h:bb&&bb.lv?null:h,t:b.t,a:Math.round(ar),raw:b.p,bbr:bb};if(inside||inPoly(x,y,b.p))own.push(o);else nb.push(o)}
+ // bygning med flere adresser (klynge-, række-, dobbelthus): skær til den del der er nærmest vores adgangspunkt
+ let adrPts=[];try{const D=await loadDar(),me=[x,y];for(const r of D){if(Math.abs(r.lat-lat)>.0012||Math.abs(r.lon-lon)>.002)continue;const q=toUTM32(r.lat,r.lon);const dd=Math.hypot(q[0]-x,q[1]-y);if(dd>1.5&&dd<90&&!adrPts.some(o=>Math.hypot(o[0]-q[0],o[1]-q[1])<1.5))adrPts.push(q)}}catch(e){}
+ const cutTo=(pl,me,others)=>{let out=pl;for(const q of others){const mx=(me[0]+q[0])/2,my=(me[1]+q[1])/2,dx=q[0]-me[0],dy=q[1]-me[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,B=500;
+   const hp=[[mx-uy*B,my+ux*B],[mx-uy*B-ux*B,my+ux*B-uy*B],[mx+uy*B-ux*B,my-ux*B-uy*B],[mx+uy*B,my-ux*B]];const c=clipPoly(out,hp);if(c&&c.length>=3)out=c}return out};
+ const shareN=b=>adrPts.filter(q=>inPoly(q[0],q[1],b.raw)).length;
+ const HS=['house','detached','residential','semidetached_house','terrace','apartments','farm'],sc=o=>o.a*(HS.includes(o.t)?1.6:o.t=='yes'?1:.3);own.sort((a,b)=>sc(b)-sc(a));const meIn=own.findIndex(o=>inPoly(x,y,o.raw));if(meIn>0)own.unshift(own.splice(meIn,1)[0]);if(own.length&&own[0].a>=30)exist=own.shift();
+ if(exist&&exist.t!='apartments'){const oth=adrPts.filter(q=>inPoly(q[0],q[1],exist.raw));if(oth.length&&oth.length<8){const cut=cutTo(exist.raw,[x,y],oth),a2=polyArea(cut);if(a2>=25&&a2<exist.a*.92){
+   [...oth].forEach(q=>{const pc=cutTo(exist.raw,q,[[x,y],...oth.filter(o=>o!==q)]);if(pc.length>=3&&polyArea(pc)>12)nb.push({...exist,p:pc.map(p=>TT(...p)),a:Math.round(polyArea(pc))})});
+   exist={...exist,p:cut.map(p=>TT(...p)),a:Math.round(a2),shared:oth.length+1}}}}
+ const parcelAdr=adrPts.filter(q=>inPoly(q[0],q[1],P.ring)).length;
  // række-/dobbelthus: bygningen går ud over grunden – brug kun delen på grunden
  if(exist&&exist.a>area0*.85){const cl=clipPoly(exist.p,hull(poly));if(cl&&cl.length>=3){const a2=polyArea(cl);if(a2>=20&&a2<exist.a*.9){const us=poly.map(q=>q[0]),u0=Math.min(...us),u1=Math.max(...us),BIG=1e4;[[-BIG,u0],[u1,BIG]].forEach(([a,b])=>{const pc=clipPoly(exist.p,[[a,-BIG],[b,-BIG],[b,BIG],[a,BIG]]);if(pc.length>=3&&polyArea(pc)>12)nb.push({...exist,p:pc.map(([u,v])=>[R1(u),R1(v)]),a:Math.round(polyArea(pc))})});exist={...exist,p:cl.map(([u,v])=>[R1(u),R1(v)]),a:Math.round(a2),shared:1}}}}
  const rd=roads.map(r=>({k:r.k,n:r.n,w:ROADW[r.k]||5,p:r.p.map(p=>TT(...p))})).filter(r=>r.p.some(([u,v])=>Math.hypot(u,v-d/2)<160));
@@ -1719,8 +1825,9 @@ async function loadSite(lat,lon){const [x,y]=toUTM32(lat,lon);const P=await find
  const road=rd.filter(r=>r.w>=3).map(r=>{let m=99;for(let k=0;k<r.p.length-1;k++)m=Math.min(m,segD(0,-1,...r.p[k],...r.p[k+1]));return [m,r]}).sort((a,b)=>a[0]-b[0])[0];
  let terr=null;try{const xs=P.ring.map(p=>p[0]),ys=P.ring.map(p=>p[1]),pts=[];const st2=Math.max(1.5,Math.sqrt(polyArea(P.ring)/250));for(let x=Math.min(...xs);x<=Math.max(...xs);x+=st2)for(let y=Math.min(...ys);y<=Math.max(...ys);y+=st2)if(inPoly(x,y,P.ring))pts.push([x,y]);
   const z=await terrainAt(pts);const S3=pts.map((p,i)=>z[i]==null?null:[...TT(...p),z[i]]).filter(Boolean);if(S3.length>=6){const f=fitPlane(S3),zs=S3.map(q=>q[2]);if(f){const wid=Math.max(...poly.map(q=>q[0]))-Math.min(...poly.map(q=>q[0]));terr={fall:R1(-f.c*d),side:R1(f.b*wid),kote:R1(zs.reduce((a,b)=>a+b,0)/zs.length),span:R1(Math.max(...zs)-Math.min(...zs))}}}}catch(e){console.warn(e)}
- return {terr,A:Math.round(F.A),poly,area:Math.round(polyArea(P.ring)),w:R1(w),bw:R1(bw),d:R1(d),exist,own:own.slice(0,4),nb:nb.slice(0,90),rd,nbp,road:road&&road[1].n||'',osm:!!els,roadDist:F.roadDist}}
-async function findAddress(q,fromChat){q=q.trim();if(!q)return;$('adrTxt').textContent='Søger …';
+ const noRaw=o=>{if(!o)return o;const {raw,...r}=o;return r};exist=noRaw(exist);
+ return {terr,A:Math.round(F.A),poly,area:Math.round(polyArea(P.ring)),w:R1(w),bw:R1(bw),d:R1(d),exist,own:own.slice(0,4).map(noRaw),nb:nb.slice(0,90).map(noRaw),rd,nbp,road:road&&road[1].n||'',osm:!!els,roadDist:F.roadDist,parcelAdr}}
+async function findAddress(q,fromChat){q=q.trim();if(!q)return;window._adrBusy=Date.now();$('adrSugg').hidden=true;$('adrTxt').textContent='Søger …';
  try{const D=await loadDar();const ql=q.toLowerCase().replace(/\s+/g,' ');let hit=D.find(r=>r.l.startsWith(ql))||D.find(r=>r.l.includes(ql));
   if(!hit){const parts=ql.split(/[ ,]+/).filter(Boolean);hit=D.find(r=>parts.every(p=>r.l.includes(p)))}
   if(hit){await applyAddress(hit,fromChat);return}}catch(e){}
@@ -1730,7 +1837,7 @@ $('bAdr').onclick=()=>findAddress($('iAdr').value);
 $('iAdr').addEventListener('keydown',e=>{const sg=$('adrSugg'),bs=[...sg.querySelectorAll('button')],on=bs.findIndex(b=>b.classList.contains('on'));
  if(e.key=='Enter'){e.preventDefault();if(!sg.hidden&&on>=0)bs[on].click();else findAddress($('iAdr').value)}else if(e.key=='ArrowDown'&&bs.length){e.preventDefault();bs.forEach(b=>b.classList.remove('on'));bs[(on+1)%bs.length].classList.add('on')}else if(e.key=='ArrowUp'&&bs.length){e.preventDefault();bs.forEach(b=>b.classList.remove('on'));bs[(on-1+bs.length)%bs.length].classList.add('on')}else if(e.key=='Escape')sg.hidden=true});
 let sugT=0;$('iAdr').addEventListener('focus',()=>loadDar().catch(()=>{}),{once:true});
-$('iAdr').addEventListener('input',()=>{clearTimeout(sugT);sugT=setTimeout(async()=>{const q=$('iAdr').value.trim().toLowerCase();const sg=$('adrSugg');if(q.length<3){sg.hidden=true;return}
+$('iAdr').addEventListener('input',()=>{clearTimeout(sugT);sugT=setTimeout(async()=>{if(Date.now()-(window._adrBusy||0)<2000)return;const q=$('iAdr').value.trim().toLowerCase();const sg=$('adrSugg');if(q.length<3){sg.hidden=true;return}
  let D;try{D=await loadDar()}catch(e){return}const pre=[],sub=[];for(const r of D){if(r.l.startsWith(q)){pre.push(r);if(pre.length>=7)break}else if(sub.length<7&&r.l.includes(q))sub.push(r)}const L=pre.concat(sub).slice(0,7);
  sg.innerHTML=L.map((r,k)=>`<button type="button" data-k="${k}">${esc(r.t)}</button>`).join('');sg.hidden=!L.length;sg._L=L},160)});
 $('adrSugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)applyAddress($('adrSugg')._L[+b.dataset.k])});
@@ -1844,7 +1951,7 @@ function interpret(text,carry0){
   const tp=TPL.find(t=>c.includes(t.n.toLowerCase())||c.includes(t.id));if(tp&&/skift|vælg|start|brug|lav|til/.test(c)){mut.push(s=>{Object.assign(s,fromTpl(tp.id),keepOf(s))});out.push('Hus: '+tp.n);continue}
   // tagform
   const rf=/halvvalm/.test(c)?'halvvalm':/valm/.test(c)?'valm':/mansard/.test(c)?'mansard':/fladt|flad tag|fladt tag/.test(c)?'flad':/pult/.test(c)?'pult':/saddel|sadel/.test(c)?'sadel':null;
-  if(rf){mut.push(s=>{s.roof=rf;if(rf=='flad')s.pitch=2;else if(s.pitch<10)s.pitch=rf=='pult'?12:35;if(rf=='mansard')s.pitch=22});out.push('Tagform: '+ROOFT[rf]);done=true}
+  if(rf){mut.push(s=>{s.roof=rf;if(rf=='flad')s.pitch=2;else if(rf=='pult')s.pitch=s.pitch>=5&&s.pitch<=PULTMAX?s.pitch:10;else if(s.pitch<10)s.pitch=35;if(rf=='mansard')s.pitch=22});out.push('Tagform: '+ROOFT[rf]);done=true}
   const n=num(c);
   if(n&&/grader|°/.test(n.u)&&(tgt=='roof'||rf||/hældning/.test(c))){const v=Math.max(5,Math.min(60,n.v));mut.push(s=>s.pitch=v);out.push('Taghældning: '+v+'°');done=true}
   if(/stejlere|højere tag|mere rejsning/.test(c)){mut.push(s=>s.pitch=Math.min(60,s.pitch+5));out.push('Tag: stejlere');done=true}
@@ -1962,6 +2069,7 @@ function problems(st=S){const D=dims(st),B0=bebyg(st),p=st.plot,rules=p.rules||{
  if(B0.pct>p.bp)L.push([`bebyggelsen er ${f1(B0.pct,0)} %, men må højst være ${p.bp} %`,'Gør huset mindre']);
  if(D.top>maxH)L.push([`huset er ${f1(D.top,D.top-maxH<.1?2:1)} m højt, men må højst være ${f1(maxH,1)} m`,'Gør taget fladere']);
  if(side<2.5)L.push([`der er kun ${f1(Math.max(0,side),1)} m til skel – kravet er normalt 2,5 m`,'Gør huset smallere']);
+ if(p.sb-wingExt(st,-1)<2.5&&!wingExt(st,-1))L.push([`huset står kun ${f1(Math.max(0,p.sb),1)} m fra vejskel – BR18 kræver mindst 2,5 m`,'Ryk huset længere ind']);
  {const H=hgpCheck(st),w=H.sides.reduce((m,e)=>!m||e.over>m.over?e:m,null);if(w&&w.over>0.01&&side>=2.5)L.push([`huset bryder højdegrænseplanet mod ${w.side} med ${f1(w.over,1)} m`,D.top>6?'Gør taget fladere':'Gør huset smallere'])}
  if(back<2.5)L.push([wingExt(st,1)?'fløjen rager for tæt på skel bagtil':'huset rager ud over grunden bagtil',wingExt(st,1)?'Kortere fløj':'Gør huset kortere']);
  if(wingExt(st,-1)&&p.sb-wingExt(st,-1)<2.5)L.push(['fløjene mod vejen kommer for tæt på vejen','Kortere fløj']);
@@ -2016,6 +2124,9 @@ const dirOf=t=>/venstre/.test(t)?[1,0]:/højre/.test(t)?[-1,0]:/frem|mod vejen|n
 const numIn=t=>{const m=t.match(/(\d+(?:[.,]\d+)?)\s*(?:m\b|meter)/)||t.match(/\b(\d+(?:[.,]\d+)?)\b/);return m?+m[1].replace(',','.'):null};
 const OBJS=[['pool',/pool|bassin/,'poolen',s=>s.pool,'pool'],['car',/carport|garage/,'bilen',s=>s.garage||s.carp,'carport eller garage'],['an',/anneks|gæstehus|skur|udhus/,'annekset',s=>s.anneks,'anneks'],['ud',/udestue|vinterhave/,'udestuen',s=>s.udestue,'udestue'],['house',/\bhus(et)?\b/,'huset',()=>1,'hus']];
 function special(t,raw=''){
+ if(/fiktiv grund|uden adresse|ingen adresse|glem adressen/.test(t)){commit(s=>{s.plot.mode='fiktiv';['poly','ctx','roadDeg','terr','area','areaSrc','rules'].forEach(k=>delete s.plot[k]);s.plot.adr='';s.scn='nyt';s.oldView='nyt';s.plot.sx=0;s.plot.sb=5});return {html:'<p><span class="ok">✓</span> Du tegner nu på en fiktiv grund. Sæt målene under «Grund og regler», eller skriv en adresse, når du vil tegne på en rigtig grund.</p>'}}
+ if(/(fjern|uden|ingen)\b.*(bryggersdør|sidedør|terrassedør|havedør|ekstra dør)/.test(t)){commit(s=>s.noXdoor=1);return {html:'<p><span class="ok">✓</span> Bryggersdøren og terrassedøren er fjernet – kun hoveddøren og et eventuelt glasparti er tilbage.</p>'}}
+ if(/(bryggersdør|sidedør|terrassedør|havedør)/.test(t)&&!/hvad er|hvorfor/.test(t)){commit(s=>{s.noXdoor=0;if(/terrassedør|havedør/.test(t)&&/glasparti/.test(t))s.pano=true});return {html:'<p><span class="ok">✓</span> Huset har hoveddør mod vejen, en <b>bryggersdør</b> ud for bryggerset og en <b>terrassedør</b> fra stuen mod haven. Vælger du glasparti under «Vinduer», bliver glaspartiet havedør i stedet (skydedør).</p>'}}
  if(/højdegrænse/.test(t)){const on=!/skjul|fjern|sluk/.test(t);commit(s=>s.showHgp=on);const H=hgpCheck(),bad=H.sides.filter(e=>e.over>.01);return {html:`<p><span class="ok">✓</span> Højdegrænseplanet er ${on?'vist i 3D':'skjult'}. ${H.sides.length?bad.length?`Det er overskredet mod ${bad.map(e=>`${e.side} (${f1(e.over,1)} m)`).join(' og ')}.`:'Det er overholdt mod alle naboer.':''}</p>`,chips:bad.length?['Gør taget fladere','Gør huset smallere']:null}}
  if(/\b(mål|måle)\b.*(afstand|længde|mellem)|\blineal\b|målebånd/.test(t)){R3&&!R3.isMeasure()&&zoomUI('meas');return {html:'<p>Måleværktøjet er tændt. Klik på to punkter i 3D for at måle afstanden.</p>'}}
  if(/før\s*\/?\s*(og\s*)?efter|sammenlign.*(gamle|nuværende)/.test(t)){if(!oldHouse()||!(oldHouse().ex))return {html:'<p>Skriv først en adresse, hvor der står et hus, så kan jeg vise før og efter.</p>'};commit(s=>{s.oldView='split';delete s.showOld});return {html:'<p><span class="ok">✓</span> Træk i den lodrette streg: til venstre huset i dag, til højre dit nye.</p>'}}
@@ -2124,7 +2235,7 @@ function multiAgent(raw,t){const parts=splitDesc(t);if(parts.length<3&&t.length<
  if(notes.length)h+=`<p class="sm-hint">${notes.map(esc).join(' ')}</p>`;if(miss.length)h+=`<p class="sm-hint">Det her forstod jeg ikke: «${miss.map(esc).join('», «')}».</p>`;
  if(L.length)h+=`<p class="sm-hint">Bemærk: ${L.map(x=>x[0]).join('; ')}.</p>`;h+='<p class="sm-hint">Skriv «fortryd», så fjernes det hele på én gang.</p>';
  return {html:h,ask:L.length?1:0,chips:L.length?[L[0][1]]:null}}
-window.__dbg={S:()=>S,find:q=>findAddress(q),site:(a,b)=>loadSite(a,b),open:()=>genOpen(S).list.map(o=>({f:o.f,fl:o.fl,k:o.k,s:+o.s.toFixed(2),w:o.w,h:+o.h.toFixed(2),y:+o.y.toFixed(2)})),mut:f=>{commit(f)},tpl:id=>commit(s=>{Object.assign(s,fromTpl(id),keepOf(s))}),ids:()=>TPL.map(t=>t.id),interpret:(t)=>{const r=interpret(t);return {out:r.out,miss:r.miss}},split:t=>splitDesc(t),special:t=>{const r=special(t,t);return r&&r.html},fix:t=>fixTypos(t)};
+window.__dbg={S:()=>S,find:q=>findAddress(q),site:(a,b)=>loadSite(a,b),dar:async q=>{const D=await loadDar();q=q.toLowerCase();return D.find(r=>r.l.startsWith(q))},open:()=>genOpen(S).list.map(o=>({f:o.f,fl:o.fl,k:o.k,s:+o.s.toFixed(2),w:o.w,h:+o.h.toFixed(2),y:+o.y.toFixed(2)})),mut:f=>{commit(f)},tpl:id=>commit(s=>{Object.assign(s,fromTpl(id),keepOf(s))}),ids:()=>TPL.map(t=>t.id),interpret:(t)=>{const r=interpret(t);return {out:r.out,miss:r.miss}},split:t=>splitDesc(t),special:t=>{const r=special(t,t);return r&&r.html},fix:t=>fixTypos(t)};
 function agent(raw){let t=raw.toLowerCase().replace(/[“”"«»]/g,'').replace(/\s+/g,' ').trim();const isQ=/\?\s*$/.test(t)||/^(hvad|hvor|hvornår|hvordan|hvorfor|hvilke|hvilken|kan jeg|må jeg|er det|er der|har jeg|passer|kan huset)\b/.test(t);
  t=t.replace(/[?!.]+$/,'').trim();t=fixTypos(t);
  if(/^(hej|hejsa|hey|goddag|godmorgen|godaften|hallo)$/.test(t))return {html:'<p>Hej! Hvad vil du ændre ved huset? Du kan også skrive «hjælp».</p>',chips:['Hjælp','Gør taget sort','Hvad koster huset?']};
@@ -2208,8 +2319,8 @@ const TOUR=[
  {t:'#view',h:'7. Dukkehus',b:'<p>I <b>Dukkehus</b> løftes taget af, så du kan se ind i rummene ovenfra. Skift etage med knapperne øverst.</p>',on:()=>vbtn('doll').click()},
  {t:'#view',h:'8. Gå rundt – inde og ude',b:'<p>I <b>Gå rundt</b> står du inde i huset. Gå med piletasterne eller W A S D – på telefonen med joysticket – og træk for at kigge.</p><p>Tryk <b>🚶 Vejen</b> for at stå på gaden foran huset som i Street View, og zoom med + og −.</p>',on:()=>vbtn('walk').click()},
  {t:'#view',h:'9. Plantegningen',b:'<p>Her kan du ændre rummene: <b>træk i de røde prikker</b> for at flytte en væg, eller <b>klik på et rum</b> for at omdøbe det, dele det eller fjerne en væg.</p>',on:()=>vbtn('plan').click()},
- {t:'#sec6',h:'10. Din adresse',b:'<p>Skriv en adresse i Region Hovedstaden, så tegnes <b>den rigtige grund</b> fra Matriklen med terræn, veje og nabohuse, og kommunens regler hentes. De grønne og røde tjek viser bebyggelse, højde, afstand til skel og højdegrænseplanet mod hver nabo.</p>',on:()=>{vbtn('ext').click();openSec('sec6')}},
- {t:'#secOld',h:'11. Huset der står der i dag',b:'<p>Står der et hus på grunden, vælger du her, om det skal <b>rives ned</b> eller <b>bygges om</b>. Skriv købsprisen, eller læs tallene fra salgsopstillingen (PDF – den bliver i din browser). I 3D kan du skifte mellem <b>Nyt hus</b>, <b>Begge</b>, <b>Nuværende</b> og <b>Før/efter</b>, hvor du trækker en streg hen over billedet.</p>',on:()=>openSec('secOld')},
+ {t:'#sec6',h:'10. Fiktiv grund eller din adresse',b:'<p>Vælg <b>Fiktiv grund</b> og sæt målene selv – eller vælg <b>Rigtig adresse</b> og skriv en adresse i Region Hovedstaden. Så tegnes <b>den rigtige grund</b> fra Matriklen med terræn, veje og nabohuse, og kommunens regler hentes. De grønne og røde tjek viser bebyggelse, højde, afstand til skel og højdegrænseplanet mod hver nabo.</p>',on:()=>{vbtn('ext').click();openSec('sec6')}},
+ {t:'#secOld',h:'11. Huset der står der i dag',b:'<p>Dette afsnit dukker op, når du har valgt en rigtig adresse. Står der et hus på grunden, vælger du her, om det skal <b>rives ned</b> eller <b>bygges om</b>. Skriv købsprisen, eller læs tallene fra salgsopstillingen (PDF – den bliver i din browser). I 3D kan du skifte mellem <b>Nyt hus</b>, <b>Begge</b>, <b>Nuværende</b> og <b>Før/efter</b>, hvor du trækker en streg hen over billedet.</p>',on:()=>{const o=$('secOld');o.dataset.tour=o.hidden?'1':'';o.hidden=false;openSec('secOld')}},
  {t:'#sec7',h:'12. Sol og skygge',b:'<p>Vælg dato og klokkeslæt – her en sommeraften – og se, hvor skyggerne falder i haven. Solskyderen ☀ nederst i 3D-visningen ændrer klokkeslættet med det samme, og ▶ afspiller en hel dag.</p>',on:()=>{openSec('sec7');S.sun={day:172,hr:19.5};syncUI();rebuild();R3&&R3.preset('garden')}},
  {t:'#chat',h:'13. Tegneren – skriv med dine egne ord',b:'<p>Skriv fx «lav en funkisvilla», «gør taget sort», «gå ud på vejen» eller «hvad koster huset?». Tegneren ændrer huset og svarer på spørgsmål.</p><p>Se – vi har lige bedt den gøre taget sort.</p>',on:()=>{S.sun={day:172,hr:15};openChat();setTimeout(()=>chatSend('gør taget sort'),350)}},
  {t:'#secPrice',h:'14. Pris og nøgletal',b:'<p>Et groft prisoverslag med alle poster – og med et nuværende hus både «riv ned» og «byg om» side om side, plus etageareal og bebyggelse. Herfra kan du også <b>gemme</b> skitser, <b>sammenligne</b> dem, <b>printe</b> en PDF og lave en samlet PDF <b>til arkitekten</b>.</p>',on:()=>{openSec('secPrice');priceUI()}},
@@ -2220,7 +2331,7 @@ function startTour(){if(TS)return;$('dlgHelp').open&&$('dlgHelp').close();try{lo
  tourOn=true;document.body.classList.add('touring');const demo=fixState(Object.assign(fromTpl('landhus'),{garage:1,pv:1,ter:'trae',plot:Object.assign(JSON.parse(JSON.stringify(DEF.plot)),{w:24,d:42,road:'N'}),sun:{day:172,hr:15}}));
  S=demo;hist=[];fut=[];changed();if(!$('chat').hidden){$('chat').hidden=true;$('chatBtn').hidden=false;chatOff()}
  $('tourBlock').hidden=$('tourHole').hidden=$('tourCard').hidden=false;$('tourDots').innerHTML=TOUR.map(()=>'<i></i>').join('');tourGo(0)}
-function tourGo(i){TS.i=i;const st=TOUR[i];$('tourN').textContent=`Trin ${i+1} af ${TOUR.length}`;$('tourT').textContent=st.h;$('tourB').innerHTML=st.b;
+function tourGo(i){{const o=$('secOld');if(o.dataset.tour){o.hidden=true;o.dataset.tour=''}}TS.i=i;const st=TOUR[i];$('tourN').textContent=`Trin ${i+1} af ${TOUR.length}`;$('tourT').textContent=st.h;$('tourB').innerHTML=st.b;
  [...$('tourDots').children].forEach((d,k)=>d.className=k==i?'on':'');$('tourPrev').disabled=i==0;
  $('tourNext').textContent=st.last?'Behold prøvehuset':i==TOUR.length-2?'Afslut →':'Næste →';$('tourPrev').textContent=st.last?'Tilbage til mit hus':'← Tilbage';$('tourPrev').disabled=!st.last&&i==0;
  if(st.t!='#chat'&&!$('chat').hidden){$('chat').hidden=true;$('chatBtn').hidden=false;chatOff()}
@@ -2233,7 +2344,7 @@ function tourPlace(){if(!TS)return;const st=TOUR[TS.i],el=st.t&&document.querySe
  const cw=C.offsetWidth,ch=C.offsetHeight,m=16,cl=(v,a,b)=>Math.max(a,Math.min(b,v));let x,y;
  if(x1+m+cw<W-12){x=x1+m;y=cl(y0,12,Hh-ch-12)}else if(x0-m-cw>12){x=x0-m-cw;y=cl(y0,12,Hh-ch-12)}else if(y1+m+ch<Hh-12){y=y1+m;x=cl(x0,12,W-cw-12)}else if(y0-m-ch>12){y=y0-m-ch;x=cl(x0,12,W-cw-12)}else{x=cl(x1-cw-18,12,W-cw-12);y=cl(y0+64,12,Hh-ch-12)}
  C.style.left=x+'px';C.style.top=y+'px'}
-function endTour(keep){if(!TS)return;const T=TS;TS=null;tourOn=false;document.body.classList.remove('touring');$('tourBlock').hidden=$('tourHole').hidden=$('tourCard').hidden=true;
+function endTour(keep){if(!TS)return;{const o=$('secOld');if(o.dataset.tour){o.hidden=true;o.dataset.tour=''}}const T=TS;TS=null;tourOn=false;document.body.classList.remove('touring');$('tourBlock').hidden=$('tourHole').hidden=$('tourCard').hidden=true;
  if(keep){hist=T.hist;hist.push(T.saved);fut=[];changed();toast('Prøvehuset er nu din skitse – «Fortryd» henter dit gamle hus','ok')}
  else{S=T.saved;hist=T.hist;fut=T.fut;changed();toast('Dit eget hus er hentet tilbage','ok')}
  document.querySelectorAll('details.sec').forEach((d,k)=>d.open=T.secs[k]);vbtn(T.view=='walk'?'ext':T.view).click();
