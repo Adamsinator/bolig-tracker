@@ -1,0 +1,31 @@
+{
+ "started": "2026-12-21T10:08:33Z",
+ "log": [
+  "probe ok (temporal=ja): 500 lodflader i første side; eksempel [{\"jordstykkeLokalId\": \"912097\", \"geometri\": {\"wkt\": \"POLYGON ((706458.823 6202930.58, 706461.545 6202959.791, 706445.821 6202961.259, 706442.55 6202932.271, 706458.823 6202930.58))\"}}]",
+  "593 fliser",
+  "1/593 fliser, 2 jordstykker",
+  "51/593 fliser, 16383 jordstykker",
+  "101/593 fliser, 37908 jordstykker",
+  "151/593 fliser, 56482 jordstykker",
+  "201/593 fliser, 85790 jordstykker",
+  "251/593 fliser, 100530 jordstykker",
+  "301/593 fliser, 127195 jordstykker",
+  "351/593 fliser, 163593 jordstykker",
+  "401/593 fliser, 196726 jordstykker",
+  "451/593 fliser, 250095 jordstykker",
+  "501/593 fliser, 318339 jordstykker",
+  "551/593 fliser, 368864 jordstykker",
+  "færdig: 390087 jordstykker i 606 fliser"
+ ],
+ "progress": [
+  551,
+  593,
+  368864
+ ],
+ "ok": true,
+ "tiles": 606,
+ "parcels": 390087,
+ "tile": 2000,
+ "source": "Matriklen (MAT v2 Lodflade) via Datafordeleren — Klimadatastyrelsen",
+ "finished": "2026-12-21T10:32:18Z"
+}
