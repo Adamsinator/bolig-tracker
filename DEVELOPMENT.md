@@ -144,3 +144,11 @@ No logarithmic depth buffer (it disables polygonOffset). Near plane adapts to or
 ### Villaskitse: vinkelhuse og plan
 
 `S.shape` ('I','L','U','H'), `S.wing{w,l}`, `S.wside`. `wingBlocks(st)` gives the 1-storey wings (house-local rects, dir 1 = garden, -1 = road); they add to etageareal, rules (`wingExt`), plan 2D and walk segments. `genOpen` removes main-facade openings behind a wing and adds a `pass` opening. `buildWings` builds back wings and rotates front wings 180°. Plan 2D draws dimension chains (`data-dim` groups are stripped from the minimap), window symbols and door swings that follow the 3D leaf choice (`DOORSW`).
+
+### Etager, loftshøjde, Dannebrog, fritlagt retning (dec 2026)
+- `S.fl` kan være 1, 1½, 2 eller 2½. Brug altid `setFloors(s,v)` (remapper `cnt`). `NFL(st)`, `isAttic(st,fl)`, `flLabel` giver etagelogik; 2½ = to fulde etager + tagetage (`PLANS.P25`, `upper2Group`, `STAIRS[1]` vender modsat).
+- `S.ch` = loftshøjde (default 2,5 m); `FY` genberegnes i `dims()`.
+- `walkSegs` har én liste per etage (`[[],[],[]]`).
+- `WSTY.dannebrog`: 2 rammer + tværpost (`tr`).
+- `S.kdir` ('have'/'vej') styrer hvilken side en fritlagt kælder vender mod; mod vejen bygges trappe + dæk foran.
+- UI: "Længde" = `s.w` (langs vejen), "Bredde" = `s.d`.
