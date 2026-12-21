@@ -1438,7 +1438,7 @@ async function applyAddress(a,fromChat){const lat=a.lat,lon=a.lon,msgs=[];$('adr
   if(rules){s.plot.rules={nr:rules.plannr,navn:rules.plannavn,bp:rules.bebygpct,maxetager:rules.maxetager,maxh:rules.maxbygnhjd};if(rules.bebygpct)s.plot.bp=rules.bebygpct}});
  const M=await loadMuni().catch(()=>null),mn=slug&&M?(M.list.find(x=>x.slug==slug)||{}).name:null;
  if(site){const ex=site.exist;msgs.push(`Grunden er <b>${area.toLocaleString('da-DK')} m²</b> ifølge Matriklen og er tegnet med de rigtige skel${site.road?` mod ${esc(site.road)}`:''}.`);
-  if(ex)msgs.push(`Det nuværende hus (ca. ${ex.a} m² grundplan${ex.lv?`, ${ex.lv} etage${ex.lv>1?'r':''}`:''}) er vist som gråt omrids – det nye hus står samme sted, til du flytter det.`);else if(site.osm)msgs.push('Der står ingen bygning på grunden i kortdata.');
+  if(ex)msgs.push(`Det nuværende hus (ca. ${ex.a} m² grundplan${ex.lv?`, ${ex.lv} etage${ex.lv>1?'r':''}`:''}${ex.shared?', del af et række- eller dobbelthus':''}) er vist som gråt omrids – det nye hus står samme sted, til du flytter det.`);else if(site.osm)msgs.push('Der står ingen bygning på grunden i kortdata.');
   if(!site.osm)msgs.push('Naboer og veje kunne ikke hentes lige nu – grunden er tegnet uden.');else msgs.push('<span class="small">Bygninger og veje: © OpenStreetMap-bidragydere.</span>')}
  else msgs.push('Grundens skel kunne ikke slås op her – tast målene ind. Matrikeldata dækker Region Hovedstaden.');
  if(rules)msgs.push(`Kommuneplanramme ${esc(rules.plannr)}: ${rules.bebygpct??'–'} % bebyggelse, ${rules.maxetager??'–'} etager${rules.maxbygnhjd?`, ${rules.maxbygnhjd} m`:''}.`);else msgs.push('Kommuneplanens regler kunne ikke hentes – 30 % er brugt.');
@@ -1467,6 +1467,10 @@ function siteFrame(ring,roads,ax,ay){let best=null;
   const sc=(roads.length?d:segD(ax,ay,x0,y0,x1,y1))-Math.min(L,30)*.08;if(!best||sc<best.sc)best={sc,mx,my,nx,ny,L,d}}
  if(!best)return null;const A=(Math.atan2(best.nx,best.ny)*180/Math.PI+360)%360,a=A*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
  const T=(x,y)=>{const de=x-best.mx,dn=y-best.my;return [de*ca-dn*sa,-de*sa-dn*ca]};return {A,T,roadDist:best.d}}
+function hull(P){const p=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}for(const q of p.reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+function clipPoly(subj,clip){let out=subj.slice();const n=clip.length,sg=Math.sign(clip.reduce((s,p,i)=>{const q=clip[(i+1)%n];return s+(p[0]*q[1]-q[0]*p[1])},0))||1;
+ for(let i=0;i<n&&out.length;i++){const A=clip[i],B=clip[(i+1)%n],inside=p=>sg*((B[0]-A[0])*(p[1]-A[1])-(B[1]-A[1])*(p[0]-A[0]))>=-1e-9,X=(p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],ex=B[0]-A[0],ey=B[1]-A[1],den=dx*ey-dy*ex;if(Math.abs(den)<1e-12)return q;const t=((A[0]-p[0])*ey-(A[1]-p[1])*ex)/den;return [p[0]+dx*t,p[1]+dy*t]};
+  const inp=out;out=[];for(let k=0;k<inp.length;k++){const P=inp[k],Q=inp[(k+1)%inp.length],pi=inside(P),qi=inside(Q);if(pi){out.push(P);if(!qi)out.push(X(P,Q))}else if(qi)out.push(X(P,Q))}}return out}
 function sliceU(poly,v){const us=[];for(let i=0;i<poly.length;i++){const [u0,v0]=poly[i],[u1,v1]=poly[(i+1)%poly.length];if((v0<=v&&v1>v)||(v1<=v&&v0>v))us.push(u0+(u1-u0)*(v-v0)/(v1-v0))}return us.length>=2?[Math.min(...us),Math.max(...us)]:null};
 function R1(v){return Math.round(v*10)/10}
 const OSM_BT=['house','detached','residential','semidetached_house','terrace','apartments','garage','garages','shed','carport','roof','commercial','retail','industrial','school','church','farm','barn','yes'],OSM_RT=Object.keys(ROADW);
@@ -1485,11 +1489,13 @@ async function loadSite(lat,lon){const [x,y]=toUTM32(lat,lon);const P=await find
  const s1=sliceU(poly,d-Math.min(1.5,d*.1))||s0.map(u=>u-c0),w=Math.max(6,s0[1]-s0[0]),bw=Math.max(4,s1[1]-s1[0]);
  const TT=(px,py)=>{const [u,v]=F.T(px,py);return [R1(u-c0),R1(v)]};
  // eksisterende bygninger på grunden og naboer
- let exist=null;const own=[],nb=[];
+ let exist=null;const own=[],nb=[],area0=polyArea(P.ring);
  for(const b of blds){const c=polyC(b.p),inside=inPoly(c[0],c[1],P.ring),loc=b.p.map(p=>TT(...p)),[cu,cv]=TT(...c);if(Math.hypot(cu,cv-d/2)>95)continue;const ar=polyArea(b.p);
   const lv=b.lv??(['garage','shed','carport','garages','roof'].includes(b.t)||ar<35?1:null);const h=b.h??(lv?lv*2.9+.4:null);
   const o={p:loc,lv,h,t:b.t,a:Math.round(ar)};if(inside)own.push(o);else nb.push(o)}
  own.sort((a,b)=>b.a-a.a);if(own.length&&own[0].a>=30)exist=own.shift();
+ // række-/dobbelthus: bygningen går ud over grunden – brug kun delen på grunden
+ if(exist&&exist.a>area0*.85){const cl=clipPoly(exist.p,hull(poly));if(cl&&cl.length>=3){const a2=polyArea(cl);if(a2>=20&&a2<exist.a*.9){const us=poly.map(q=>q[0]),u0=Math.min(...us),u1=Math.max(...us),BIG=1e4;[[-BIG,u0],[u1,BIG]].forEach(([a,b])=>{const pc=clipPoly(exist.p,[[a,-BIG],[b,-BIG],[b,BIG],[a,BIG]]);if(pc.length>=3&&polyArea(pc)>12)nb.push({...exist,p:pc.map(([u,v])=>[R1(u),R1(v)]),a:Math.round(polyArea(pc))})});exist={...exist,p:cl.map(([u,v])=>[R1(u),R1(v)]),a:Math.round(a2),shared:1}}}}
  const rd=roads.map(r=>({k:r.k,n:r.n,w:ROADW[r.k]||5,p:r.p.map(p=>TT(...p))})).filter(r=>r.p.some(([u,v])=>Math.hypot(u,v-d/2)<160));
  const nbp=P.all.filter(r=>r!==P.ring).map(r=>{const c=polyC(r),[cu,cv]=TT(...c);return Math.hypot(cu,cv-d/2)<70?r.map(p=>TT(...p)):null}).filter(Boolean).slice(0,60);
  const road=rd.filter(r=>r.w>=3).map(r=>{let m=99;for(let k=0;k<r.p.length-1;k++)m=Math.min(m,segD(0,-1,...r.p[k],...r.p[k+1]));return [m,r]}).sort((a,b)=>a[0]-b[0])[0];
