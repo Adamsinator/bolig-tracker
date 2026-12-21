@@ -210,3 +210,9 @@ No logarithmic depth buffer (it disables polygonOffset). Near plane adapts to or
 - Flade tage tegnes dobbeltsidede og registreres i `AUD`, ellers forsvinder taget på store blokke set fra langt væk.
 - Skel: eget hegn har låge ved stien og hul ved indkørslen (`gapAt`); naboernes vejside får en indkørsel (`gC`).
 - App-tilstand: `body.appm` ved bredde ≤ 1023 px. Panelet bliver en skuffe (☰, `openDrawer`/`closeDrawer`), header-knapper kaldes via `data-px`, visningsknapper ligger nederst. Rundvisningen åbner/lukker skuffen selv. iPad på tværs (≥ 1024 px) bruger desktop-layoutet.
+
+### Villaskitse: målte tage (dec. 2026)
+- `data/vs/roof/<tx>_<ty>.json` har tagform pr. OSM-bygning (samme rækkefølge som `osm`-flisen; `n` og `h` kontrollerer, at de hører sammen). Bygges af `scripts/vs_fetch_roof.py` + `scripts/vs_roof.c` i workflowet "Villaskitse — målte tage" ud fra DHM/Overflade (1 m) minus terræn. **Skal køres igen med force, når osm-fliserne bygges om** – ellers bruger siden gættet tag.
+- Tilpasning: omridset deles i rektangler, og hvert får h = r − s·|b−c| (evt. valm) med robust mindste kvadrater; rektangler deles kun, når det forbedrer pasningen mere end en straf pr. del. Bygninger, der mangler i modellen eller er skjult af træer, får ingen måling.
+- I browseren: `rfLoc`/`rfClip` flytter tagene til grundens koordinater, `town()` tegner dem (`RF`), og ydermurene følger tagfladen (`rfH`), så gavle vender rigtigt. Uden måling bruges det gamle gæt.
+- Delte links indeholder ikke naboerne; `freshCtx()` henter dem igen (også for ældre gemte skitser, `ctx.v`).

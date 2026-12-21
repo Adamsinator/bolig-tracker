@@ -16,6 +16,8 @@ N = int(sys.argv[1]) if len(sys.argv) > 1 else 20
 SEED = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 URL = sys.argv[3] if len(sys.argv) > 3 else "http://localhost:8777/villaskitse.html"
 HERE = os.path.dirname(os.path.abspath(__file__))
+# VS_BBOX="lat0,lat1,lon0,lon1;..." begrænser til bestemte områder
+BBOX = [tuple(map(float, q.split(","))) for q in os.environ.get("VS_BBOX", "").split(";") if q]
 CHROME = os.environ.get("CHROME", "/usr/bin/google-chrome")
 
 
@@ -27,6 +29,8 @@ def pick():
         f = json.load(open(rnd.choice(files), encoding="utf-8"))
         i = rnd.randrange(0, len(f) // 3) * 3
         t = f[i]
+        if BBOX and not any(a <= f[i + 1] <= b and c <= f[i + 2] <= d for a, b, c, d in BBOX):
+            continue
         if "," in t and not any(x in t for x in (" st.", " th", " tv", " mf", ". sal")):  # helst villaer
             out.append(t)
     return out

@@ -1,0 +1,34 @@
+name: Villaskitse — målte tage (Danmarks Højdemodel)
+on:
+  workflow_dispatch:
+    inputs:
+      force: {description: 'Hent alle fliser igen', type: boolean, default: false}
+  push:
+    branches: [main]
+    paths: [scripts/vs_fetch_roof.py, scripts/vs_roof.c, .github/workflows/vs-roof-fetch.yml]
+permissions:
+  contents: write
+concurrency:
+  group: vs-roof
+  cancel-in-progress: true
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q numpy tifffile
+      - run: python3 scripts/vs_fetch_roof.py
+        continue-on-error: true
+        env:
+          DATAFORDELER_API: ${{ secrets.DATAFORDELER_API }}
+          VS_FORCE: ${{ inputs.force && '1' || '' }}
+      - run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/vs/roof && git commit -qm "Villaskitse: målte tage fra Danmarks Højdemodel" || exit 0
+          for i in 1 2 3 4; do git pull --rebase origin main && git push && exit 0; sleep $((2**i)); done
+          exit 1
