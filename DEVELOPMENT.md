@@ -195,3 +195,10 @@ No logarithmic depth buffer (it disables polygonOffset). Near plane adapts to or
 - Nabotage: `obbDom()` finder hovedretning ud fra væglængder (mod 90°). `footRects()` returnerer ét tag ved næsten rektangulære omrids (>86 %), fladt tag (`null`) ved takkede omrids, der ikke kan deles pænt, og fladt tag på strimler < 1,6 m. Undgår kæmpetage over hele omridsets boks.
 - Hække: stykker på 3 m springes over, hvis de rammer eller går tættere end 0,7 m på en bygning.
 - Visningsknapper: vælges Dukkehus/Gå rundt/Plan 2D, mens «Nuværende» eller «Før/efter» er valgt, skiftes til «Nyt hus» med en besked.
+
+## Realisme-værn og scanner (21/12)
+- **Værn i tegningen** (`town()`): tagstykker skal ligge ≥ 80 % inden for omridset, og tagflade ≤ 125 % af grundplan – ellers prøves fløj-opdeling, og til sidst fladt tag. Indvendige fløjender får valm (ingen fritstående gavle). Flade tage tegnes dobbeltsidet.
+- **Veje** smalles ind, så de ikke går ind over bygninger (0,8 m luft) eller vores egen grund.
+- **Skel**: hæk/træhegn/mur/stakit/intet pr. skel (hash af midtpunkt, stabilt), lavere mod vejen, delte skel tegnes én gang, aldrig gennem eller tæt på bygninger.
+- **Eget hus**: `fitHouse()` placerer huset inden for skel med 2,5 m og uden om andre bygninger (gør det op til 30 % mindre uden eksisterende hus; ved eksisterende hus flyttes det kun). `problems()` melder hjørner uden for skel, hus oven i nabobygning/udhus og ombygning hvor huset ikke står på det gamle.
+- **Scanner**: `R3.audit()` (tag-værn, højde, overlap, bygning på vej, hæk/træ i hus) og `tests/vs_sanity.py [antal] [seed]` kører tilfældige adresser og skriver `/tmp/vs_sanity.json`. Kør den efter ændringer i grund/nabo-tegning.
