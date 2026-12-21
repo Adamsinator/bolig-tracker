@@ -1,0 +1,68 @@
+[
+ {
+  "url": "https://wcs.datafordeler.dk/DHMNedboer/dhm_wcs/1.0.0/WCS?apikey={k}&service=WCS&request=GetCapabilities",
+  "status": 200,
+  "ctype": "text/xml; charset=UTF-8",
+  "head": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<wcs:Capabilities xmlns:wcs=\"http://www.opengis.net/wcs/2.0\" xmlns:ows=\"http://www.opengis.net/ows/2.0\" xmlns:ogc=\"http://www.opengis.net/ogc\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:gml=\"http://www.opengis.net/gml/3.2\" xmlns:gmlcov=\"http://www.opengis.net/gmlcov/1.0\" xmlns:swe=\"http://www.opengis.net/swe/2.0\" xmlns:crs=\"http://www.opengis.net/wcs/crs/1.0\" xmlns:int=\"http://www.opengis.net/wcs/interpolation/1.0\" xsi:schemaLocation=\"http://www.opengis.net/wcs/2.0 http://schemas.opengis.net/wcs/2.0/wcsAll.xsd \" version=\"2.0.1\">\n  <ows:ServiceIdentification>\n    <ows:Title />\n    <!--WARNING: Optional metadata \"ows_title\" missing for ows:Title-->\n    <ows:Abstract />\n    <!--WARNING: Optional metadata \"ows_abstract\" was missing for ows:Abstract-->\n    <!--WARNING: Optional metadata \"ows_keywordlist\" was missing for ows:KeywordList-->\n    <ows:ServiceType codeSpace=\"OGC\">OGC WCS</ows:ServiceType>\n    <ows:ServiceTypeVersion>2.0.1</ows:ServiceTypeVersion>\n    <ows:ServiceTypeVersion>1.1.1</ows:ServiceTypeVersion>\n    <ows:ServiceTypeVersion>1.0.0</ows:ServiceTypeVersion>\n    <ows:Profile>http://www.opengis.net/spec/WCS/2.0/conf/core</ows:Profile>\n    <ows:Profile>http://www.opengis.net/spec/WCS_protocol-binding_get-kvp/1.0/conf/get-kvp</ows:Profile>\n    <ows:Profile>http://www.opengis.net/spec/WCS_protocol-binding_post-xml/1.0/conf/post-xml</ows:Profile>\n    <ows:Profile>http://ww",
+  "names": []
+ },
+ {
+  "url": "https://wcs.datafordeler.dk/DHMNedboer/dhm_wcs/1.0.0/WCS?apikey={k}&service=WCS&request=GetCapabilities&version=1.0.0",
+  "status": 200,
+  "ctype": "text/xml; charset=UTF-8",
+  "head": "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"no\"?>\n<WCS_Capabilities version=\"1.0.0\" updateSequence=\"0\" xmlns=\"http://www.opengis.net/wcs\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:gml=\"http://www.opengis.net/gml\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.opengis.net/wcs http://schemas.opengis.net/wcs/1.0.0/wcsCapabilities.xsd\">\n  <Service>\n    <name>DTM</name>\n    <label>wcs_label_web</label>\n    <fees>NONE</fees>\n    <accessConstraints>\n    NONE\n  </accessConstraints>\n  </Service>\n  <Capability>\n    <Request>\n      <GetCapabilities>\n        <DCPType>\n          <HTTP>\n            <Get>\n              <OnlineResource xlink:type=\"simple\" xlink:href=\"https://wcs.datafordeler.dk/DHMNedboer/dhm_wcs/1.0.0/WCS?apikey=oGfVamEdCfuFtE74VaaNUh4duRIGWUSQIFNlmSVTrKk8obXoxSAA6UmIsze4f9RYLfKdLwAkg9bsWyAQN8jFgRXTaa4KnqYGh&amp;\" />\n            </Get>\n          </HTTP>\n        </DCPType>\n        <DCPType>\n          <HTTP />\n        </DCPType>\n      </GetCapabilities>\n      <DescribeCoverage>\n        <DCPType>\n          <HTTP>\n            <Get>\n              <OnlineResource xlink:type=\"simple\" xlink:href=\"https://wcs.datafordeler.dk/DHMNedboer/dhm_wcs/1.0.0/WCS?apikey=oGfVamEdCfuFtE74VaaNUh4duRIGWUSQIFNlmSVTrKk8obXoxSAA6UmIsze4f9RYLfKdLwAkg9bsWyAQN8jFgRXTaa4KnqYGh&amp;\" />\n            </Get>\n          </HTTP>\n        </DCPType>\n        <DCPType>\n          <HTTP />\n        </DCPType>\n      </DescribeCoverage>\n      <GetCoverage>\n        <DCPT",
+  "names": [
+   "name>DTM",
+   "name>dhm_terraen",
+   "name>dhm_overflade"
+  ]
+ },
+ {
+  "url": "https://services.datafordeler.dk/DHMNedboer/dhm_wcs/1.0.0/WCS?apikey={k}&service=WCS&request=GetCapabilities",
+  "status": 403,
+  "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?><ServiceExceptionReport xmlns:xsi=\"http://www.w3.org/2001/XMLSchema\" version=\"1.2.0\" xmlns=\"http://www.opengis.net/ogc\"><ServiceException>Unauthorized access</ServiceException></ServiceExceptionReport>"
+ },
+ {
+  "url": "https://wcs.datafordeler.dk/DHM/dhm_wcs/1.0.0/WCS?apikey={k}&service=WCS&request=GetCapabilities",
+  "status": 404,
+  "body": ""
+ },
+ {
+  "url": "https://wms.datafordeler.dk/DHMNedboer/dhm/1.0.0/WMS?apikey={k}&service=WMS&request=GetCapabilities",
+  "status": 200,
+  "ctype": "text/xml; charset=UTF-8",
+  "head": "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"no\"?>\n<WMS_Capabilities version=\"1.3.0\" xmlns=\"http://www.opengis.net/wms\" xmlns:sld=\"http://www.opengis.net/sld\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:ms=\"http://mapserver.gis.umn.edu/mapserver\" xsi:schemaLocation=\"http://www.opengis.net/wms http://schemas.opengis.net/wms/1.3.0/capabilities_1_3_0.xsd  http://www.opengis.net/sld http://schemas.opengis.net/sld/1.1.0/sld_capabilities.xsd  http://mapserver.gis.umn.edu/mapserver https://mapserver-tls.prod.daf.sdfi.nchosting.dk/fcgi-bin/mapserv.fcgi?map=/mapserver/config/mapfiler/WMS/dhm/dhm.map&amp;service=WMS&amp;version=1.3.0&amp;request=GetSchemaExtension\">\n  <!-- MapServer version 7.6.7 OUTPUT=PNG OUTPUT=JPEG SUPPORTS=PROJ SUPPORTS=AGG SUPPORTS=FREETYPE SUPPORTS=CAIRO SUPPORTS=ICONV SUPPORTS=FRIBIDI SUPPORTS=WMS_SERVER SUPPORTS=WFS_SERVER SUPPORTS=WCS_SERVER SUPPORTS=FASTCGI SUPPORTS=GEOS SUPPORTS=POINT_Z_M SUPPORTS=PBF INPUT=JPEG INPUT=POSTGIS INPUT=OGR INPUT=GDAL INPUT=SHAPEFILE -->\n  <Service>\n    <Name>WMS</Name>\n    <Title>dhm</Title>\n    <OnlineResource xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:href=\"https://wms.datafordeler.dk/DHMNedboer/dhm/1.0.0/WMS?apikey=oGfVamEdCfuFtE74VaaNUh4duRIGWUSQIFNlmSVTrKk8obXoxSAA6UmIsze4f9RYLfKdLwAkg9bsWyAQN8jFgRXTaa4KnqYGh&amp;\" />\n    <ContactInformation></ContactInformation>\n    <MaxWidth>10000</MaxWidth>\n    <MaxHeight>10000</MaxHeight>\n  </Service>\n  <Capability>\n    <Request>\n      <GetCapabilities>\n      ",
+  "names": [
+   "Name>WMS",
+   "Name>dhm",
+   "Name>dhm_terraen_skyggekort",
+   "Name>dhm_overflade_skyggekort",
+   "Name>dhm_punktoprindelse",
+   "Name>dhm_korrektion",
+   "Name>dhm_kote_0_5_m",
+   "Name>dhm_kote_2_5_m",
+   "Name>dhm_kurve_0_25_m",
+   "Name>hvid",
+   "Name>gul",
+   "Name>roed",
+   "Name>dhm_kurve_0_5_m",
+   "Name>hvid",
+   "Name>gul",
+   "Name>roed",
+   "Name>dhm_kurve_traditionel",
+   "Name>hvid",
+   "Name>gul",
+   "Name>roed"
+  ]
+ },
+ {
+  "url": "https://api.datafordeler.dk/FileDownloads/GetFile?Register=DHM&apikey={k}",
+  "status": 400,
+  "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"\\u0027Register\\u0027 is not a known register.\",\"traceId\":\"00-8e4d275e9f2ef4119035af8271e7feff-9f8088d1e11d77c5-01\"}"
+ },
+ {
+  "url": "https://api.datafordeler.dk/FileDownloads/GetFileList?Register=DHM&apikey={k}",
+  "status": 404,
+  "body": ""
+ }
+]
