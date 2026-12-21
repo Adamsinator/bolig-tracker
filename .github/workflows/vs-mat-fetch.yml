@@ -1,0 +1,43 @@
+name: Villaskitse — matrikelgrænser (Matriklen via Datafordeleren)
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - scripts/vs_fetch_mat.py
+      - .github/workflows/vs-mat-fetch.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vs-mat
+  cancel-in-progress: true
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Hent jordstykker
+        run: python3 scripts/vs_fetch_mat.py
+        continue-on-error: true
+        env:
+          DATAFORDELER_API: ${{ secrets.DATAFORDELER_API }}
+      - name: Commit fliser og status
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/vs/mat
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "Villaskitse: matrikelfliser fra Matriklen"
+          for i in 1 2 3 4; do
+            git pull --rebase origin main && git push && exit 0
+            sleep $((2 ** i))
+          done
+          exit 1
