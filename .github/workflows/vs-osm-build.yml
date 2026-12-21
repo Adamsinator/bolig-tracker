@@ -1,0 +1,52 @@
+name: Villaskitse — bygninger og veje (OpenStreetMap)
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - scripts/vs_build_osm.py
+      - .github/workflows/vs-osm-build.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vs-osm
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Hent osmium og Danmarks-udtræk, byg fliser
+        continue-on-error: true
+        run: |
+          set -x
+          mkdir -p data/vs/osm
+          {
+            sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool && osmium --version
+            curl -fsSL -o dk.pbf https://download.geofabrik.de/europe/denmark-latest.osm.pbf && ls -la dk.pbf
+            osmium extract -b 11.60,55.52,12.80,56.16 dk.pbf -o region.pbf --overwrite && ls -la region.pbf
+            osmium tags-filter region.pbf w/building r/building w/highway -o f.pbf --overwrite && ls -la f.pbf
+            osmium export f.pbf -f geojsonseq -o f.geojsonseq --overwrite && ls -la f.geojsonseq
+            python3 scripts/vs_build_osm.py f.geojsonseq
+          } > data/vs/osm/_build.log 2>&1 || echo "FEJL $?" >> data/vs/osm/_build.log
+          tail -40 data/vs/osm/_build.log
+      - name: Commit fliser
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/vs/osm
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "Villaskitse: OSM-fliser (bygninger og veje)"
+          for i in 1 2 3 4; do
+            git pull --rebase origin main && git push && exit 0
+            sleep $((2 ** i))
+          done
+          exit 1
