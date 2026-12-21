@@ -163,6 +163,17 @@ details.sec[open]>summary::after{content:"–"}
   <div class="row"><label for="iBp">Maks. bebyggelse</label><input type="range" id="iBp" min="15" max="60" step="1"><output id="oBp"></output></div>
   <div class="badges" id="badges"></div>
  </details>
+ <details class="sec" id="secOld"><summary>6b · Nuværende hus og køb</summary>
+  <p class="small" id="oldTxt">Skriv en adresse under «Grund og regler», så vises det hus, der står på grunden i dag.</p>
+  <div class="row"><label>Plan</label><div class="seg" id="sScn"></div></div>
+  <div class="row" id="rowReno"><label>Renovering</label><div class="seg" id="sReno"></div></div>
+  <div class="row"><label>Vis</label><div class="chks"><label class="chk"><input type="checkbox" id="cOld">Nuværende hus i 3D</label></div></div>
+  <div class="row"><label></label><button class="tb" id="bFromOld">Tegn det nuværende hus</button></div>
+  <div class="row"><label for="iBuy">Købspris</label><input class="txt" id="iBuy" inputmode="numeric" placeholder="fx 4.950.000" style="flex:1"><span class="small">kr.</span></div>
+  <div class="row"><button class="tb" id="bPdf">📄 Læs salgsopstilling (PDF)</button><input type="file" id="fPdf" accept="application/pdf,.pdf" hidden></div>
+  <p class="small">PDF'en læses kun i din egen browser. Den sendes ingen steder hen og gemmes ikke – kun de tal, du ser her.</p>
+  <div id="existBox" class="small"></div>
+ </details>
  <details class="sec" id="sec7"><summary>7 · Sol og skygge</summary>
   <div class="row"><label for="iDay">Dato</label><input type="range" id="iDay" min="1" max="365" step="1"><output id="oDay"></output></div>
   <div class="row"><label for="iHr">Klokken</label><input type="range" id="iHr" min="4" max="22" step=".25"><output id="oHr"></output></div>
@@ -199,12 +210,16 @@ details.sec[open]>summary::after{content:"–"}
 .fbar.on{display:flex}
 .fbar button{min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--ln);background:color-mix(in srgb,var(--panel) 92%,transparent);font-size:14px}
 .fbar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.walkopts{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:3;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;background:color-mix(in srgb,var(--panel) 90%,transparent);padding:6px 10px;border-radius:8px;color:var(--mut)}.walkopts[hidden]{display:none}.walkopts label{display:flex;gap:4px;align-items:center;cursor:pointer;color:var(--ink)}
+.walkopts{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:3;display:flex;gap:8px;align-items:center;flex-wrap:nowrap;white-space:nowrap;font-size:13px;background:color-mix(in srgb,var(--panel) 90%,transparent);padding:6px 10px;border-radius:8px;color:var(--mut)}.walkopts[hidden]{display:none}.walkopts label{display:flex;gap:4px;align-items:center;cursor:pointer;color:var(--ink)}
 .hint{position:absolute;right:10px;top:10px;max-width:280px;font-size:13px;background:color-mix(in srgb,var(--panel) 88%,transparent);padding:6px 10px;border-radius:8px;color:var(--mut);z-index:2}
 
 .zbar{position:absolute;left:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
 .zbar button{width:44px;height:44px;border-radius:12px;border:1px solid var(--ln);background:color-mix(in srgb,var(--panel) 92%,transparent);font-size:20px;font-weight:800;color:var(--ink);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.zbar button:hover{border-color:var(--acc)}.zbar[hidden],.cmenu[hidden],.mvbar[hidden]{display:none}
+.zbar button:hover{border-color:var(--acc)}.walkopts .tb{padding:4px 10px;font-size:13px}
+@media (max-width:700px){.walkopts>span{display:none}.walkopts{font-size:12px;gap:6px}}
+@media (pointer:coarse){.walkopts{left:auto;right:10px;transform:none;padding:4px 6px}.walkopts>span,.walkopts>label{display:none}#view.walk #hint.hint{bottom:auto;top:96px;left:8px;transform:none;max-width:55%;text-align:left}}
+.zbar.wk button:not([data-z=in]):not([data-z=out]){display:none}
+.zbar[hidden],.cmenu[hidden],.mvbar[hidden]{display:none}
 .zbar button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .mvbar{position:absolute;left:50%;transform:translateX(-50%);top:54px;z-index:4;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--panel);border:2px solid var(--acc);border-radius:14px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.15);max-width:calc(100% - 20px);font-size:14px}
 .mvbar span{color:var(--mut)}.mvbar button{min-height:38px;border:1px solid var(--ln);border-radius:19px;background:var(--panel);padding:0 12px;font-weight:800;color:var(--ink)}.mvbar .pri{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -238,7 +253,7 @@ body.moving .stats{display:none}
   <div class="compass" id="compass" title="Nord"><svg viewBox="-22 -22 44 44"><circle r="20" fill="var(--panel)" stroke="var(--ln)" stroke-width="1.5"/><g id="cneedle"><path d="M0 -16 L5 0 L-5 0Z" fill="#b8432e"/><path d="M0 16 L5 0 L-5 0Z" fill="#9aa1a8"/><text y="-9" x="0" font-size="8" font-weight="800" text-anchor="middle" fill="#fff" dy="0">N</text></g><circle r="2" fill="var(--panel)"/></svg></div>
   <div class="fbar" id="fbar"></div>
   <div class="hint" id="hint"></div>
-  <div class="walkopts" id="walkOpts" hidden><span>Kig med musen:</span><label><input type="checkbox" id="invX"> vend vandret</label><label><input type="checkbox" id="invY"> vend lodret</label></div>
+  <div class="walkopts" id="walkOpts" hidden><span>Kig med musen:</span><label><input type="checkbox" id="invX"> vend vandret</label><label><input type="checkbox" id="invY"> vend lodret</label><button class="tb" id="wkOut" title="Stil dig på vejen foran huset">🚶 Vejen</button><button class="tb" id="wkIn" title="Gå ind i huset">🏠 Ind</button></div>
   <div class="stats" id="stats" aria-label="Nøgletal"></div>
   <div class="mini" id="mini" hidden title="Klik for at gå derhen"><div id="miniSvg"></div><span id="miniFl"></span></div>
   <div id="joy"><i></i></div>
@@ -340,11 +355,13 @@ body.touring .chatbtn,body.touring .toasts{display:none!important}
  <details><summary>Hvordan flytter jeg en væg eller deler et rum?</summary><p>Vælg <b>Plan 2D</b>. Træk i de røde prikker for at flytte en væg, eller klik på et rum for at omdøbe det, dele det i to eller fjerne væggen til naborummet.</p></details>
  <details><summary>Hvorfor er et af tjekkene rødt?</summary><p>Under «Grund og regler» tjekker siden bebyggelsesprocent, højde, afstand til skel og antal etager. Rødt betyder, at huset sandsynligvis er for stort eller for højt. Skriv «kan huset være på grunden?» til tegneren, så foreslår den en løsning.</p></details>
  <details><summary>Hvor præcis er prisen?</summary><p>Den er et groft pejlemærke ud fra kvadratmeterpris, materialer og tilvalg – ikke et tilbud. Den rigtige pris afhænger især af entreprenør, fundering, køkken og bad og egnen.</p></details>
- <details><summary>Hvordan får jeg grundens størrelse og priser i kommunen?</summary><p>Skriv adressen under «Grund og regler» (eller til tegneren). Så slår siden grundens areal op i Matriklen, finder kommunen og viser, hvad villaer er solgt for pr. m² dér – for de 28 kommuner, Bolig Tracker følger. Grundens form og vejens retning skal du selv rette.</p></details>
+ <details><summary>Hvordan får jeg min grund ind?</summary><p>Skriv adressen under «Grund og regler» (eller til tegneren). Så henter siden grundens skel fra Matriklen, finder kommunen og kommuneplanens regler. Det virker i Region Hovedstaden; andre steder skriver du selv grundens mål.</p></details>
  <details><summary>Kan jeg få kælder?</summary><p>Ja, under «Størrelse»: uden vinduer, med vinduer i lyskasser, eller fritlagt med vinduer og dør ud til en lavere have. Den fritlagte del tæller med i etagearealet og som en etage. Kælderens plan ses i «Plan 2D».</p></details>
  <details><summary>Kan jeg have flere huse?</summary><p>Ja. Tryk 🏠 øverst: her kan du lave et nyt hus, kopiere det du har, skifte mellem dine huse og starte forfra. Alt gemmes automatisk.</p></details>
  <details><summary>Hvor kommer reglerne fra?</summary><p>Når du skriver en adresse, henter siden kommuneplanrammen fra Plandata.dk. Lokalplaner og servitutter kan siden ikke se – spørg altid kommunen, før du køber grund eller bygger.</p></details>
- <details><summary>Kan jeg tegne et hus på en grund, der er til salg?</summary><p>Ja. På forsiden af Bolig Tracker har villaer med grund knappen «Tegn nyt hus på grunden», som åbner grunden her.</p></details>
+ <details><summary>Kan jeg tage udgangspunkt i et hus, der er til salg?</summary><p>Ja. Skriv adressen, så henter siden grunden, det nuværende hus og naboerne. Du kan uploade salgsopstillingen som PDF – den læses kun i din egen browser og sendes ingen steder hen.</p></details>
+ <details><summary>Kan jeg gå rundt udenfor, som i Street View?</summary><p>Ja. Vælg «Gå rundt» og tryk «🚶 Vejen», så står du på gaden foran huset. Gå med piletasterne, W/S eller ved at klikke på jorden, og zoom med + og − (eller knib på touchpad/telefon). Med en adresse står nabohusene og vejene, hvor de står i virkeligheden.</p></details>
+ <details><summary>Hvor kommer data fra?</summary><p>Kun fra åbne, offentlige kilder: adresser (DAR), matrikelgrænser (Matriklen) og kommunegrænser (DAGI) fra Klimadatastyrelsen via Datafordeleren (<a href="https://www.sdfe.dk/Media/638052180760639799/Vilk%C3%A5r%20for%20brug%20af%20frie%20geografiske%20data,%20opdateret%20november%202022.pdf" target="_blank" rel="noopener">vilkår</a>), kommuneplanrammer fra Plandata.dk og bygninger og veje fra © OpenStreetMap-bidragydere (ODbL). Styrelserne står ikke bag siden. Dine skitser gemmes kun i din browser.</p></details>
  <details><summary>Jeg kan ikke se 3D-huset</summary><p>Din browser understøtter måske ikke WebGL. Prøv en nyere Chrome, Edge, Firefox eller Safari. Plantegningen virker altid.</p></details>
 </div></dialog>
 <script src="vendor/three/three.min.js"></script>
@@ -377,7 +394,7 @@ const TPL=[
  T('typehus','70\'er typehus','Gule sten og lavt eternittag',{w:15,d:9,fl:1,roof:'sadel',pitch:20,rd:'x',wall:'tegl_gul',rmat:'eternit',win:'tofag',wc:'#6b4a2f',door:'#6b4a2f',dorm:0,chim:1,cnt:{front:[4,0],back:[3,0],side:[1,0]},pano:1})
 ];
 const DEF={tpl:'murermester',ws:1,shift:{},plot:{w:20,d:40,bw:null,fall:0,sb:6,sx:0,road:'N',bp:30,lat:55.68,lon:12.57,adr:'',rules:null},sun:{day:172,hr:15},carp:0,garage:0,udestue:0,anneks:0,pool:0,ter:'fliser',pv:0,pvShare:1,floor:'eg',iwall:'hvid',plan:null,kaelder:'ingen',shape:'I',wing:{w:5.5,l:6},wside:'R'};
-const keepOf=s=>{const k={};['plot','sun','carp','garage','udestue','anneks','pool','ter','pv','pvShare','floor','iwall','kaelder','kdir','ch','pos','shape','wing','wside'].forEach(x=>{if(s[x]!==undefined)k[x]=JSON.parse(JSON.stringify(s[x]))});return k};
+const keepOf=s=>{const k={};['plot','sun','carp','garage','udestue','anneks','pool','ter','pv','pvShare','floor','iwall','kaelder','kdir','ch','pos','shape','wing','wside','scn','reno','buy','exist','showOld'].forEach(x=>{if(s[x]!==undefined)k[x]=JSON.parse(JSON.stringify(s[x]))});return k};
 const fixState=s=>{const d=JSON.parse(JSON.stringify(DEF));for(const k in d)if(s[k]===undefined)s[k]=d[k];for(const k in d.plot)if(s.plot[k]===undefined)s.plot[k]=d.plot[k];return s};
 function fromTpl(id){const t=TPL.find(x=>x.id==id)||TPL[0];return {...JSON.parse(JSON.stringify(DEF)),tpl:t.id,w:t.w,d:t.d,fl:t.fl,roof:t.roof,pitch:t.pitch,rd:t.rd,wall:t.wall,rmat:t.rmat,rcol:null,wcol:null,win:t.win,wc:t.wc,door:t.door,dorm:t.dorm,chim:t.chim,cnt:JSON.parse(JSON.stringify(t.cnt)),pano:t.pano,eave:t.eave??.45}}
 
@@ -388,7 +405,9 @@ let S=fromTpl('murermester'),hist=[],fut=[];
 try{const h=location.hash.match(/^#s=(.+)$/);if(h){S={...S,...JSON.parse(decodeURIComponent(escape(atob(h[1].replace(/-/g,'+').replace(/_/g,'/')))))};window.__vsLoaded='share'}else{const l=localStorage.getItem('vsState');if(l){S={...S,...JSON.parse(l)};window.__vsLoaded='saved'}}}catch(e){}
 fixState(S);
 const clone=o=>JSON.parse(JSON.stringify(o));
-function commit(mut,label){hist.push(clone(S));if(hist.length>80)hist.shift();fut=[];mut(S);changed(label)}
+function commit(mut,label){hist.push(clone(S));if(hist.length>80)hist.shift();fut=[];const b=S.plot,k0=[b.w,b.d,b.bw,b.road].join('|'),pl0=b.poly;mut(S);const p=S.plot;
+ if(p.poly&&p.poly===pl0&&[p.w,p.d,p.bw,p.road].join('|')!=k0){const rot=k0.split('|')[3]!=String(p.road);delete p.poly;p.area=null;p.areaSrc=null;if(rot){delete p.ctx;p.roadDeg=null}else if(p.ctx)p.ctx={...p.ctx,nbp:[]}}
+ changed(label)}
 let tourOn=false;
 let miniDirty=true;
 function changed(){miniDirty=true;if(S.roof=='flad'&&(S.fl==1.5||S.fl==2.5)){setFloors(S,2);setTimeout(()=>toast('Fladt tag har ingen tagetage – huset er gjort til 2 plan'),0)}if(!tourOn){try{localStorage.setItem('vsState',JSON.stringify(S))}catch(e){}if(typeof autosaveHouse=='function')autosaveHouse()}syncUI();rebuild()}
@@ -523,18 +542,19 @@ function plotGeo(st=S){const p=st.plot,bw=p.bw||p.w,oz=-st.d/2-p.sb+p.d/2,zr=oz-
  const T=z=>-(p.fall||0)*z/p.d,z0p=-st.d/2-2,z1p=st.d/2+2.5;
  const wo=st.kaelder=='fritlagt'?(kdirOf(st)=='vej'?(z=>z>=st.d/2?0:z<=-st.d/2?-KH+.3:(-KH+.3)*(st.d/2-z)/st.d):(z=>z<=-st.d/2?0:z>=st.d/2?-KH+.3:(-KH+.3)*(z+st.d/2)/st.d)):()=>0;
  const y=z=>(z<z0p?T(z)-T(z0p):z>z1p?T(z)-T(z1p):0)+wo(z);
- const ar=(p.w+bw)/2*p.d;return {bw,oz,zr,zb,hw,y,area:p.area&&!p.bw&&Math.abs(p.w*p.d-p.area)<p.area*.06?p.area:ar,ox:p.sx}}
+ const ar=(p.w+bw)/2*p.d,poly=p.poly?p.poly.map(([u,v])=>[p.sx+u,zr+v]):null;return {bw,oz,zr,zb,hw,y,poly,area:poly?polyArea(p.poly):p.area&&!p.bw&&Math.abs(p.w*p.d-p.area)<p.area*.06?p.area:ar,ox:p.sx}}
 function extras(st=S){const L=[];const cd=Math.min(6.5,Math.max(5.5,st.d*.75));
  if(st.garage)L.push({k:'garage',n:'Garage',a:3.6*6.5,w:3.6,d:6.5});else if(st.carp)L.push({k:'carport',n:'Carport',a:3.4*cd,w:3.4,d:cd});
  if(st.udestue){const uw=Math.min(4.2,st.w*.45);L.push({k:'udestue',n:'Udestue',a:uw*3,w:uw,d:3})}
  if(st.anneks)L.push({k:'anneks',n:'Anneks',a:3.5*5,w:3.5,d:5});
  return L}
 function bebyg(st=S){const G=plotGeo(st),e=etageareal(st),sek=extras(st).reduce((a,x)=>a+x.a,0);const cnt=e+Math.max(0,sek-50);return {e,sek,cnt,pct:100*cnt/G.area,area:G.area}}
-function sideClear(st=S){const G=plotGeo(st);let m=99;for(const z of [-st.d/2,st.d/2]){const h=G.hw(z);m=Math.min(m,h-(st.w/2-st.plot.sx),h-(st.w/2+st.plot.sx))}return m}
-const ROADB={N:0,NØ:45,Ø:90,SØ:135,S:180,SV:225,V:270,NV:315};
+function sideClear(st=S){const G=plotGeo(st);let m=99;if(G.poly){const P=G.poly,hw=st.w/2,hd=st.d/2,pts=[];for(let i=0;i<=8;i++){const t=-1+i/4;pts.push([t*hw,-hd],[t*hw,hd],[-hw,t*hd],[hw,t*hd])}
+  for(const [x,z] of pts){let d=99;for(let i=0;i<P.length;i++){const j=(i+1)%P.length;if(P[i][1]<G.zr+.6&&P[j][1]<G.zr+.6)continue;d=Math.min(d,segD(x,z,...P[i],...P[j]))}if(!inPoly(x,z,P))d=-d;m=Math.min(m,d)}return m}for(const z of [-st.d/2,st.d/2]){const h=G.hw(z);m=Math.min(m,h-(st.w/2-st.plot.sx),h-(st.w/2+st.plot.sx))}return m}
+const ROADB={N:0,NØ:45,Ø:90,SØ:135,S:180,SV:225,V:270,NV:315};const roadA=p=>p.roadDeg!=null?p.roadDeg:(ROADB[p.road]||0);
 const devS=az=>Math.abs(((az-180)%360+540)%360-180);
 const AZN=az=>['nord','nordøst','øst','sydøst','syd','sydvest','vest','nordvest'][Math.round(((az%360)+360)%360/45)%8];
-function pvCalc(st=S){const D=dims(st),A=ROADB[st.plot.road]||0,PW=1.13,PL=1.72,KW=.44;
+function pvCalc(st=S){const D=dims(st),A=roadA(st.plot),PW=1.13,PL=1.72,KW=.44;
  const res={n:0,kwp:0,kwh:0,az:null,tilt:st.pitch,panels:[],grp:'g',note:''};
  if(st.roof=='mansard'){res.note='Mansardtage er svære at lægge solceller på – overvej en anden tagform';return res}
  if(st.roof=='flad'){const W=st.w-1.6,Dd=st.d-1.6,cols=Math.floor(W/(PW+.03)),rows=Math.floor(Dd/(PL*Math.cos(10*Math.PI/180)+.7));
@@ -562,20 +582,22 @@ function pvCalc(st=S){const D=dims(st),A=ROADB[st.plot.road]||0,PW=1.13,PL=1.72,
  res.panels.sort((a,b)=>Math.abs(a.x)-Math.abs(b.x));const keep=Math.round(res.panels.length*(st.pvShare??1));res.panels=res.panels.slice(0,keep);
  res.n=res.panels.length;res.kwp=res.n*KW;res.kwh=Math.round(res.kwp*1000*(res.f||0)/50)*50;return res}
 const PRICECLASS={typehus:[17000,23000,'typehus-niveau'],langhus:[18000,25000,'enkelt 1-plan'],murermester:[21000,29000,'individuelt hus'],bedre:[21000,29000,'individuelt hus'],landhus:[21000,29000,'individuelt hus'],svensk:[19000,26000,'individuelt træhus'],nordisk:[24000,33000,'arkitektpræget'],funkis:[24000,33000,'arkitektpræget'],kubisk:[25000,35000,'arkitektpræget'],patricier:[26000,36000,'klassisk villa']};
-const SRC_HTML=`<details class="src"><summary>Kilder og forudsætninger</summary><ul><li>Kvadratmeterprisen er <b>vores eget skøn</b> pr. hustype. Anker: Bolius oplyser, at en tilbygning koster ca. 20.000–24.000 kr./m² inkl. moms i hovedstadsområdet og at om- og tilbygninger er dyrere pr. m² end nybyggeri (<a href="https://www.bolius.dk/saa-meget-koster-det-at-bygge-til-16725" target="_blank" rel="noopener">Bolius</a>, <a href="https://www.bolius.dk/kvadratmeterpriser-ved-byggesager-18928" target="_blank" rel="noopener">Bolius</a>). Typehusfirmaer har deres egne faste priser.</li><li>Tillæg for materialer (mursten, skifer, strå m.m.), kviste, garage, pool, udestue, anneks, terrasse, tilslutning og nedrivning er <b>skøn</b>, ikke indhentede tilbud.</li><li>Byggepriserne stiger år for år – se Danmarks Statistiks prisindeks for typehuse (<a href="https://www.statistikbanken.dk/pris90" target="_blank" rel="noopener">PRIS90</a>).</li><li>Solceller: ca. 1.000 kWh pr. kWp om året mod syd, øst/vest ca. 20 % mindre (<a href="https://www.bolius.dk/faa-mest-ud-af-dine-solceller-5044/" target="_blank" rel="noopener">Bolius</a>). Panel 1,13 × 1,72 m à 0,44 kWp.</li><li>Regler: BR18 – 30 % bebyggelse, 8,5 m højde, 2,5 m til skel, højdegrænseplan 1,4 (<a href="https://www.bygningsreglementet.dk" target="_blank" rel="noopener">Bygningsreglementet</a>). Kommuneplanrammer fra <a href="https://www.plandata.dk" target="_blank" rel="noopener">Plandata.dk</a>.</li></ul></details>`;
+const SRC_HTML=`<details class="src"><summary>Kilder og forudsætninger</summary><ul><li>Kvadratmeterprisen er <b>vores eget skøn</b> pr. hustype. Anker: Bolius oplyser, at en tilbygning koster ca. 20.000–24.000 kr./m² inkl. moms i hovedstadsområdet og at om- og tilbygninger er dyrere pr. m² end nybyggeri (<a href="https://www.bolius.dk/saa-meget-koster-det-at-bygge-til-16725" target="_blank" rel="noopener">Bolius</a>, <a href="https://www.bolius.dk/kvadratmeterpriser-ved-byggesager-18928" target="_blank" rel="noopener">Bolius</a>). Typehusfirmaer har deres egne faste priser.</li><li>Tillæg for materialer (mursten, skifer, strå m.m.), kviste, garage, pool, udestue, anneks, terrasse, tilslutning og nedrivning er <b>skøn</b>, ikke indhentede tilbud.</li><li>Renovering: «let» 5.000–10.000 kr./m² (typisk for enfamiliehuse ifølge <a href="https://www.teknologisk.dk/_/media/93199%5FIGENBO%20faktatjek%20%232.pdf" target="_blank" rel="noopener">Teknologisk Institut/IGENBO</a>), «gennemgribende» 18.000–22.000 kr./m² (<a href="https://www.bolius.dk/renovering-eller-nedrivning-hvordan-ser-oekonomien-ud-44647" target="_blank" rel="noopener">Bolius</a>); «mellem» er vores skøn imellem. Nedrivning ca. 500–1.000 kr./m², mindst 80.000–150.000 kr.; huse fra før 1990 skal ofte screenes for miljøfarlige stoffer som asbest og PCB.</li><li>Byggepriserne stiger år for år – se Danmarks Statistiks prisindeks for typehuse (<a href="https://www.statistikbanken.dk/pris90" target="_blank" rel="noopener">PRIS90</a>).</li><li>Solceller: ca. 1.000 kWh pr. kWp om året mod syd, øst/vest ca. 20 % mindre (<a href="https://www.bolius.dk/faa-mest-ud-af-dine-solceller-5044/" target="_blank" rel="noopener">Bolius</a>). Panel 1,13 × 1,72 m à 0,44 kWp.</li><li>Regler: BR18 – 30 % bebyggelse, 8,5 m højde, 2,5 m til skel, højdegrænseplan 1,4 (<a href="https://www.bygningsreglementet.dk" target="_blank" rel="noopener">Bygningsreglementet</a>). Kommuneplanrammer fra <a href="https://www.plandata.dk" target="_blank" rel="noopener">Plandata.dk</a>.</li></ul></details>`;
 function priceEst(st=S){const c=PRICECLASS[st.tpl]||PRICECLASS.murermester,e=etageareal(st);let f=1;const W=WALLS[st.wall],R=ROOFS[st.rmat];
  f*=W.t=='brick'?1.05:W.t=='render'?1.03:1;f*={tegl_rod:1.03,tegl_sort:1.05,tegl_gra:1.03,skifer:1.07,zink:1.06,tagpap:1,eternit:.98,straa:1.12}[st.rmat]||1;
  if(st.fl==1.5)f*=1.04;if(st.fl==2)f*=.97;if(st.fl==2.5)f*=1.01;if(st.roof=='mansard')f*=1.04;
  const rf=regionFactor(st.plot.lat,st.plot.lon);f*=rf[0];
- const lines=[[`Huset, ca. ${Math.round(e)} m² (${c[2]}, ${rf[1].toLowerCase()})`,e*c[0]*f,e*c[1]*f]];
+ const O=oldHouse(st),keep=O&&st.scn=='behold',lines=[];
+ if(keep){const b=Math.min(e,O.ba),nw=Math.max(0,e-O.ba),RN=RENO[st.reno||'mellem'];lines.push([`Renovering af nuværende ${Math.round(b)} m², ${RN[2]}`,b*RN[0]*rf[0],b*RN[1]*rf[0]]);if(nw>2)lines.push([`Tilbygning/ny etage, ca. ${Math.round(nw)} m²`,nw*20000*f,nw*26000*f])}
+ else lines.push([`Huset, ca. ${Math.round(e)} m² (${c[2]}, ${rf[1].toLowerCase()})`,e*c[0]*f,e*c[1]*f]);
  const kv=genOpen(st).list.filter(o=>o.k=='dormer').length;if(kv)lines.push([`${kv} kviste`,kv*80000,kv*120000]);
  if(kaelderFl(st)){const fp=st.w*st.d,R={lukket:[9000,14000],lys:[11000,16000],fritlagt:[13000,19000]}[st.kaelder];lines.push([`Kælder ${f1(fp,0)} m² (${KTYPES[st.kaelder].toLowerCase()}), inkl. dræn og fugtsikring`,fp*R[0],fp*R[1]])}
  if(st.chim)lines.push(['Skorsten og brændeovn',60000,95000]);if(st.pano)lines.push(['Stort glasparti mod haven',50000,90000]);
  const X={garage:[250000,400000],carport:[80000,150000],udestue:[200000,350000],anneks:[260000,390000]};extras(st).forEach(x=>lines.push([x.n,...X[x.k]]));
  if(st.pool)lines.push(['Pool',350000,600000]);if(st.ter=='trae')lines.push(['Træterrasse',70000,130000]);else if(st.ter=='fliser')lines.push(['Flisebelagt terrasse',50000,100000]);
  if(st.pv){const pv=pvCalc(st);if(pv.kwp)lines.push([`Solceller ${f1(pv.kwp,1)} kWp`,pv.kwp*9000,pv.kwp*13000])}
- lines.push(['Tilslutning (kloak, el, vand, varme) og byggemodning',150000,300000]);
- if(st.plot.fromListing)lines.push(['Nedrivning af eksisterende hus',150000,300000]);
+ if(!keep)lines.push(['Tilslutning (kloak, el, vand, varme) og byggemodning',150000,300000]);
+ if(O&&!keep){const a=O.ba||O.fp||120;lines.push([`Nedrivning af nuværende hus (ca. ${Math.round(a)} m²)${O.year&&O.year<1990?', inkl. miljøscreening':''}`,Math.max(80000,a*500)+(O.year&&O.year<1990?20000:0),Math.max(150000,a*1000)+(O.year&&O.year<1990?60000:0)])}
  if(Math.abs(st.plot.fall||0)>.5)lines.push([`Jordarbejde, terrænfald ${f1(Math.abs(st.plot.fall),1)} m`,60000+Math.abs(st.plot.fall)*40000,150000+Math.abs(st.plot.fall)*90000]);
  const lo=lines.reduce((a,l)=>a+l[1],0),hi=lines.reduce((a,l)=>a+l[2],0),r5=v=>Math.round(v/50000)*50000;return {lines,lo:r5(lo),hi:r5(hi)}}
 const kr=v=>v>=1e6?f1(v/1e6,v>=1e7?1:2).replace(/,?0+$/,'')+' mio. kr.':Math.round(v/1000).toLocaleString('da-DK')+' t. kr.';
@@ -651,9 +673,9 @@ function init3D(){
    const k=o.material.uuid+'|'+(+o.castShadow)+(+o.receiveShadow);if(!B.has(k))B.set(k,{m:o.material,cs:o.castShadow,rs:o.receiveShadow,list:[]});
    let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));if(!g.attributes.normal)g.computeVertexNormals();B.get(k).list.push(g)})});
   const lines=[];rm.forEach(ch=>{ch.traverse(o=>{if(o.isLine)lines.push(o)});grp.remove(ch);ch.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose()})});
-  B.forEach(b=>{let n=0;b.list.forEach(g=>n+=g.attributes.position.count);const pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2);let i=0;
-   b.list.forEach(g=>{const c=g.attributes.position.count;pos.set(g.attributes.position.array,i*3);nor.set(g.attributes.normal.array,i*3);if(g.attributes.uv)uv.set(g.attributes.uv.array,i*2);i+=c;g.dispose()});
-   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(nor,3));G.setAttribute('uv',new THREE.BufferAttribute(uv,2));G.computeBoundingSphere();
+  B.forEach(b=>{let n=0;b.list.forEach(g=>n+=g.attributes.position.count);const hasC=b.list.some(g=>g.attributes.color),pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2),col=hasC?new Float32Array(n*3).fill(1):null;let i=0;
+   b.list.forEach(g=>{const c=g.attributes.position.count;pos.set(g.attributes.position.array,i*3);nor.set(g.attributes.normal.array,i*3);if(g.attributes.uv)uv.set(g.attributes.uv.array,i*2);if(hasC&&g.attributes.color)col.set(g.attributes.color.array,i*3);i+=c;g.dispose()});
+   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(nor,3));G.setAttribute('uv',new THREE.BufferAttribute(uv,2));if(hasC)G.setAttribute('color',new THREE.BufferAttribute(col,3));G.computeBoundingSphere();
    const m=new THREE.Mesh(G,b.m);m.castShadow=b.cs;m.receiveShadow=b.rs;grp.add(m)});
   lines.forEach(l=>grp.add(l))}
  KEEP.add(roofGroup);KEEP.add(upperGroup);KEEP.add(upper2Group);KEEP.add(ceilGroup);
@@ -914,17 +936,62 @@ function init3D(){
  // vindue til småbygninger: karm, sprosse, glas, sålbænk; ydersiden peger mod -z før rotation
  function siteWin(par,x,y,z,w,h,rot){const g=new THREE.Group(),fr=M({color:new THREE.Color(S.wc)}),fw=.06,zf=-.03;box(w,fw,.08,fr,g,0,-h/2+fw/2,zf);box(w,fw,.08,fr,g,0,h/2-fw/2,zf);box(fw,h-2*fw,.08,fr,g,-w/2+fw/2,0,zf);box(fw,h-2*fw,.08,fr,g,w/2-fw/2,0,zf);if(w>1.1)box(.05,h-2*fw,.07,fr,g,0,0,zf);
   const bk=add(new THREE.PlaneGeometry(w-.1,h-.1),M({color:0x2b2f33}),g,0,0,-.008,false);bk.rotation.y=Math.PI;add(new THREE.PlaneGeometry(w-.08,h-.08),mGlass,g,0,0,-.022,false);box(w+.1,.04,.12,M({color:0xd9d6cf}),g,0,-h/2-.02,-.07);g.position.set(x,y,z);g.rotation.y=rot;par.add(g);return g}
- function buildSite(st,D,mWall,mRoof){const p=st.plot,G=plotGeo(st),ox=G.ox,zr=G.zr,zb=G.zb,Y=G.y;
+ let outSegs=[],siteG=null;
+ // ---- omgivelser: veje, naboer, nuværende hus (fra Matriklen + OpenStreetMap) ----
+ const nbTex=tex((g,sz)=>{g.fillStyle='#fff';g.fillRect(0,0,sz,sz);const u=sz/256;g.fillStyle='#3b4148';g.fillRect(96*u,70*u,64*u,92*u);g.fillStyle='#e9e6df';g.fillRect(92*u,160*u,72*u,8*u);g.fillStyle='#5d6873';g.fillRect(100*u,74*u,26*u,40*u);g.fillRect(130*u,74*u,26*u,40*u);g.fillRect(100*u,118*u,26*u,40*u);g.fillRect(130*u,118*u,26*u,40*u)},1,1,128);
+ const NBC=[0xf1ede4,0xe9e2d2,0xd9cdb8,0xf4f1ea,0xc98b6b,0xb4765a,0xe8dcc3,0xdedad2],NBR=[0x3d3d3f,0x8a4a35,0x55524f,0x7a3d2c,0x45484c];
+ function obb(p){let best=null;for(let i=0;i<p.length;i++){const j=(i+1)%p.length,dx=p[j][0]-p[i][0],dz=p[j][1]-p[i][1],L=Math.hypot(dx,dz);if(!best||L>best.L)best={L,ux:dx/L,uz:dz/L}}
+  const {ux,uz}=best,vx=-uz,vz=ux;let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;p.forEach(([x,z])=>{const a=x*ux+z*uz,b=x*vx+z*vz;a0=Math.min(a0,a);a1=Math.max(a1,a);b0=Math.min(b0,b);b1=Math.max(b1,b)});
+  if(a1-a0<b1-b0)return obb2(p,vx,vz,-ux,-uz);return {ux,uz,vx,vz,a0,a1,b0,b1}}
+ function obb2(p,ux,uz,vx,vz){let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;p.forEach(([x,z])=>{const a=x*ux+z*uz,b=x*vx+z*vz;a0=Math.min(a0,a);a1=Math.max(a1,a);b0=Math.min(b0,b);b1=Math.max(b1,b)});return {ux,uz,vx,vz,a0,a1,b0,b1}}
+ // én samlet geometri til alle nabohuse (få draw calls)
+ function massing(list,ox,zr,Y,ghost){const pos=[],col=[],uvs=[],c=new THREE.Color(),tri=(a,b,d,cl,U)=>{pos.push(...a,...b,...d);for(let k=0;k<3;k++)col.push(cl.r,cl.g,cl.b);uvs.push(...(U||[.02,.02,.02,.02,.02,.02]))};
+  list.forEach((b,ix)=>{const P=b.p.map(([u,v])=>[ox+u,zr+v]);if(P.length<3)return;const ar=polyArea(P);if(ar<6)return;if(!ghost)for(let i=0;i<P.length;i++)outSegs.push([P[i],P[(i+1)%P.length]]);
+   const cz=polyC(P),y0=Y(cz[1])-.05,lv=b.lv||(ar<60?1:ar>400?3:1.5),eave=Math.max(2.4,(b.h&&b.lv?b.h-(lv>=1?2.2:0):lv*2.75+.3)),wc=c.set(NBC[ix%NBC.length]).convertSRGBToLinear().clone(),rc=c.set(NBR[ix%NBR.length]).convertSRGBToLinear().clone();
+   // vægge
+   const gar0=['garage','shed','carport','garages'].includes(b.t)||ar<30;const cw=P.reduce((s,p,i)=>{const q=P[(i+1)%P.length];return s+(q[0]-p[0])*(q[1]+p[1])},0)>0;
+   for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],[a,bq]=cw?[p,q]:[q,p],sh=wc.clone().multiplyScalar(.86+.14*Math.abs(Math.sin(Math.atan2(q[1]-p[1],q[0]-p[0])+.6)));
+    const L=Math.hypot(bq[0]-a[0],bq[1]-a[1]),nu=L<2.2?0:Math.max(1,Math.round(L/3.2)),nv=gar0?0:eave/2.75,u1=nu?nu:.02;
+    tri([a[0],y0,a[1]],[bq[0],y0,bq[1]],[bq[0],y0+eave,bq[1]],sh,[0,.02,u1,.02,u1,nv||.02]);tri([a[0],y0,a[1]],[bq[0],y0+eave,bq[1]],[a[0],y0+eave,a[1]],sh,[0,.02,u1,nv||.02,0,nv||.02])}
+   const flat=ar>450||/flat/.test(b.roof||'')||['apartments','commercial','industrial','retail','office','school'].includes(b.t),gar=['garage','shed','carport','garages'].includes(b.t)||ar<30;
+   if(flat||gar){const sh=new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(x,-z))),g=new THREE.ShapeGeometry(sh),pa=g.attributes.position,ix2=g.index?g.index.array:null,rcF=gar?wc.clone().multiplyScalar(.6):rc.clone().lerp(new THREE.Color(.35,.35,.36),.6);
+    const V=k=>[pa.getX(k),y0+eave+.02,-pa.getY(k)];if(ix2)for(let k=0;k<ix2.length;k+=3){const A=V(ix2[k]),B=V(ix2[k+1]),C=V(ix2[k+2]);tri(A,C,B,rcF)}g.dispose();return}
+   // saddeltag på husets omskrevne rektangel
+   const O=obb(P),ov=.35,pitch=b.lv&&b.lv%1?45:32,hb=(O.b1-O.b0)/2+ov,rh=hb*Math.tan(pitch*Math.PI/180),bm=(O.b0+O.b1)/2,a0=O.a0-ov,a1=O.a1+ov,W=(a,bb,y)=>[a*O.ux+bb*O.vx,y,a*O.uz+bb*O.vz];
+   const ye=y0+eave-ov*Math.tan(pitch*Math.PI/180),yr=ye+rh,r1=W(a0,bm-hb,ye),r2=W(a1,bm-hb,ye),r3=W(a1,bm,yr),r4=W(a0,bm,yr),r5=W(a1,bm+hb,ye),r6=W(a0,bm+hb,ye);
+   [[r1,r2,r3],[r1,r3,r4],[r5,r6,r4],[r5,r4,r3]].forEach(([A,B,C])=>{tri(A,B,C,rc);tri(A,C,B,rc)});
+   const g1=W(O.a0,bm-hb+ov,y0+eave),g2=W(O.a0,bm+hb-ov,y0+eave),g3=W(O.a0,bm,y0+eave+(hb-ov)*Math.tan(pitch*Math.PI/180)),g4=W(O.a1,bm-hb+ov,y0+eave),g5=W(O.a1,bm+hb-ov,y0+eave),g6=W(O.a1,bm,y0+eave+(hb-ov)*Math.tan(pitch*Math.PI/180));
+   [[g1,g2,g3],[g4,g5,g6]].forEach(([A,B,C])=>{tri(A,B,C,wc);tri(A,C,B,wc)})});
+  if(!pos.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));g.computeVertexNormals();
+  const m=ghost?M({vertexColors:true,transparent:true,opacity:.28,depthWrite:false}):M({vertexColors:true,map:nbTex});const o=new THREE.Mesh(g,m);o.castShadow=!ghost;o.receiveShadow=!ghost;o.userData.dispMat=1;site.add(o);return o}
+ function ribbon(pts,w,mat,ox,zr,Y,lift){const pos=[],uv=[];let acc=0;for(let k=0;k<pts.length-1;k++){const [u0,v0]=pts[k],[u1,v1]=pts[k+1],x0=ox+u0,z0=zr+v0,x1=ox+u1,z1=zr+v1,L=Math.hypot(x1-x0,z1-z0);if(L<.01)continue;const nx=-(z1-z0)/L*w/2,nz=(x1-x0)/L*w/2,ya=Y(z0)+lift,yb=Y(z1)+lift;
+   const q=[[x0+nx,ya,z0+nz],[x1+nx,yb,z1+nz],[x1-nx,yb,z1-nz],[x0+nx,ya,z0+nz],[x1-nx,yb,z1-nz],[x0-nx,ya,z0-nz]],U=[[0,acc],[0,acc+L],[1,acc+L],[0,acc],[1,acc+L],[1,acc]];q.forEach((v,i)=>{pos.push(...v);uv.push(U[i][0]*w/3,U[i][1]/3)});acc+=L;
+   // rund samling
+   if(k>0){const n=8;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2;pos.push(x0,ya,z0,x0+Math.cos(b)*w/2,ya,z0+Math.sin(b)*w/2,x0+Math.cos(a)*w/2,ya,z0+Math.sin(a)*w/2);uv.push(0,0,0,0,0,0)}}}
+  if(!pos.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();const o=new THREE.Mesh(g,mat);o.receiveShadow=true;site.add(o)}
+ function buildCtx(st,G,Y){const p=st.plot,C=p.ctx;if(!C)return false;const ox=G.ox,zr=G.zr;let hasRoad=false;
+  (C.rd||[]).forEach(r=>{const car=r.w>=3;if(car)hasRoad=true;ribbon(r.p,r.w,car?mRoad:mGrav,ox,zr,Y,car?.012:.018);if(car&&r.w>=5)ribbon(r.p,r.w+3.4,mPave,ox,zr,Y,.004)});
+  if(C.nb&&C.nb.length)massing(C.nb,ox,zr,Y,false);
+  {const L=[C.exist,...(C.own||[])].filter(Boolean);if(L.length){if(st.showOld===true)massing(L,ox,zr,Y,true);
+   L.forEach(b=>{const pts=b.p.map(([u,v])=>new THREE.Vector3(ox+u,Y(zr+v)+.07,zr+v));pts.push(pts[0].clone());site.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0x55595e,dashSize:.5,gapSize:.25})).computeLineDistances())})}}
+  if(C.nbp&&C.nbp.length){const v=[];C.nbp.forEach(r=>{for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];v.push(new THREE.Vector3(ox+a[0],Y(zr+a[1])+.04,zr+a[1]),new THREE.Vector3(ox+b[0],Y(zr+b[1])+.04,zr+b[1]))}});
+   site.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(v),new THREE.LineBasicMaterial({color:0x7d8a6a,transparent:true,opacity:.55})))}
+  return hasRoad}
+ function buildSite(st,D,mWall,mRoof){const p=st.plot,G=plotGeo(st),ox=G.ox,zr=G.zr,zb=G.zb,Y=G.y;outSegs=[];siteG=G;
   site.position.set(0,0,0);if(mWater.envMap!==envCube){mWater.envMap=envCube;mWater.needsUpdate=true}
   const N=28,zs=[...Array(N+1)].map((_,i)=>zr+p.d*i/N);
   // omgivende terræn og grunden
   strip([...Array(41)].map((_,i)=>{const z=zr-60+(p.d+120)*i/40;return[-200,200,z]}),M({color:0x9db27a}),site,-.03);
-  grassT.repeat.set(1,1);strip(zs.map(z=>[ox-G.hw(z),ox+G.hw(z),z]),mGrass,site,0);
-  const yR=Y(zr-4.6);const rd=add(new THREE.PlaneGeometry(400,7),mRoad,site,0,yR+.005,zr-4.6,false);rd.rotation.x=-Math.PI/2;rd.receiveShadow=true;
-  const fw=add(new THREE.PlaneGeometry(400,1.8),M({color:0xb9b4aa}),site,0,Y(zr-.9)+.025,zr-.9,false);fw.rotation.x=-Math.PI/2;
+  grassT.repeat.set(1,1);
+  if(G.poly){const sh=new THREE.Shape(G.poly.map(([x,z])=>new THREE.Vector2(x,-z))),g=new THREE.ShapeGeometry(sh),pa=g.attributes.position,uvA=[];for(let k=0;k<pa.count;k++){const x=pa.getX(k),z=-pa.getY(k);pa.setXYZ(k,x,Y(z)+.002,z);uvA.push(x/3,z/3)}g.setAttribute('uv',new THREE.Float32BufferAttribute(uvA,2));if(g.index){const ia=g.index.array;for(let k=0;k<ia.length;k+=3){const t=ia[k+1];ia[k+1]=ia[k+2];ia[k+2]=t}}g.computeVertexNormals();const gm=new THREE.Mesh(g,mGrass);gm.receiveShadow=true;site.add(gm)}
+  else strip(zs.map(z=>[ox-G.hw(z),ox+G.hw(z),z]),mGrass,site,0);
+  const realRoad=buildCtx(st,G,Y);
+  if(!realRoad){const yR=Y(zr-4.6);const rd=add(new THREE.PlaneGeometry(400,7),mRoad,site,0,yR+.005,zr-4.6,false);rd.rotation.x=-Math.PI/2;rd.receiveShadow=true;
+  const fw=add(new THREE.PlaneGeometry(400,1.8),M({color:0xb9b4aa}),site,0,Y(zr-.9)+.025,zr-.9,false);fw.rotation.x=-Math.PI/2}
   // hæk langs skel (følger terræn og skrå sider)
-  const hedge=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(L/3)),ang=Math.atan2(x1-x0,z1-z0);for(let i=0;i<n;i++){const t=(i+.5)/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,l=L/n+.05,y=Y(z);const b=box(.6,1.35,l,mHedge,site,x,y+.68,z);b.rotation.y=ang;const c=box(.45,.2,l-.03,M({color:0x4a7a3c}),site,x,y+1.43,z);c.rotation.y=ang}};
-  const hb=G.hw(zb)-.3,hf=G.hw(zr+.3)-.3;hedge(ox-hf,zr+.3,ox-hb,zb-.3);hedge(ox+hf,zr+.3,ox+hb,zb-.3);hedge(ox-hb,zb-.3,ox+hb,zb-.3);
+  const hedge=(x0,z0,x1,z1)=>{outSegs.push([[x0,z0],[x1,z1]]);const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(L/3)),ang=Math.atan2(x1-x0,z1-z0);for(let i=0;i<n;i++){const t=(i+.5)/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,l=L/n+.05,y=Y(z);const b=box(.6,1.35,l,mHedge,site,x,y+.68,z);b.rotation.y=ang;const c=box(.45,.2,l-.03,M({color:0x4a7a3c}),site,x,y+1.43,z);c.rotation.y=ang}};
+  if(G.poly){const P=G.poly,c=polyC(P);for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if(a[1]<zr+.8&&b[1]<zr+.8)continue;if(Math.hypot(b[0]-a[0],b[1]-a[1])<.6)continue;const pull=q=>{const dx=c[0]-q[0],dz=c[1]-q[1],l=Math.hypot(dx,dz)||1;return [q[0]+dx/l*.35,q[1]+dz/l*.35]};const A=pull(a),B=pull(b);hedge(A[0],A[1],B[0],B[1])}}
+  else{const hb=G.hw(zb)-.3,hf=G.hw(zr+.3)-.3;hedge(ox-hf,zr+.3,ox-hb,zb-.3);hedge(ox+hf,zr+.3,ox+hb,zb-.3);hedge(ox-hb,zb-.3,ox+hb,zb-.3)}
   // sti, indkørsel
   strip([[-.7,.7,zr],[-.7,.7,(zr-st.d/2)/2],[-.7,.7,-st.d/2]],mPave,site,.05);mPave.map.repeat.set(1,1);
   const PS=st.pos||{},ex=extras(st),car=ex.find(x=>x.k=='garage'||x.k=='carport'),cw=car?car.w:3.2,cdd=car?car.d:5;movables.length=0;movables.push({k:'house',x:0,z:0,w:st.w,d:st.d,h:D.top});
@@ -967,18 +1034,19 @@ function init3D(){
   if(st.pool){const pw=3.5,pl=7,pz=PS.pool?zr+PS.pool.z:Math.max(st.d/2+3.5+1.2,st.d/2+wingExt(st,1)+1.5)+pw/2;const pzx=PS.pool?ox+PS.pool.x:ud?-st.w/4:0;if(PS.pool||pz+pw/2<zb-1.5){movables.push({k:'pool',x:pzx,z:pz,w:pl+.8,d:pw+.8,h:.4});const y0=Y(pz);buildPool(pzx,y0,pz,pl,pw);occ.push([pzx,pz,pl/2+1.5,pw/2+1.5])}else house.userData.notes=(house.userData.notes||[]).concat('Poolen er ikke tegnet: der er ikke plads bag huset')}
   // træer
   [[ox-G.hw(zb-3)+2.5,zb-3],[ox+G.hw(zb-5)-3,zb-5],[ox-G.hw(st.d/2+6)+2,st.d/2+6]].forEach(([x,z],i)=>{if(Math.abs(x)<st.w/2+1.5&&z<st.d/2+2)return;if(occ.some(([a,b,hx,hz])=>Math.abs(x-a)<hx+1.5&&Math.abs(z-b)<hz+1.5))return;const y0=Y(z);const r0=1.6+i*.3;add(new THREE.CylinderGeometry(.13,.22,2.6,8),M({color:0x5e4330}),site,x,y0+1.3,z);[[0,0,0,1],[.55,-.35,.3,.75],[-.5,-.25,-.35,.78],[.1,.55,-.1,.7],[-.2,-.5,.5,.65]].forEach(([a,b,c,k],j)=>add(new THREE.IcosahedronGeometry(r0*k,1),M({color:[0x4f7f35,0x5b8a3c,0x46722f][(i+j)%3]}),site,x+a*r0,y0+3.3+i*.2+b*r0*.6,z+c*r0))});
+  movables.filter(m=>m.k!='house').forEach(m=>{const a=[[m.x-m.w/2,m.z-m.d/2],[m.x+m.w/2,m.z-m.d/2],[m.x+m.w/2,m.z+m.d/2],[m.x-m.w/2,m.z+m.d/2]];for(let i=0;i<4;i++)outSegs.push([a[i],a[(i+1)%4]])});
   // skel-markering
-  const edge=[];for(let i=0;i<=N;i++){const z=zs[i];edge.push(new THREE.Vector3(ox-G.hw(z),Y(z)+.06,z))}for(let i=N;i>=0;i--){const z=zs[i];edge.push(new THREE.Vector3(ox+G.hw(z),Y(z)+.06,z))}edge.push(edge[0].clone());
+  const edge=[];if(G.poly)G.poly.forEach(([x,z])=>edge.push(new THREE.Vector3(x,Y(z)+.06,z)));else{for(let i=0;i<=N;i++){const z=zs[i];edge.push(new THREE.Vector3(ox-G.hw(z),Y(z)+.06,z))}for(let i=N;i>=0;i--){const z=zs[i];edge.push(new THREE.Vector3(ox+G.hw(z),Y(z)+.06,z))}}edge.push(edge[0].clone());
   site.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(edge),new THREE.LineDashedMaterial({color:0xb3261e,dashSize:.6,gapSize:.3})).computeLineDistances());
   // nordpil på grunden
-  {const A=(ROADB[p.road]||0)*Math.PI/180;NORTHV=[-Math.sin(A),-Math.cos(A)];compDirty=true}
+  {const A=roadA(p)*Math.PI/180;NORTHV=[-Math.sin(A),-Math.cos(A)];compDirty=true}
   // støttemur hvor plateauet møder skrånende terræn
   if(Math.abs(p.fall||0)>.3){[-st.d/2-2,st.d/2+2.5].forEach(z=>{const dy=Math.abs(Y(z+(z<0?-.6:.6)));if(dy>.15)box(Math.min(st.w+4,2*G.hw(z)-1),dy+.2,.2,M({color:0x9b968d}),site,ox*0,Math.min(0,Y(z+(z<0?-.6:.6)))+(dy+.2)/2-.1,z+(z<0?-.3:.3))})}}
  /* ---- sol ---- */
  function sunPos(lat,lon,day,hr){const rad=Math.PI/180,B=360/365*(day-81)*rad,EoT=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);const dst=day>=88&&day<=299?1:0;const decl=23.44*Math.sin(B)*rad;
   const solar=hr+(4*(lon-15*(1+dst))+EoT)/60,H=(solar-12)*15*rad,phi=lat*rad;
   const el=Math.asin(Math.sin(phi)*Math.sin(decl)+Math.cos(phi)*Math.cos(decl)*Math.cos(H));let az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(phi)-Math.tan(decl)*Math.cos(phi))/rad+180;return {el:el/rad,az:(az+360)%360}}
- function placeSun(){const p=S.plot,sp=sunPos(p.lat,p.lon,S.sun.day,S.sun.hr),A=ROADB[p.road]||0,rad=Math.PI/180;
+ function placeSun(){const p=S.plot,sp=sunPos(p.lat,p.lon,S.sun.day,S.sun.hr),A=roadA(p),rad=Math.PI/180;
   const el=Math.max(sp.el,-5)*rad,rel=(sp.az-A)*rad,dir=new THREE.Vector3(Math.cos(el)*Math.sin(rel),Math.sin(el),-Math.cos(el)*Math.cos(rel));
   const pc=new THREE.Vector3(p.sx,0,-S.d/2-p.sb+p.d/2),hs=Math.max(p.w,p.d)/2+3;Object.assign(sun.shadow.camera,{left:-hs,right:hs,top:hs,bottom:-hs,near:1,far:160});sun.shadow.camera.updateProjectionMatrix();sun.position.copy(pc).addScaledVector(dir,70);sun.target.position.copy(pc);sun.target.updateMatrixWorld();sunBall.position.copy(dir.clone().multiplyScalar(110));
   const up=sp.el>0;sun.intensity=up?Math.min(1.3,.3+sp.el/32):0;hemi.intensity=up?.62:.3;const warm=Math.max(0,1-sp.el/18);sun.color.setRGB(1,.94-.2*warm,.85-.38*warm);req();sunBall.visible=up&&mode=='ext';
@@ -995,11 +1063,12 @@ function init3D(){
  const clampT=()=>{const p=S.plot,G=plotGeo();tgt.x=Math.max(-G.hw(0)-4+p.sx,Math.min(G.hw(0)+4+p.sx,tgt.x));tgt.z=Math.max(G.zr-6,Math.min(G.zb+4,tgt.z));tgt.y=Math.max(0,Math.min(12,tgt.y))};
  const PRESETS={front:{th:Math.PI+.35,ph:1.22,n:'Forfra'},garden:{th:.35,ph:1.22,n:'Fra haven'},top:{th:Math.PI,ph:.16,n:'Oppefra'},side:{th:Math.PI/2+.2,ph:1.2,n:'Fra siden'},iso:{th:Math.PI+.7,ph:1.1,n:'Skråt'}};
  function preset(k){const P=PRESETS[k];if(!P)return;if(mode=='walk')$('vbar').querySelector('[data-v="ext"]').click();flyTo({th:P.th,ph:P.ph,rad:fitRad()*(k=='top'?1.3:1),t:new THREE.Vector3(0,k=='top'?0:dims().top/2.5,0)})}
- function zoomBy(f){if(mode=='walk')return;flyTo({rad:Math.max(5,Math.min(150,(fly?fly.b.rad:rad)*f))},220)}
- function applyMode(){const ext=mode=='ext',doll=mode=='doll',wk=mode=='walk';req();if(wk&&moveMode)setMove(false);$('view').classList.toggle('walk',wk);$('mini').hidden=!wk;miniDirty=true;cam.near=wk?.08:.3;cam.updateProjectionMatrix();
+ const WFOV=68;function setFov(v){cam.fov=Math.max(22,Math.min(80,v));cam.updateProjectionMatrix();req()}
+ function zoomBy(f){if(mode=='walk'){setFov(cam.fov*f);return}flyTo({rad:Math.max(5,Math.min(150,(fly?fly.b.rad:rad)*f))},220)}
+ function applyMode(){const ext=mode=='ext',doll=mode=='doll',wk=mode=='walk';req();if(wk&&moveMode)setMove(false);$('view').classList.toggle('walk',wk);$('mini').hidden=!wk;miniDirty=true;cam.near=wk?.08:.3;if(wk&&cam.fov==45)cam.fov=WFOV;if(!wk)cam.fov=45;cam.updateProjectionMatrix();
   roofGroup.visible=!doll;ceilGroup.visible=!doll;upperGroup.visible=!(doll&&curFl==0);upper2Group.visible=!(doll&&curFl<2);
   $('fbar').classList.toggle('on',doll||wk);$('joy').style.display=wk&&matchMedia('(pointer:coarse)').matches?'block':'none';sunBall.visible=ext&&sun.intensity>0;
-  $('walkOpts').hidden=!wk;$('hint').textContent=wk?(matchMedia('(pointer:coarse)').matches?'Gå: joysticket · kig: træk · tryk på gulvet for at gå dertil':'Klik på gulvet: gå dertil · ↑↓ / W S: gå · ←→ / Q E: drej · to fingre på touchpad: gå og drej · træk: kig'):doll?'Dukkehus: taget er løftet af. Vælg etage ovenfor.':(matchMedia('(pointer:coarse)').matches?'1 finger: drej · 2 fingre: flyt og zoom · tryk to gange: zoom ind':'Træk: drej · højreklik/shift-træk: flyt · scroll: zoom · dobbeltklik: zoom ind dér');}
+  $('walkOpts').hidden=!wk;$('hint').textContent=wk?(matchMedia('(pointer:coarse)').matches?'Gå: joysticket · kig: træk · knib: zoom · tryk på jorden for at gå dertil':'Klik på gulvet: gå dertil · ↑↓ / W S: gå · ←→ / Q E: drej · + −: zoom · træk: kig'):doll?'Dukkehus: taget er løftet af. Vælg etage ovenfor.':(matchMedia('(pointer:coarse)').matches?'1 finger: drej · 2 fingre: flyt og zoom · tryk to gange: zoom ind':'Træk: drej · højreklik/shift-træk: flyt · scroll: zoom · dobbeltklik: zoom ind dér');}
  function startWalk(){const sk=[S.w,S.d,S.fl,S.shape,S.rd].join('|');if(walk.sk===sk){walk.target=null;walk.wf=0;curFl=walk.fl;if(window.vsOnFl)window.vsOnFl(walk.fl);req();return}walk.sk=sk;const R=roomsM(S,0),e=R.rooms.filter(r=>r.n!='Trappe').sort((a,b)=>(b.x1-b.x0)*(b.z1-b.z0)-(a.x1-a.x0)*(a.z1-a.z0))[0];walk.x=e?(e.x0+e.x1)/2:0;walk.z=e?e.z0+Math.min(1,(e.z1-e.z0)*.25):0;walk.yaw=Math.PI;walk.pitch=-.08;walk.fl=0;req()}
  // mus, touch og knibe-zoom: 1 finger/venstre = drej, højre/shift/2 fingre = panorer, knib = zoom
  const PT=new Map();let pinch=null,pan=false;
@@ -1035,23 +1104,24 @@ function init3D(){
  cv.addEventListener('pointerdown',e=>{if(mode=='walk'){walk.drag=0;walk.down=[e.clientX,e.clientY,performance.now()]}},true);
  cv.addEventListener('pointerup',e=>{if(mode!='walk'||!walk.down||walk.drag||PT.size>1)return;const [x0,y0,t0]=walk.down;walk.down=null;if(Math.hypot(e.clientX-x0,e.clientY-y0)>6||performance.now()-t0>450)return;
   const r=cv.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);
-  const h=rc.intersectObjects([house],true).find(x=>x.object.visible&&x.distance<25);if(!h)return;const p=h.point,q=house.worldToLocal(p.clone());let tx=q.x,tz=q.z;if(h.face&&Math.abs(h.face.normal.y)<.5){const back=.45;tx-=Math.sin(walk.yaw)*back;tz+=Math.cos(walk.yaw)*back}walk.target={x:tx,z:tz};req()},true);
+  const h=rc.intersectObjects([house,site],true).find(x=>x.object.visible&&x.object.isMesh&&x.distance<(walk.fl==0?60:25));if(!h)return;const p=h.point,q=house.worldToLocal(p.clone());let tx=q.x,tz=q.z;if(h.face&&Math.abs(h.face.normal.y)<.5){const back=.45;tx-=Math.sin(walk.yaw)*back;tz+=Math.cos(walk.yaw)*back}walk.target={x:tx,z:tz};req()},true);
  cv.addEventListener('pointerdown',e=>{fly=null;cv.setPointerCapture(e.pointerId);PT.set(e.pointerId,{x:e.clientX,y:e.clientY});pan=e.button==2||e.shiftKey;
   if(PT.size==2){const [a,b]=[...PT.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,rad}}});
  cv.addEventListener('pointermove',e=>{const P0=PT.get(e.pointerId);if(!P0)return;const dx=e.clientX-P0.x,dy=e.clientY-P0.y;P0.x=e.clientX;P0.y=e.clientY;
   if(PT.size>=2&&pinch){const [a,b]=[...PT.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
-   if(mode=='walk'){return}rad=Math.max(5,Math.min(150,pinch.rad*pinch.d/Math.max(20,d)));panBy(mx-pinch.mx,my-pinch.my);pinch.mx=mx;pinch.my=my;return}
+   if(mode=='walk'){setFov(cam.fov*pinch.d/Math.max(20,d));pinch.d=d;return}rad=Math.max(5,Math.min(150,pinch.rad*pinch.d/Math.max(20,d)));panBy(mx-pinch.mx,my-pinch.my);pinch.mx=mx;pinch.my=my;return}
   if(mode=='walk'){const iv=walkInv();walk.yaw+=(iv.x?-1:1)*dx*.005;walk.pitch=Math.max(-1.2,Math.min(1.2,walk.pitch+(iv.y?1:-1)*dy*.004));if(Math.abs(dx)+Math.abs(dy)>2)walk.drag=1}
   else if(pan)panBy(dx,dy);else{th-=dx*.007;ph=Math.max(.12,Math.min(1.52,ph-dy*.006))}});
  ['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,e=>{PT.delete(e.pointerId);if(PT.size<2)pinch=null;if(!PT.size)pan=false}));
- cv.addEventListener('wheel',e=>{e.preventDefault();if(mode=='walk'){if(e.ctrlKey)return;const m=e.deltaMode==1?33:1;walk.yaw+=(walkInv().x?-1:1)*e.deltaX*m*.004;walk.wf=Math.max(-2.5,Math.min(2.5,(walk.wf||0)-e.deltaY*m*.012));walk.target=null;req();return}fly=null;
+ cv.addEventListener('wheel',e=>{e.preventDefault();if(mode=='walk'){if(e.ctrlKey){setFov(cam.fov*(1+e.deltaY*.01));return}const m=e.deltaMode==1?33:1;walk.yaw+=(walkInv().x?-1:1)*e.deltaX*m*.004;walk.wf=Math.max(-2.5,Math.min(2.5,(walk.wf||0)-e.deltaY*m*.012));walk.target=null;req();return}fly=null;
   if(e.ctrlKey){rad=Math.max(5,Math.min(150,rad*(1+e.deltaY*.01)));return} // knib på touchpad
   const dy=e.deltaMode==1?e.deltaY*33:e.deltaY;rad=Math.max(5,Math.min(150,rad*Math.exp(dy*.0012)))},{passive:false});
  cv.addEventListener('dblclick',e=>{if(mode=='walk')return;const r=cv.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);
   const h=rc.intersectObjects([house,roofGroup,site],true).find(x=>x.object.visible);if(h){const t=h.point.clone();t.y=Math.min(t.y,8);flyTo({t,rad:Math.max(7,rad*.55)})}});
  addEventListener('keydown',e=>{if(document.activeElement.tagName=='INPUT')return;walk.keys[e.key.toLowerCase()]=1});addEventListener('keyup',e=>walk.keys[e.key.toLowerCase()]=0);
  {const J=$('joy'),K=J.firstElementChild;J.addEventListener('pointerdown',e=>{J.setPointerCapture(e.pointerId);walk.joy={x:0,y:0}});J.addEventListener('pointermove',e=>{if(!walk.joy)return;const r=J.getBoundingClientRect();let x=(e.clientX-r.left-60)/50,y=(e.clientY-r.top-60)/50;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}walk.joy={x,y};K.style.transform=`translate(${x*40}px,${y*40}px)`});['pointerup','pointercancel'].forEach(t=>J.addEventListener(t,()=>{walk.joy=null;K.style.transform=''}))}
- function collide(nx,nz){const r=.28;for(const [A,B] of walkSegs[walk.fl]||[]){const vx=B[0]-A[0],vz=B[1]-A[1],l2=vx*vx+vz*vz||1e-9;let t=((nx-A[0])*vx+(nz-A[1])*vz)/l2;t=Math.max(0,Math.min(1,t));const px=A[0]+vx*t,pz=A[1]+vz*t,dx=nx-px,dz=nz-pz,dd=Math.hypot(dx,dz);if(dd<r&&dd>1e-6){nx=px+dx/dd*r;nz=pz+dz/dd*r}}return[nx,nz]}
+ const inHouse=(x,z)=>{if(Math.abs(x)<S.w/2+.02&&Math.abs(z)<S.d/2+.02)return true;return wingBlocks(S).some(b=>{const z0=b.dir>0?S.d/2:-S.d/2-b.l,z1=b.dir>0?S.d/2+b.l:-S.d/2;return x>b.x0-.02&&x<b.x1+.02&&z>z0-.02&&z<z1+.02})};
+ function collide(nx,nz){const r=.28;for(const [A,B] of (walk.fl==0?(walkSegs[0]||[]).concat(outSegs):walkSegs[walk.fl]||[])){const vx=B[0]-A[0],vz=B[1]-A[1],l2=vx*vx+vz*vz||1e-9;let t=((nx-A[0])*vx+(nz-A[1])*vz)/l2;t=Math.max(0,Math.min(1,t));const px=A[0]+vx*t,pz=A[1]+vz*t,dx=nx-px,dz=nz-pz,dd=Math.hypot(dx,dz);if(dd<r&&dd>1e-6){nx=px+dx/dd*r;nz=pz+dz/dd*r}}return[nx,nz]}
  let last=performance.now();
  function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;stepFly(now);
   if(mode=='walk'){const k=walk.keys;let f=(k['w']||k['arrowup']?1:0)-(k['s']||k['arrowdown']?1:0),s=(k['d']?1:0)-(k['a']?1:0),tr=(k['arrowright']||k['e']?1:0)-(k['arrowleft']||k['q']?1:0);if(walk.joy){f-=walk.joy.y;s+=walk.joy.x}
@@ -1061,7 +1131,9 @@ function init3D(){
    let base=FY[walk.fl];{const R0=STAIRS[0],inR=R0&&walk.x>R0.x0&&walk.x<R0.x1&&walk.z>R0.z0-.05&&walk.z<R0.z1+.05;
     if(!inR)walk.via=null;else{if(walk.via==null)walk.via=walk.fl==0?0:walk.fl>=2?1:(STAIRS.length>1?1:0);const S0=STAIRS[walk.via]||R0,L0=S0.z1-S0.z0-.15,t=Math.max(0,Math.min(1,walk.via==0?(walk.z-S0.z0-.05)/L0:(S0.z1-.1-walk.z)/L0)),a=S0.fl;
      base=FY[a]+t*(FY[a+1]-FY[a]);const nf=t>.55?a+1:a;if(nf!=walk.fl){walk.fl=nf;curFl=nf;if(window.vsOnFl)window.vsOnFl(nf);applyMode()}}}
-   const ey=base+1.62;cam.position.set(walk.x,ey,walk.z);cam.lookAt(walk.x+Math.sin(walk.yaw)*Math.cos(walk.pitch),ey+Math.sin(walk.pitch),walk.z-Math.cos(walk.yaw)*Math.cos(walk.pitch))}
+   if(walk.fl==0&&siteG&&!inHouse(walk.x,walk.z)){const cx=siteG.ox,cz=siteG.zr+S.plot.d/2,dx=walk.x-cx,dz=walk.z-cz,dd=Math.hypot(dx,dz);if(dd>95){walk.x=cx+dx/dd*95;walk.z=cz+dz/dd*95}base=siteG.y(walk.z)}
+   walk.by=walk.by==null||Math.abs(walk.by-base)>2.5?base:walk.by+(base-walk.by)*Math.min(1,dt*9);
+   const ey=walk.by+1.62;cam.position.set(walk.x,ey,walk.z);cam.lookAt(walk.x+Math.sin(walk.yaw)*Math.cos(walk.pitch),ey+Math.sin(walk.pitch),walk.z-Math.cos(walk.yaw)*Math.cos(walk.pitch))}
   else{{const nn=Math.min(1.5,Math.max(.3,rad*.03));if(Math.abs(cam.near-nn)>.02){cam.near=nn;cam.updateProjectionMatrix()}}cam.position.set(tgt.x+rad*Math.sin(ph)*Math.sin(th),tgt.y+rad*Math.cos(ph),tgt.z+rad*Math.sin(ph)*Math.cos(th));cam.lookAt(tgt)}
   headL.intensity=mode=='walk'?.6:0;if(mode=='walk')headL.position.copy(cam.position);
   if(mode!='walk'){const fx=tgt.x-cam.position.x,fz=tgt.z-cam.position.z,l=Math.hypot(fx,fz)||1,f=[fx/l,fz/l],r=[-f[1],f[0]],n=NORTHV,deg=Math.atan2(n[0]*r[0]+n[1]*r[1],n[0]*f[0]+n[1]*f[1])*180/Math.PI;if(compDeg==null||Math.abs(deg-compDeg)>.4){compDeg=deg;const el=document.getElementById('cneedle');if(el)el.setAttribute('transform',`rotate(${deg.toFixed(1)})`)}}
@@ -1070,7 +1142,7 @@ function init3D(){
   if(!document.hidden&&dirty>0){R.render(sc,cam);dirty--}requestAnimationFrame(loop)}
  let vOff=0;const rs=()=>{const v=$('view'),w=v.clientWidth,h=Math.max(1,v.clientHeight);R.setSize(w,h,false);const o=Math.min(vOff,w*.45);if(o>20){cam.aspect=(w+o)/h;cam.setViewOffset(w+o,h,o,0,w,h)}else{cam.aspect=w/h;cam.clearViewOffset()}cam.updateProjectionMatrix();req()};new ResizeObserver(rs).observe($('view'));rs();
  requestAnimationFrame(loop);
- R3={nudge:(k,dx,dz,mirror)=>{if(!movables.find(x=>x.k==k))return false;const base=JSON.parse(JSON.stringify(S));mv={k,def:defPos(k)};if(mirror){const cur=k=='ud'?(base.pos&&base.pos.ud!=null?base.pos.ud:movables.find(x=>x.k=='ud').x):(base.pos&&base.pos[k]?base.pos[k].x:mv.def.x);dx=-2*cur}moveTo(k,{x:dx,z:dz},base);mv=null;return true},proj:k=>{const m=movables.find(x=>x.k==k);if(!m)return null;const v=new THREE.Vector3(m.x,plotGeo().y(m.z)+(k=='house'?1:.3),m.z).project(cam),r=cv.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},setMove,isMove:()=>moveMode,setOffset:px=>{vOff=px;rs()},zoom:zoomBy,fit:()=>{flyTo({rad:fitRad(),t:new THREE.Vector3(0,dims().top/2.5,0)})},preset,orbit:(a,b)=>{flyTo({th:(fly?fly.b.th:th)+a,ph:Math.max(.12,Math.min(1.52,(fly?fly.b.ph:ph)+b))},200)},pick:(px,py)=>{const r=cv.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((px-r.left)/r.width*2-1,-(py-r.top)/r.height*2+1),cam);return rc.intersectObjects(world.children,true).slice(0,4).map(h=>({type:h.object.geometry.type,col:h.object.material.color&&h.object.material.color.getHexString(),pos:h.object.position.toArray().map(v=>+v.toFixed(2)),par:h.object.parent===house?'house':h.object.parent===roofGroup?'roof':h.object.parent&&h.object.parent.parent===roofGroup?'roof>g':h.object.parent&&h.object.parent.parent===house?'house>g':'other',pt:h.point.toArray().map(v=>+v.toFixed(2)),params:h.object.geometry.parameters?JSON.stringify(h.object.geometry.parameters).slice(0,80):''}))},cam:(a,b,c)=>{th=a;ph=b;rad=c},bench:n=>{const g=R.getContext(),t=performance.now();for(let i=0;i<n;i++){R.shadowMap.needsUpdate=true;R.render(sc,cam)}g.finish();return (performance.now()-t)/n},info:()=>({calls:R.info.render.calls,tris:R.info.render.triangles,geos:R.info.memory.geometries,tex:R.info.memory.textures}),build,placeSun,applyMode,setMode:m=>{mode=m;if(m=='walk')startWalk();if(m=='doll'){ph=.75;rad=Math.max(S.w,S.d)*2+6;tgt.set(0,FY[curFl],0)}if(m=='ext')resetCam();applyMode()},setFl:f=>{curFl=f;walk.fl=Math.min(f,NFL(S)-1);if(mode=='doll')tgt.set(0,FY[f],0);applyMode()},shot:()=>{R.render(sc,cam);return R.domElement.toDataURL('image/jpeg',.92)},notes:()=>house.userData.notes||[]};window.__vs=R3;R3.scene=()=>sc;R3.look=(x,y,z,a,b,r)=>{tgt.set(x,y,z);th=a;ph=b;rad=r;reqCam()};R3.movs=()=>movables.map(m=>({k:m.k,x:m.x,z:m.z,w:m.w,d:m.d}));R3.walk=()=>walk;R3.stair=()=>STAIRS[0]||null;R3.camera=()=>cam;R3.renderer=()=>R;
+ R3={walkOut:()=>{const G=plotGeo();walk.x=0;walk.z=G.zr-2.4;walk.yaw=Math.PI;walk.pitch=.04;walk.fl=0;walk.via=null;walk.target=null;walk.by=null;curFl=0;if(window.vsOnFl)window.vsOnFl(0);applyMode();req()},walkIn:()=>{walk.sk=null;walk.by=null;startWalk();applyMode()},nudge:(k,dx,dz,mirror)=>{if(!movables.find(x=>x.k==k))return false;const base=JSON.parse(JSON.stringify(S));mv={k,def:defPos(k)};if(mirror){const cur=k=='ud'?(base.pos&&base.pos.ud!=null?base.pos.ud:movables.find(x=>x.k=='ud').x):(base.pos&&base.pos[k]?base.pos[k].x:mv.def.x);dx=-2*cur}moveTo(k,{x:dx,z:dz},base);mv=null;return true},proj:k=>{const m=movables.find(x=>x.k==k);if(!m)return null;const v=new THREE.Vector3(m.x,plotGeo().y(m.z)+(k=='house'?1:.3),m.z).project(cam),r=cv.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},setMove,isMove:()=>moveMode,setOffset:px=>{vOff=px;rs()},zoom:zoomBy,fit:()=>{flyTo({rad:fitRad(),t:new THREE.Vector3(0,dims().top/2.5,0)})},preset,orbit:(a,b)=>{flyTo({th:(fly?fly.b.th:th)+a,ph:Math.max(.12,Math.min(1.52,(fly?fly.b.ph:ph)+b))},200)},pick:(px,py)=>{const r=cv.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((px-r.left)/r.width*2-1,-(py-r.top)/r.height*2+1),cam);return rc.intersectObjects(world.children,true).slice(0,4).map(h=>({type:h.object.geometry.type,col:h.object.material.color&&h.object.material.color.getHexString(),pos:h.object.position.toArray().map(v=>+v.toFixed(2)),par:h.object.parent===house?'house':h.object.parent===roofGroup?'roof':h.object.parent&&h.object.parent.parent===roofGroup?'roof>g':h.object.parent&&h.object.parent.parent===house?'house>g':'other',pt:h.point.toArray().map(v=>+v.toFixed(2)),params:h.object.geometry.parameters?JSON.stringify(h.object.geometry.parameters).slice(0,80):''}))},cam:(a,b,c)=>{th=a;ph=b;rad=c},bench:n=>{const g=R.getContext(),t=performance.now();for(let i=0;i<n;i++){R.shadowMap.needsUpdate=true;R.render(sc,cam)}g.finish();return (performance.now()-t)/n},info:()=>({calls:R.info.render.calls,tris:R.info.render.triangles,geos:R.info.memory.geometries,tex:R.info.memory.textures}),build,placeSun,applyMode,setMode:m=>{mode=m;if(m=='walk')startWalk();if(m=='doll'){ph=.75;rad=Math.max(S.w,S.d)*2+6;tgt.set(0,FY[curFl],0)}if(m=='ext')resetCam();applyMode()},setFl:f=>{curFl=f;walk.fl=Math.min(f,NFL(S)-1);if(mode=='doll')tgt.set(0,FY[f],0);applyMode()},shot:()=>{R.render(sc,cam);return R.domElement.toDataURL('image/jpeg',.92)},notes:()=>house.userData.notes||[]};window.__vs=R3;R3.scene=()=>sc;R3.look=(x,y,z,a,b,r)=>{tgt.set(x,y,z);th=a;ph=b;rad=r;reqCam()};R3.movs=()=>movables.map(m=>({k:m.k,x:m.x,z:m.z,w:m.w,d:m.d}));R3.walk=()=>walk;R3.stair=()=>STAIRS[0]||null;R3.camera=()=>cam;R3.renderer=()=>R;
  build();
 }
 
@@ -1210,6 +1282,44 @@ seg('sRoad',Object.keys({N:0,NØ:0,Ø:0,SØ:0,S:0,SV:0,V:0,NV:0}).map(k=>[k,k]),
 seg('sShape',[['I','Lige'],['L','L-form'],['U','U-form'],['H','H-form']],()=>S.shape||'I',(s,v)=>{s.shape=v;if(v!='I'&&!s.wing)s.wing={w:5.5,l:6}});
 seg('sWside',[['L','Til venstre'],['R','Til højre']],()=>S.wside||'R',(s,v)=>s.wside=v);
 seg('sKdir',[['have','Haven'],['vej','Vejen']],()=>kdirOf(S),(s,v)=>s.kdir=v);
+/* ---------- nuværende hus: riv ned eller byg om ---------- */
+var RENO={let:[5000,10000,'let (overflader, køkken/bad)'],mellem:[10000,16000,'mellem (også el, vinduer, isolering)'],total:[18000,22000,'gennemgribende (tag, dræn, alt nyt)']};
+function oldHouse(st=S){const ex=st.plot&&st.plot.ctx&&st.plot.ctx.exist,X=st.exist||{};if(!ex&&!X.ba)return null;
+ const lv=ex&&ex.lv?ex.lv:X.fl||1,fp=ex?ex.a:null,ba=X.ba||(fp?Math.round(fp*(lv>=2?lv*.88:lv>1?1.55:.9)):null);return {ex,fp,lv,ba,year:X.year||null,src:X.ba?'salgsopstillingen':'kortet'}}
+function oldUI(){const O=oldHouse(),has=!!O;$('rowReno').hidden=!has||S.scn!='behold';$('bFromOld').hidden=!(O&&O.ex);$('cOld').checked=S.showOld===true;$('cOld').disabled=!(O&&O.ex);
+ $('iBuy').value=S.buy?S.buy.toLocaleString('da-DK'):'';
+ $('oldTxt').innerHTML=!has?'Skriv en adresse under «Grund og regler», så vises det hus, der står på grunden i dag. Du kan også læse tallene fra salgsopstillingen.':
+  `Nuværende hus: ca. <b>${O.ba} m²</b> bolig${O.fp?` på et grundplan på ca. ${O.fp} m²`:''}${O.year?`, opført ${O.year}`:''} (ifølge ${O.src}).`+(S.scn=='behold'?' Det tegnede hus regnes som en ombygning af det gamle – mere areal end i dag regnes som tilbygning.':' Det gamle hus rives ned, og det tegnede hus bygges nyt.');
+ const X=S.exist||{};$('existBox').innerHTML=X.src?`<div class="mstat">Fra salgsopstillingen: ${[X.ba&&`bolig ${X.ba} m²`,X.grund&&`grund ${X.grund.toLocaleString('da-DK')} m²`,X.year&&`opført ${X.year}`,X.rooms&&`${X.rooms} værelser`,X.kld&&`kælder ${X.kld} m²`,X.em&&`energimærke ${X.em}`].filter(Boolean).join(' · ')||'ingen tal fundet'}. <button class="tb" id="bExClr" style="margin-left:6px">Fjern</button></div>`:'';
+ const bc=$('bExClr');if(bc)bc.onclick=()=>commit(s=>{delete s.exist})}
+seg('sScn',[['nyt','Riv ned og byg nyt'],['behold','Behold og byg om']],()=>S.scn||'nyt',(s,v)=>s.scn=v);
+seg('sReno',Object.entries(RENO).map(([k,v])=>[k,k[0].toUpperCase()+k.slice(1)]),()=>S.reno||'mellem',(s,v)=>s.reno=v);
+$('cOld').onchange=e=>commit(s=>s.showOld=e.target.checked);
+$('iBuy').addEventListener('change',e=>{const v=parseInt(String(e.target.value).replace(/[^\d]/g,''),10);commit(s=>{if(v>100000)s.buy=v;else delete s.buy})});
+$('bFromOld').onclick=()=>{const O=oldHouse();if(!O||!O.ex)return;commit(s=>{fitOld(s,O)});R3&&R3.fit();toast('Huset er tegnet som det nuværende – ret det til, som du vil have det','ok')};
+function fitOld(s,O){const P=O.ex.p,c=polyC(P);let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;P.forEach(([u,v])=>{a0=Math.min(a0,u);a1=Math.max(a1,u);b0=Math.min(b0,v);b1=Math.max(b1,v)});
+ // husets akse følger vejen; brug bredde/dybde af omrids langs vejen
+ const fp=polyArea(P),bw=Math.max(5,a1-a0),bd=Math.max(5,b1-b0),k=Math.sqrt(fp/(bw*bd));
+ s.w=Math.round(Math.min(26,Math.max(6,bw*k))*10)/10;s.d=Math.round(Math.min(16,Math.max(5.5,bd*k))*10)/10;setFloors(s,O.lv>=2.5?2.5:O.lv>=2?2:O.lv>1?1.5:1);
+ s.plot.sx=R1(-(a0+a1)/2);s.plot.sb=R1(Math.max(1.5,(b0+b1)/2-s.d/2));s.scn='behold';s.shape='I'}
+// salgsopstilling: læses lokalt med pdf.js
+let PDFJS=null;async function pdfText(file){if(!PDFJS){PDFJS=await import('./vendor/pdfjs/pdf.min.mjs');PDFJS.GlobalWorkerOptions.workerSrc='vendor/pdfjs/pdf.worker.min.mjs'}
+ const doc=await PDFJS.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,disableFontFace:true}).promise;let t='';for(let i=1;i<=Math.min(doc.numPages,12);i++){const pg=await doc.getPage(i),c=await pg.getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}doc.destroy();return t}
+function parseSalg(t){t=t.replace(/\u00a0/g,' ').replace(/\s+/g,' ');const num=v=>v?parseInt(v.replace(/[.\s]/g,''),10):null,R={};
+ let m=t.match(/bolig(?:areal|\s*m²|\s*\(m2\))?\s*[:\-]?\s*(\d{2,3})\s*m/i);if(m)R.ba=+m[1];
+ m=t.match(/grund(?:areal|stykke|størrelse)?\s*[:\-]?\s*(\d{1,3}(?:\.\d{3})?|\d{3,5})\s*m/i);if(m)R.grund=num(m[1]);
+ m=t.match(/(?:opført|opførelsesår|byggeår|bygget i)\s*[:\-]?\s*(?:i\s*)?(1[6-9]\d\d|20[0-3]\d)/i);if(m)R.year=+m[1];
+ m=t.match(/(?:antal\s*)?værelser\s*[:\-]?\s*(\d{1,2})\b/i)||t.match(/\b(\d{1,2})\s*(?:vær\.|værelser)/i);if(m)R.rooms=+m[1];
+ m=t.match(/kælder(?:areal)?\s*[:\-]?\s*(\d{1,3})\s*m/i);if(m)R.kld=+m[1];
+ m=t.match(/energim[æa]rke\s*[:\-]?\s*([A-G](?:20\d\d|[0-9])?)\b/i);if(m)R.em=m[1].toUpperCase();
+ m=t.match(/kontant(?:pris)?\s*[:\-]?\s*(?:kr\.?\s*)?(\d{1,3}(?:\.\d{3}){2,3})/i)||t.match(/(?:udbudspris|pris)\s*[:\-]?\s*(?:kr\.?\s*)?(\d{1,3}(?:\.\d{3}){2,3})/i);if(m)R.price=num(m[1]);
+ return R}
+$('bPdf').onclick=()=>$('fPdf').click();
+$('fPdf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('existBox').textContent='Læser PDF …';
+ try{const R=parseSalg(await pdfText(f));const n=Object.keys(R).length;commit(s=>{s.exist={...R,src:'pdf'};if(R.price&&!s.buy)s.buy=R.price;if(R.kld&&(!s.kaelder||s.kaelder=='ingen')&&s.scn=='behold')s.kaelder='lukket'});
+  toast(n?`Fandt ${n} tal i salgsopstillingen`:'Fandt ingen tal i PDF\'en – er det en scannet PDF?',n?'ok':'');if(!S.plot.ctx&&!S.plot.adr)toast('Skriv også adressen, så grunden og huset tegnes')}
+ catch(err){console.warn(err);$('existBox').textContent='PDF\'en kunne ikke læses. Prøv en anden fil.'}};
+
 seg('sKld',[['ingen','Ingen'],['lukket','Uden vinduer'],['lys','Med vinduer'],['fritlagt','Fritlagt']],()=>S.kaelder||'ingen',(s,v)=>s.kaelder=v);
 seg('sCar',[['n','Ingen'],['c','Carport'],['g','Garage']],()=>S.garage?'g':S.carp?'c':'n',(s,v)=>{s.carp=v=='c'?1:0;s.garage=v=='g'?1:0});
 seg('sTer',[['fliser','Fliser'],['trae','Træ'],['ingen','Ingen']],()=>S.ter,(s,v)=>s.ter=v);
@@ -1235,7 +1345,7 @@ $('cnts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 let playT=0;function playDay(){clearInterval(playT);S.sun.hr=5;playT=setInterval(()=>{S.sun.hr+=.25;if(S.sun.hr>21.5)clearInterval(playT);$('iHr')._sync();R3&&R3.placeSun()},60)}
 // visningsknapper
 $('vbar').innerHTML=[['ext','Udefra'],['doll','Dukkehus'],['walk','Gå rundt'],['plan','Plan 2D']].map(([k,l])=>`<button data-v="${k}" aria-pressed="${k=='ext'}">${l}</button>`).join('');
-$('vbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curView=b.dataset.v;[...$('vbar').children].forEach(x=>x.setAttribute('aria-pressed',x==b));const pl=curView=='plan';$('view').classList.toggle('plan',pl);$('planTools').hidden=!pl;$('joy').style.display=curView=='walk'&&matchMedia('(pointer:coarse)').matches?'block':'none';$('zbar').hidden=curView=='walk';$('cmenu').hidden=true;$('zbar').querySelector('[data-z=cam]').style.display=pl?'none':'';$('rmPop').hidden=true;$('planSvg').style.display=pl?'block':'none';$('cv').style.display=pl?'none':'block';if(pl)drawPlan();else R3&&R3.setMode(curView);fbarUI()});
+$('vbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curView=b.dataset.v;[...$('vbar').children].forEach(x=>x.setAttribute('aria-pressed',x==b));const pl=curView=='plan';$('view').classList.toggle('plan',pl);$('planTools').hidden=!pl;$('joy').style.display=curView=='walk'&&matchMedia('(pointer:coarse)').matches?'block':'none';$('zbar').hidden=curView=='walk'&&matchMedia('(pointer:coarse)').matches;$('zbar').classList.toggle('wk',curView=='walk');$('cmenu').hidden=true;$('zbar').querySelector('[data-z=cam]').style.display=pl?'none':'';$('rmPop').hidden=true;$('planSvg').style.display=pl?'block':'none';$('cv').style.display=pl?'none':'block';if(pl)drawPlan();else R3&&R3.setMode(curView);fbarUI()});
 window.vsOnFl=f=>{planFl=f;fbarUI()};
 let INV=(()=>{try{return JSON.parse(localStorage.getItem('vsInv'))||{x:false,y:false}}catch(e){return {x:false,y:false}}})();function walkInv(){return INV}
 ['invX','invY'].forEach(id=>{const c=$(id);c.checked=INV[id=='invX'?'x':'y'];c.onchange=()=>{INV[id=='invX'?'x':'y']=c.checked;try{localStorage.setItem('vsInv',JSON.stringify(INV))}catch(e){}}});
@@ -1285,12 +1395,13 @@ $('mini').addEventListener('click',e=>{const sv=$('miniSvg').querySelector('svg'
  miniW.x=Math.max(-S.w/2+.5,Math.min(S.w/2-.5,P.x));miniW.z=Math.max(-S.d/2+.5,Math.min(S.d/2-.5,P.y));toast('Du står nu her','ok')});
 function pvUI(){if(!S.pv){$('pvTxt').textContent='';return}const pv=pvCalc();$('pvTxt').innerHTML=pv.n?`<b>${pv.n} paneler · ${f1(pv.kwp,1)} kWp · ca. ${pv.kwh.toLocaleString('da-DK')} kWh om året.</b> Tagfladen vender mod ${AZN(pv.az)}${pv.tilt==10?' (stativer på fladt tag)':''}. En typisk husstand bruger 4.000–5.000 kWh om året; en varmepumpe og elbil kan fordoble det.`:(pv.note||'Der er ikke plads til solceller på tagfladen.')}
 let MUNI=null;const muniReady=()=>MUNI||(loadMuni().then(m=>{MUNI=m;if($('secPrice').open)priceUI()}).catch(()=>{}),null);
-function marketHTML(){const M=muniReady();if(!M||!S.plot.muni)return '';const m=M.list.find(x=>x.slug==S.plot.muni),v=M.sold.byMuni[S.plot.muni]&&M.sold.byMuni[S.plot.muni].villa;if(!m||!v)return '';const e=etageareal();return `<div class="mstat">📍 <b>${m.name}</b>: villaer er solgt for ca. ${Math.round(v.medM2/1000)} t. kr./m² (median, ${v.n} salg). Et hus på ${f1(e,0)} m² svarer ved den pris til ca. <b>${mio(v.medM2*e)} kr.</b> inkl. grund – nyere huse handles typisk over medianen.</div>`}
+function marketHTML(){return ''}
 function priceUI(){const P=priceEst(),B0=bebyg(),D=dims(),pv=S.pv?pvCalc():null;
- $('priceBox').innerHTML=`<div class="pbig">${kr(P.lo)} – ${kr(P.hi)}</div>${marketHTML()}<p class="small">Groft pejlemærke inkl. moms, uden grund. Ikke et tilbud: prisen afhænger især af entreprenør, køkken/bad, fundering og egnen.</p>${SRC_HTML}
+ const O=oldHouse(),alt=O?priceEst({...S,scn:S.scn=='behold'?'nyt':'behold'}):null,lbl={behold:'Behold og byg om',nyt:'Riv ned og byg nyt'},cur=S.scn=='behold'?'behold':'nyt';
+ $('priceBox').innerHTML=`<div class="pbig">${kr(P.lo)} – ${kr(P.hi)}</div>${S.buy?`<div class="mstat">Med købsprisen på ${kr(S.buy)}: <b>${kr(S.buy+P.lo)} – ${kr(S.buy+P.hi)}</b> i alt.</div>`:''}${O?`<div class="mstat">Samme hus på to måder: <b>${lbl[cur]}</b> ${kr(P.lo)}–${kr(P.hi)} · ${lbl[cur=='nyt'?'behold':'nyt']} ${kr(alt.lo)}–${kr(alt.hi)} Ombygning kræver, at det gamle hus er i en stand, der kan bære det.</div>`:''}<p class="small">Groft pejlemærke inkl. moms, uden ${S.buy?'købspris':'grund'}. Ikke et tilbud: prisen afhænger især af entreprenør, køkken/bad, fundering og egnen.</p>${SRC_HTML}
  <table class="ptab">${P.lines.map(l=>`<tr><td>${l[0]}</td><td>${kr(l[1])}–${kr(l[2])}</td></tr>`).join('')}</table>
  <table class="ptab"><tr><td>Etageareal</td><td>${f1(B0.e,0)} m²</td></tr><tr><td>Bebyggelse</td><td>${f1(B0.pct,0)} % af ${f1(B0.area,0)} m²</td></tr><tr><td>Kiphøjde</td><td>${f1(D.top,1)} m</td></tr>${pv&&pv.n?`<tr><td>Solceller</td><td>${pv.kwh.toLocaleString('da-DK')} kWh/år</td></tr>`:''}</table>`}
-function syncUI(lite){statsUI(lite);$('rowKdir').hidden=S.kaelder!='fritlagt';{const sh=S.shape||'I',B=wingBlocks(S);$('wingRows').hidden=sh=='I';$('rowWside').hidden=sh!='L';$('wingTxt').textContent=sh=='I'?'':!B.length?'Huset er for smalt til fløje – gør det bredere.':`${B.length==1?'Fløjen':B.length+' fløje'} i 1 plan, i alt ${f1(wingArea(S),0)} m². ${sh=='H'?'To fløje mod vejen og to mod haven.':sh=='U'?'Begge fløje går mod haven og giver en læ gårdhave.':'Fløjen går mod haven.'}`}$('kldTxt').textContent={ingen:'',lukket:'Kælder under hele huset uden vinduer – til teknik, vask og opbevaring. Tæller ikke med i etagearealet.',lys:'Kælder med vinduer i lyskasser, så der kommer dagslys ned. Tæller normalt ikke med i etagearealet.',fritlagt:'Underetage med vinduer og dør direkte ud til haven, som ligger lavere. Den fritlagte del tæller med i etagearealet og som en etage.'}[S.kaelder||'ingen'];document.querySelectorAll('#panel [id]').forEach(el=>el._sync&&el._sync());[...$('gal').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==S.tpl));$('kvN').textContent=S.dorm;$('cChim').checked=!!S.chim;$('cPv').checked=!!S.pv;$('pvRow').style.display=S.pv?'':'none';$('cUd').checked=!!S.udestue;$('cAn').checked=!!S.anneks;$('cPool').checked=!!S.pool;pvUI();if(!lite&&$('secPrice').open)priceUI();$('bUndo').disabled=!hist.length;$('bRedo').disabled=!fut.length;$('cPano').checked=!!S.pano;cntUI();badges();fbarUI();if(curView=='plan')drawPlan()}
+function syncUI(lite){statsUI(lite);$('rowKdir').hidden=S.kaelder!='fritlagt';{const sh=S.shape||'I',B=wingBlocks(S);$('wingRows').hidden=sh=='I';$('rowWside').hidden=sh!='L';$('wingTxt').textContent=sh=='I'?'':!B.length?'Huset er for smalt til fløje – gør det bredere.':`${B.length==1?'Fløjen':B.length+' fløje'} i 1 plan, i alt ${f1(wingArea(S),0)} m². ${sh=='H'?'To fløje mod vejen og to mod haven.':sh=='U'?'Begge fløje går mod haven og giver en læ gårdhave.':'Fløjen går mod haven.'}`}$('kldTxt').textContent={ingen:'',lukket:'Kælder under hele huset uden vinduer – til teknik, vask og opbevaring. Tæller ikke med i etagearealet.',lys:'Kælder med vinduer i lyskasser, så der kommer dagslys ned. Tæller normalt ikke med i etagearealet.',fritlagt:'Underetage med vinduer og dør direkte ud til haven, som ligger lavere. Den fritlagte del tæller med i etagearealet og som en etage.'}[S.kaelder||'ingen'];document.querySelectorAll('#panel [id]').forEach(el=>el._sync&&el._sync());[...$('gal').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==S.tpl));$('kvN').textContent=S.dorm;$('cChim').checked=!!S.chim;$('cPv').checked=!!S.pv;$('pvRow').style.display=S.pv?'':'none';$('cUd').checked=!!S.udestue;$('cAn').checked=!!S.anneks;$('cPool').checked=!!S.pool;pvUI();oldUI();if(!lite&&$('secPrice').open)priceUI();$('bUndo').disabled=!hist.length;$('bRedo').disabled=!fut.length;$('cPano').checked=!!S.pano;cntUI();badges();fbarUI();if(curView=='plan')drawPlan()}
 let lastNotes='';function rebuild(){if(S.roof=='flad'&&(S.fl==1.5||S.fl==2.5))setFloors(S,2);if(R3){R3.build();const n=R3.notes().join('|');if(n&&n!=lastNotes)R3.notes().forEach(t=>toast(t));lastNotes=n}else{const n=genOpen().notes;n.forEach(t=>toast(t))}}
 
 /* ---- del, billede ---- */
@@ -1310,27 +1421,72 @@ function toUTM32(lat,lon){const a=6378137,f=1/298.257222101,k0=.9996,e2=f*(2-f),
 /* ---------- adresse: DAR-søgning, grundareal (Matriklen), kommune, priser, regler ---------- */
 async function gunzipB64(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}
 const once=f=>{let p=null;return()=>p||(p=f().catch(e=>{p=null;throw e}))};
-const loadDar=once(async()=>{const d=await fetch('data/dar_husnumre.json').then(r=>r.json()),f=await gunzipB64(d.husnumre),out=[];for(let i=0;i<f.length;i+=4)out.push({t:f[i+1],l:String(f[i+1]).toLowerCase(),lat:f[i+2],lon:f[i+3]});return out});
-const loadGA=once(async()=>{const d=await fetch('data/grundareal.json').then(r=>r.json()),f=await gunzipB64(d.data),sc=d.logScale||20,C=.01,g=new Map();for(let i=0;i<f.length-2;i+=3){const k=Math.floor(f[i]/C)+','+Math.floor(f[i+1]/C);(g.get(k)||g.set(k,[]).get(k)).push([f[i],f[i+1],f[i+2]])}
- return(lat,lon)=>{const ci=Math.floor(lat/C),cj=Math.floor(lon/C);let b=null,bd=null;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const P=g.get((ci+a)+','+(cj+c));if(P)for(const [la,lo,v] of P){const dd=(la-lat)**2+(lo-lon)**2;if(bd===null||dd<bd){bd=dd;b=v}}}return b===null||bd>.003**2?null:Math.round(2**(b/sc))}});
-const loadMuni=once(async()=>{const [geo,sold,meta]=await Promise.all(['geo','sold','meta'].map(n=>fetch('data/'+n+'.json').then(r=>r.json())));return {geo,sold,list:(meta.municipalities||[]).map(m=>({slug:m.slug,name:m.name}))}});
+const loadDar=once(async()=>{const d=await fetch('data/vs/adresser.json').then(r=>r.json()),f=await gunzipB64(d.data),out=[];for(let i=0;i<f.length;i+=3)out.push({t:f[i],l:String(f[i]).toLowerCase(),lat:f[i+1],lon:f[i+2]});return out});
+const loadMuni=once(async()=>{const geo=(await fetch('data/vs/kommuner.json').then(r=>r.json())).kommuner;return {geo,list:Object.entries(geo).map(([slug,g])=>({slug,name:g.name}))}});
 function inRing(lat,lon,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,yi]=ring[i],[xj,yj]=ring[j];if(((yi>lat)!=(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi))c=!c}return c}
 async function muniAt(lat,lon){const M=await loadMuni();for(const [slug,g] of Object.entries(M.geo)){const b=g.bbox;if(b&&(lon<b[0]||lon>b[2]||lat<b[1]||lat>b[3]))continue;const rings=g.rings||[];if(rings.some(r=>inRing(lat,lon,r)))return slug}return null}
 // byggeprisfaktor efter landsdel (skøn ud fra Bolius: lidt billigere jo længere vestpå)
 const regionFactor=(lat,lon)=>lon>14.5?[.95,'Bornholm']:lon<10.0?[.88,'Jylland']:lon<10.95&&lat<55.7?[.9,'Fyn']:(lat>55.55&&lon>12.0)?[1,'Hovedstadsområdet']:[.95,'Sjælland'];
 async function muniUI(){const M=await loadMuni().catch(()=>null);if(!M)return;const sel=$('selMuni');if(sel.options.length<=1)M.list.slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).forEach(m=>sel.add(new Option(m.name,m.slug)));sel.value=S.plot.muni||'';
- const m=S.plot.muni&&M.list.find(x=>x.slug==S.plot.muni),v=m&&M.sold.byMuni[m.slug]&&M.sold.byMuni[m.slug].villa;const rf=regionFactor(S.plot.lat,S.plot.lon);
- $('muniBox').innerHTML=m?(v?`<div class="mstat">Villaer i <b>${m.name}</b> er solgt for ca. <b>${Math.round(v.medM2/1000)} t. kr./m²</b> (median, ${v.n} salg de seneste ${M.sold.windowMonths||24} mdr., typisk ${v.medSize} m² fra ${v.medYear}). Byggeprisen regnes med niveau for ${rf[1].toLowerCase()}.</div>`:`<div class="mstat">${m.name}: ingen salgsdata.</div>`):'<span>Vælg kommune for lokale villapriser. Boligtracker dækker '+M.list.length+' kommuner.</span>'}
+ const m=S.plot.muni&&M.list.find(x=>x.slug==S.plot.muni);const rf=regionFactor(S.plot.lat,S.plot.lon);
+ $('muniBox').innerHTML=m?`<div class="mstat">Kommune: <b>${m.name}</b>. Byggeprisen regnes med niveau for ${rf[1].toLowerCase()}.</div>`:'<span>Vælg kommune, eller skriv en adresse ovenfor.</span>'}
 async function applyAddress(a,fromChat){const lat=a.lat,lon=a.lon,msgs=[];$('adrTxt').textContent='Henter grund og regler …';$('adrSugg').hidden=true;$('iAdr').value=a.t;
- const [area,slug,rules]=await Promise.all([loadGA().then(f=>f(lat,lon)).catch(()=>null),muniAt(lat,lon).catch(()=>null),fetchRules(lat,lon)]);
- commit(s=>{Object.assign(s.plot,{lat,lon,adr:a.t,muni:slug||s.plot.muni||'',fromListing:s.plot.fromListing});if(area){const w=Math.max(12,Math.min(50,Math.round(Math.sqrt(area/1.8)*2)/2)),d=Math.max(15,Math.min(70,Math.round(area/w*2)/2));Object.assign(s.plot,{w,d,bw:null,area,areaSrc:'Matriklen'})}
+ const [site,slug,rules]=await Promise.all([loadSite(lat,lon).catch(e=>{console.warn(e);return null}),muniAt(lat,lon).catch(()=>null),fetchRules(lat,lon)]);const area=site?site.area:null;
+ commit(s=>{Object.assign(s.plot,{lat,lon,adr:a.t,muni:slug||s.plot.muni||'',fromListing:s.plot.fromListing});if(site){Object.assign(s.plot,{w:site.w,d:site.d,bw:Math.abs(site.bw-site.w)>.5?site.bw:null,area,areaSrc:'Matriklen',poly:site.poly,roadDeg:site.A,fall:s.plot.fall||0,ctx:{exist:site.exist,own:site.own,nb:site.nb,rd:site.rd,nbp:site.nbp,road:site.road,osm:site.osm}});
+   const ex=site.exist;if(ex){const c=polyC(ex.p);s.plot.sx=R1(-c[0]);s.plot.sb=R1(Math.max(1.5,Math.min(site.d-s.d-1,c[1]-s.d/2)))}else{s.plot.sx=0;s.plot.sb=Math.max(3,Math.min(8,site.d*.2))}}
+  else{delete s.plot.poly;delete s.plot.ctx;delete s.plot.roadDeg}
   if(rules){s.plot.rules={nr:rules.plannr,navn:rules.plannavn,bp:rules.bebygpct,maxetager:rules.maxetager,maxh:rules.maxbygnhjd};if(rules.bebygpct)s.plot.bp=rules.bebygpct}});
  const M=await loadMuni().catch(()=>null),mn=slug&&M?(M.list.find(x=>x.slug==slug)||{}).name:null;
- if(area)msgs.push(`Grunden er <b>${area.toLocaleString('da-DK')} m²</b> ifølge Matriklen – tegnet som ca. ${f1(S.plot.w,1)} × ${f1(S.plot.d,1)} m.`);else msgs.push('Grundens areal kunne ikke slås op her – tast målene ind.');
+ if(site){const ex=site.exist;msgs.push(`Grunden er <b>${area.toLocaleString('da-DK')} m²</b> ifølge Matriklen og er tegnet med de rigtige skel${site.road?` mod ${esc(site.road)}`:''}.`);
+  if(ex)msgs.push(`Det nuværende hus (ca. ${ex.a} m² grundplan${ex.lv?`, ${ex.lv} etage${ex.lv>1?'r':''}`:''}) er vist som gråt omrids – det nye hus står samme sted, til du flytter det.`);else if(site.osm)msgs.push('Der står ingen bygning på grunden i kortdata.');
+  if(!site.osm)msgs.push('Naboer og veje kunne ikke hentes lige nu – grunden er tegnet uden.')}
+ else msgs.push('Grundens skel kunne ikke slås op her – tast målene ind. Matrikeldata dækker Region Hovedstaden.');
  if(rules)msgs.push(`Kommuneplanramme ${esc(rules.plannr)}: ${rules.bebygpct??'–'} % bebyggelse, ${rules.maxetager??'–'} etager${rules.maxbygnhjd?`, ${rules.maxbygnhjd} m`:''}.`);else msgs.push('Kommuneplanens regler kunne ikke hentes – 30 % er brugt.');
- if(mn){const v=M.sold.byMuni[slug]&&M.sold.byMuni[slug].villa;if(v)msgs.push(`I ${mn} er villaer solgt for ca. ${Math.round(v.medM2/1000)} t. kr./m² (median).`)}
  msgs.push('Tjek altid lokalplan og servitutter hos kommunen. Grundens form og vejens retning skal du selv rette.');
  $('adrTxt').innerHTML=msgs.join(' ');muniUI();if(fromChat)chatSay('<p>'+msgs.join('</p><p>')+'</p>')}
+/* ---------- grund fra Matriklen + omgivelser fra OpenStreetMap ---------- */
+const MAT_T=2000;
+const matTile=(()=>{const C=new Map();return (tx,ty)=>{const k=tx+'_'+ty;if(!C.has(k))C.set(k,fetch('data/vs/mat/'+k+'.json').then(r=>r.ok?r.json():null).then(d=>d?d.p.map(f=>{const r=[];for(let i=0;i<f.length;i+=2)r.push([d.o[0]+f[i]/10,d.o[1]+f[i+1]/10]);return r}):[]).catch(()=>{C.delete(k);return []}));return C.get(k)}})();
+function inPoly(x,y,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,yi]=r[i],[xj,yj]=r[j];if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c};
+function polyArea(r){let a=0;for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]);return Math.abs(a/2)};
+function polyC(r){let a=0,cx=0,cy=0;for(let i=0,j=r.length-1;i<r.length;j=i++){const c=r[j][0]*r[i][1]-r[i][0]*r[j][1];a+=c;cx+=(r[j][0]+r[i][0])*c;cy+=(r[j][1]+r[i][1])*c}return Math.abs(a)<1e-6?[r.reduce((s,p)=>s+p[0],0)/r.length,r.reduce((s,p)=>s+p[1],0)/r.length]:[cx/(3*a),cy/(3*a)]};
+function segD(px,py,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,l2=vx*vx+vy*vy||1e-9;let t=((px-ax)*vx+(py-ay)*vy)/l2;t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-vx*t,py-ay-vy*t)};
+async function findParcel(x,y){const tx=Math.floor(x/MAT_T),ty=Math.floor(y/MAT_T),L=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)L.push(matTile(tx+a,ty+b));const all=(await Promise.all(L)).flat();
+ let hit=all.filter(r=>inPoly(x,y,r)).sort((a,b)=>polyArea(a)-polyArea(b))[0];
+ if(!hit){let bd=15;for(const r of all)for(let i=0;i<r.length;i++){const j=(i+1)%r.length,d=segD(x,y,r[i][0],r[i][1],r[j][0],r[j][1]);if(d<bd){bd=d;hit=r}}}
+ return {ring:hit||null,all}}
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+async function osmAround(lat,lon,r=110){const q=`[out:json][timeout:20];(way["building"](around:${r},${lat},${lon});way["highway"](around:${r+50},${lat},${lon}););out geom;`;
+ for(const u of OVERPASS){try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),14000);const res=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ac.signal});clearTimeout(t);if(!res.ok)continue;const j=await res.json();return j.elements||[]}catch(e){}}return null}
+const ROADW={motorway:12,trunk:10,primary:9,secondary:8,tertiary:7,unclassified:6,residential:6,living_street:5,service:3.5,pedestrian:4,footway:1.6,path:1.4,cycleway:2,track:3};
+// omsæt UTM til grundens koordinater: u på tværs, v fra skel mod vej og ind i haven
+function siteFrame(ring,roads,ax,ay){let best=null;
+ for(let i=0;i<ring.length;i++){const j=(i+1)%ring.length,[x0,y0]=ring[i],[x1,y1]=ring[j],L=Math.hypot(x1-x0,y1-y0);if(L<2.5)continue;const mx=(x0+x1)/2,my=(y0+y1)/2;
+  let nx=(y1-y0)/L,ny=-(x1-x0)/L;if(inPoly(mx+nx*.4,my+ny*.4,ring)){nx=-nx;ny=-ny}
+  let d=99;for(const rd of roads){if(ROADW[rd.k]<3)continue;for(let k=0;k<rd.p.length-1;k++)d=Math.min(d,segD(mx+nx*1,my+ny*1,...rd.p[k],...rd.p[k+1]))}
+  const sc=(roads.length?d:segD(ax,ay,x0,y0,x1,y1))-Math.min(L,30)*.08;if(!best||sc<best.sc)best={sc,mx,my,nx,ny,L,d}}
+ if(!best)return null;const A=(Math.atan2(best.nx,best.ny)*180/Math.PI+360)%360,a=A*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+ const T=(x,y)=>{const de=x-best.mx,dn=y-best.my;return [de*ca-dn*sa,-de*sa-dn*ca]};return {A,T,roadDist:best.d}}
+function sliceU(poly,v){const us=[];for(let i=0;i<poly.length;i++){const [u0,v0]=poly[i],[u1,v1]=poly[(i+1)%poly.length];if((v0<=v&&v1>v)||(v1<=v&&v0>v))us.push(u0+(u1-u0)*(v-v0)/(v1-v0))}return us.length>=2?[Math.min(...us),Math.max(...us)]:null};
+function R1(v){return Math.round(v*10)/10}
+async function loadSite(lat,lon){const [x,y]=toUTM32(lat,lon);const P=await findParcel(x,y);if(!P.ring)return null;
+ const els=await osmAround(lat,lon);const roads=[],blds=[];
+ if(els)for(const e of els){if(!e.geometry)continue;const pts=e.geometry.map(g=>toUTM32(g.lat,g.lon));if(e.tags&&e.tags.highway){roads.push({k:e.tags.highway,p:pts,n:e.tags.name||''})}else if(e.tags&&e.tags.building&&pts.length>=4){const lv=parseFloat(e.tags['building:levels']),h=parseFloat(e.tags.height);blds.push({p:pts.slice(0,-1),lv:isFinite(lv)?lv:null,h:isFinite(h)?h:null,t:e.tags.building,roof:e.tags['roof:shape']||''})}}
+ const F=siteFrame(P.ring,roads,x,y);if(!F)return null;
+ let poly=P.ring.map(p=>F.T(...p)).map(([u,v])=>[u,Math.max(0,v)]);const d=Math.max(...poly.map(p=>p[1]));
+ const s0=sliceU(poly,Math.min(1.5,d*.1))||[Math.min(...poly.map(p=>p[0])),Math.max(...poly.map(p=>p[0]))],c0=(s0[0]+s0[1])/2;poly=poly.map(([u,v])=>[R1(u-c0),R1(v)]);
+ const s1=sliceU(poly,d-Math.min(1.5,d*.1))||s0.map(u=>u-c0),w=Math.max(6,s0[1]-s0[0]),bw=Math.max(4,s1[1]-s1[0]);
+ const TT=(px,py)=>{const [u,v]=F.T(px,py);return [R1(u-c0),R1(v)]};
+ // eksisterende bygninger på grunden og naboer
+ let exist=null;const own=[],nb=[];
+ for(const b of blds){const c=polyC(b.p),inside=inPoly(c[0],c[1],P.ring),loc=b.p.map(p=>TT(...p)),[cu,cv]=TT(...c);if(Math.hypot(cu,cv-d/2)>95)continue;const ar=polyArea(b.p);
+  const lv=b.lv??(['garage','shed','carport','garages','roof'].includes(b.t)||ar<35?1:null);const h=b.h??(lv?lv*2.9+.4:null);
+  const o={p:loc,lv,h,t:b.t,a:Math.round(ar)};if(inside)own.push(o);else nb.push(o)}
+ own.sort((a,b)=>b.a-a.a);if(own.length&&own[0].a>=30)exist=own.shift();
+ const rd=roads.map(r=>({k:r.k,n:r.n,w:ROADW[r.k]||5,p:r.p.map(p=>TT(...p))})).filter(r=>r.p.some(([u,v])=>Math.hypot(u,v-d/2)<160));
+ const nbp=P.all.filter(r=>r!==P.ring).map(r=>{const c=polyC(r),[cu,cv]=TT(...c);return Math.hypot(cu,cv-d/2)<70?r.map(p=>TT(...p)):null}).filter(Boolean).slice(0,60);
+ const road=rd.filter(r=>r.w>=3).map(r=>{let m=99;for(let k=0;k<r.p.length-1;k++)m=Math.min(m,segD(0,-1,...r.p[k],...r.p[k+1]));return [m,r]}).sort((a,b)=>a[0]-b[0])[0];
+ return {A:Math.round(F.A),poly,area:Math.round(polyArea(P.ring)),w:R1(w),bw:R1(bw),d:R1(d),exist,own:own.slice(0,4),nb:nb.slice(0,90),rd,nbp,road:road&&road[1].n||'',osm:!!els,roadDist:F.roadDist}}
 async function findAddress(q,fromChat){q=q.trim();if(!q)return;$('adrTxt').textContent='Søger …';
  try{const D=await loadDar();const ql=q.toLowerCase().replace(/\s+/g,' ');let hit=D.find(r=>r.l.startsWith(ql))||D.find(r=>r.l.includes(ql));
   if(!hit){const parts=ql.split(/[ ,]+/).filter(Boolean);hit=D.find(r=>parts.every(p=>r.l.includes(p)))}
@@ -1392,13 +1548,8 @@ function printSheet(){const st=S,tp=TPL.find(t=>t.id==st.tpl),img=R3?R3.shot():'
 $('bPrint').onclick=printSheet;
 
 /* ---------- åbnet fra en boligannonce ---------- */
-async function fromListing(){const q=new URLSearchParams(location.search);const lot=+q.get('lot'),lat=+q.get('lat'),lon=+q.get('lon'),adr=q.get('adr')||'';if(!lot||!lat||!lon)return;
- const key=`${lat},${lon},${lot}`;if(S.plot.srcKey==key)return;
- const w=Math.max(12,Math.min(50,Math.round(Math.sqrt(lot/2)*2)/2)),d=Math.max(15,Math.min(70,Math.round(lot/w*2)/2));
- commit(s=>{Object.assign(s.plot,{w,d,bw:null,fall:0,lat,lon,adr,srcKey:key,fromListing:1,rules:null})});$('iAdr').value=adr;
- chatSay(`<p>Jeg har sat grunden op ud fra annoncen for <b>${adr.replace(/</g,'&lt;')}</b>: ${lot.toLocaleString('da-DK')} m², som jeg har tegnet som ca. ${f1(w,1)} × ${f1(d,1)} m. Det gamle hus er revet ned i skitsen.</p><p class="sm-hint">Kender du grundens rigtige mål eller form, så ret dem under «Grund og regler». Vejens retning er gættet (nord).</p>`,['Hvad koster huset?','Kan huset være på grunden?','Vis solen om aftenen']);
- muniAt(lat,lon).then(sl=>{if(sl){S.plot.muni=sl;changed();muniUI()}}).catch(()=>{});
- const p=await fetchRules(lat,lon);if(p){commit(s=>{s.plot.rules={nr:p.plannr,navn:p.plannavn,bp:p.bebygpct,maxetager:p.maxetager,maxh:p.maxbygnhjd};if(p.bebygpct)s.plot.bp=p.bebygpct});chatSay(`<p>Kommuneplanen (ramme ${p.plannr}, «${String(p.plannavn||'').replace(/</g,'&lt;')}») tillader ${p.bebygpct??'–'} % bebyggelse og ${p.maxetager??'–'} etager.${p.maxetager&&p.maxetager<S.fl?` Dit hus har flere etager end det – skriv fx «1 plan».`:''}</p>`)}}
+async function fromListing(){const q=new URLSearchParams(location.search),adr=(q.get('adr')||'').trim();if(!adr)return;
+ if(S.plot.srcKey==adr)return;commit(s=>{s.plot.srcKey=adr});$('iAdr').value=adr;await findAddress(adr,true)}
 
 /* ======================= KOMMANDOFELT (regelbaseret dansk) ======================= */
 function sunEl(lat,lon,day,hr){const rad=Math.PI/180,B=360/365*(day-81)*rad,EoT=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B),dst=day>=88&&day<=299?1:0,decl=23.44*Math.sin(B)*rad,H=((hr+(4*(lon-15*(1+dst))+EoT)/60)-12)*15*rad,phi=lat*rad;return Math.asin(Math.sin(phi)*Math.sin(decl)+Math.cos(phi)*Math.cos(decl)*Math.cos(H))/rad}
@@ -1557,7 +1708,7 @@ function answerQ(t){
   return {html:`<p>Der er ${L.length==1?'et problem':L.length+' problemer'}:</p><ul>${L.map(x=>`<li>${x[0]}</li>`).join('')}</ul><p>Vil du have, at jeg retter det?</p>`,ask:1,chips:[...new Set(L.map(x=>x[1]))].slice(0,3)}}
  if(/solcelle|strøm|kwh|energi|elregning/.test(t)){const pv=pvCalc({...S,pv:1});if(!pv.n)return {html:`<p>${pv.note||'Der er ikke plads til solceller på taget, som det ser ud nu.'}</p>`,chips:['Saddeltag']};
   return {html:`<p>Den bedste tagflade vender mod <b>${AZN(pv.az)}</b>. Der er plads til ca. ${pv.n} paneler (${f1(pv.kwp,1)} kWp), som giver omkring <b>${pv.kwh.toLocaleString('da-DK')} kWh om året</b>.</p><p class="sm-hint">Tommelfingerregel: ca. 1.000 kWh pr. kWp mod syd; øst/vest giver ca. 20 % mindre. En typisk husstand bruger 4.000–5.000 kWh.</p>`,chips:S.pv?['Hvad koster huset?']:['Læg solceller på taget']}}
- if(/sol|skygge|lys i haven|solrig/.test(t)){const A=ROADB[S.plot.road]||0,gaz=(A+180)%360,set=sunEdge(S,'set');return {html:`<p>Haven vender mod <b>${AZN(gaz)}</b>${devS(gaz)<50?' – den får sol det meste af dagen':devS(gaz)<100?' – den får sol en del af dagen':' – den ligger i husets skygge en stor del af dagen'}. Den ${dayStr(S.sun.day)} går solen ned omkring kl. ${String(Math.floor(set)).padStart(2,'0')}:${String(Math.round(set%1*60)).padStart(2,'0')}.</p>`,chips:['Vis solen kl 18 i juni','Vis solen i december','Afspil en dag']}}
+ if(/sol|skygge|lys i haven|solrig/.test(t)){const A=roadA(S.plot),gaz=(A+180)%360,set=sunEdge(S,'set');return {html:`<p>Haven vender mod <b>${AZN(gaz)}</b>${devS(gaz)<50?' – den får sol det meste af dagen':devS(gaz)<100?' – den får sol en del af dagen':' – den ligger i husets skygge en stor del af dagen'}. Den ${dayStr(S.sun.day)} går solen ned omkring kl. ${String(Math.floor(set)).padStart(2,'0')}:${String(Math.round(set%1*60)).padStart(2,'0')}.</p>`,chips:['Vis solen kl 18 i juni','Vis solen i december','Afspil en dag']}}
  if(/rum|værelse|soveværelse|køkken|bad|stue/.test(t)&&/hvilke|hvor mange|hvor stor|hvad/.test(t))return {html:roomsTxt()+'<p class="sm-hint">Du kan flytte vægge og omdøbe rum i «Plan 2D».</p>',chips:['Vis plantegningen','Et ekstra værelse']};
  if(/stor|m2|m²|kvadratmeter|areal|plads|bred|dyb|høj/.test(t)){const D=dims(),B0=bebyg();return {html:`<p>Huset er ${f1(S.w,1)} × ${f1(S.d,1)} m med ${flLabel(S.fl)} ${S.fl==1?'plan':'etager'}. Etagearealet er ca. <b>${f1(B0.e,0)} m²</b>, og taget når ${f1(D.top,1)} m op.</p>${roomsTxt()}`,chips:['Gør huset større','Gør huset mindre','Hvad koster huset?']}}
  return null}
@@ -1592,6 +1743,13 @@ const dirOf=t=>/venstre/.test(t)?[1,0]:/højre/.test(t)?[-1,0]:/frem|mod vejen|n
 const numIn=t=>{const m=t.match(/(\d+(?:[.,]\d+)?)\s*(?:m\b|meter)/)||t.match(/\b(\d+(?:[.,]\d+)?)\b/);return m?+m[1].replace(',','.'):null};
 const OBJS=[['pool',/pool|bassin/,'poolen',s=>s.pool,'pool'],['car',/carport|garage/,'bilen',s=>s.garage||s.carp,'carport eller garage'],['an',/anneks|gæstehus|skur|udhus/,'annekset',s=>s.anneks,'anneks'],['ud',/udestue|vinterhave/,'udestuen',s=>s.udestue,'udestue'],['house',/\bhus(et)?\b/,'huset',()=>1,'hus']];
 function special(t,raw=''){
+ // nuværende hus, købspris, gåtur fra vejen
+ if(/\b(riv(e)? (det|huset)? ?ned|nedriv|byg(ge)? nyt|nyt hus på grunden)\b/.test(t)&&!/behold/.test(t)){commit(s=>s.scn='nyt');return {html:`<p><span class="ok">✓</span> Det gamle hus rives ned, og det tegnede hus bygges nyt. Nedrivning er lagt i prisen.</p>`}}
+ if(/\b(behold|renover|bygge? om|ombyg|forbedr)\w*/.test(t)&&/\b(hus|huset|det gamle|eksisterende|nuværende)\b/.test(t)){const O=oldHouse();if(!O)return {html:'<p>Jeg kender ikke det nuværende hus endnu. Skriv adressen, eller læs salgsopstillingen under «Nuværende hus og køb».</p>'};
+  commit(s=>{if(O.ex&&s.scn!='behold')fitOld(s,O);s.scn='behold'});R3&&R3.fit();return {html:`<p><span class="ok">✓</span> Jeg har tegnet det nuværende hus${O.ex?` (ca. ${O.fp} m² grundplan)`:''}. Gør det større, giv det en ny etage eller nye vinduer – prisen regnes nu som renovering plus tilbygning.</p>`,chips:['Gør huset 2 plan','Gør huset 3 m længere','Hvad koster det?']}}
+ {const m=t.match(/(?:købspris|købe(?:s)? for|koster|pris(?:en)? er|kontantpris)\D{0,12}(\d+(?:[.,]\d+)?)\s*(mio|million|millioner|kr)?/);if(m&&/købspris|købe|kontantpris|huset koster|grunden koster/.test(t)){let v=parseFloat(m[1].replace(/\./g,'').replace(',','.'));if(/mio|million/.test(m[2]||'')||v<100)v*=1e6;if(v>1e5){commit(s=>s.buy=Math.round(v));return {html:`<p><span class="ok">✓</span> Købspris sat til ${kr(Math.round(v))} – den er lagt oven i prisen for byggeriet.</p>`}}}}
+ if(/\b(vis|skjul)\b.*\b(gamle|nuværende|eksisterende)\b.*hus/.test(t)){const on=/\bvis\b/.test(t);commit(s=>s.showOld=on);return {html:`<p><span class="ok">✓</span> Det nuværende hus er ${on?'vist som gråt spøgelse':'skjult'}.</p>`}}
+ if(/(gå|stå|stil mig) (ud )?(på|ud på) vejen|street ?view|gå rundt (på|i) (grunden|kvarteret|vejen)/.test(t)){const b=$('vbar').querySelector('[data-v="walk"]');if(b&&b.getAttribute('aria-pressed')!='true')b.click();setTimeout(()=>R3&&R3.walkOut(),30);return {html:'<p>Du står nu på vejen foran huset. Gå med piletasterne eller klik på jorden, og zoom med + og −.</p>'}}
  {const tm=t.match(TPLRX);if(tm&&!/^skift til/.test(t)&&/\b(gør|lav|skift|ændr|skal være|være en|vil have|vil hellere|byg|tegn|prøv|i stedet|lav om|om til|hellere|til en|som en|det skal)\b/.test(t)&&!/(farve|tag(et)?|facade|vindue|dør|stil på)/.test(t.replace(tm[0],''))){const tp=TPL.find(x=>x.n.toLowerCase().includes(tm[1])||x.id.includes(tm[1].replace(/'er/,'').replace(/ /g,'')));
   if(tp){const r0=interpret('skift til '+tp.n.toLowerCase());if(r0.out.length){commit(s=>r0.mut.forEach(m=>m(s)));return {html:`<p><span class="ok">✓</span> ${r0.out.join('. ')}.</p><p class="small">Dine valg for grund, kælder og husform er beholdt. Skriv «fortryd» for at gå tilbage.</p>`}}}}}
  // flyt ting
@@ -1614,12 +1772,12 @@ function special(t,raw=''){
  if(/flyt.?tilstand|jeg vil flytte ting|træk i tingene/.test(t)){zoomUI('move');return {html:'<p>Flyt-tilstand er slået til. Træk i huset, carporten, poolen eller annekset.</p>'}}
  // adresse
  {const m=t.match(/(?:min adresse er|adressen er|adresse:|grunden ligger på|grunden er på|jeg bor på|huset ligger på|find adressen|slå op|find|byg på|bygge på)\s+(.*\d.*)$/);if(m){let q=m[1].replace(/^(på|i)\s+/,'');const ix=raw.toLowerCase().indexOf(q);if(ix>=0)q=raw.substr(ix,q.length);
-  findAddress(q,true);return {html:`<p>Jeg slår «${esc(q)}» op: grundens størrelse, kommuneplanens regler og priser i kommunen …</p>`}}}
+  findAddress(q,true);return {html:`<p>Jeg slår «${esc(q)}» op: grunden i Matriklen og kommuneplanens regler …</p>`}}}
  {const m=t.match(/(?:bygge? i|kommune(?:n)?(?: er|:)?|ligger i|grund i)\s+([a-zæøå-]+(?:[ -][a-zæøå]+)?)(?:\s+kommune)?$/);if(m&&!/\d/.test(m[1])){const nm=m[1].replace(/ kommune$/,'');
   loadMuni().then(M=>{const hit=M.list.find(x=>x.name.toLowerCase()==nm||x.slug==nm.replace(/ø/g,'oe').replace(/æ/g,'ae').replace(/å/g,'aa').replace(/ /g,'-')||x.name.toLowerCase().startsWith(nm));
-   if(!hit){chatSay(`<p>Jeg har ikke data for «${esc(nm)}». Boligtracker dækker ${M.list.length} kommuner i hovedstadsområdet og Nordsjælland.</p>`);return}
-   commit(s=>s.plot.muni=hit.slug);muniUI();const v=M.sold.byMuni[hit.slug]&&M.sold.byMuni[hit.slug].villa;chatSay(`<p><span class="ok">✓</span> Kommune: ${hit.name}.${v?` Villaer er solgt for ca. ${Math.round(v.medM2/1000)} t. kr./m² (median, ${v.n} salg).`:''}</p><p class="sm-hint">Skriv en adresse for at få grundens størrelse og kommuneplanens regler.</p>`)}).catch(()=>chatSay('<p>Kommunedata kunne ikke hentes.</p>'));
-  return {html:'<p>Jeg henter tal for kommunen …</p>'}}}
+   if(!hit){chatSay(`<p>Jeg kender ikke kommunen «${esc(nm)}». Villaskitse har kommunedata for ${M.list.length} kommuner i Region Hovedstaden – andre steder kan du stadig tegne og skrive grundens mål.</p>`);return}
+   commit(s=>s.plot.muni=hit.slug);muniUI();chatSay(`<p><span class="ok">✓</span> Kommune: ${hit.name}.</p><p class="sm-hint">Skriv en adresse for at få grundens form og kommuneplanens regler.</p>`)}).catch(()=>chatSay('<p>Kommunedata kunne ikke hentes.</p>'));
+  return {html:'<p>Jeg finder kommunen …</p>'}}}
  // plan: omdøb, slå sammen, del, større/mindre, nulstil
  if(/nulstil (plan|planløsning|rummene|indretning)/.test(t)){commit(s=>s.plan=null);return {html:'<p><span class="ok">✓</span> Planløsningen er sat tilbage til standard.</p>'}}
  {const R=ROOMRX;let m=t.match(new RegExp('(?:lav|gør|omdøb|kald|brug|lave)\\s+(?:det\\s+|den\\s+)?('+R+')\\s+(?:om\\s+)?(?:til|for|som)\\s+(?:et\\s+|en\\s+)?([a-zæøå-]+)'));
@@ -1677,7 +1835,7 @@ function multiAgent(raw,t){const parts=splitDesc(t);if(parts.length<3&&t.length<
  if(notes.length)h+=`<p class="sm-hint">${notes.map(esc).join(' ')}</p>`;if(miss.length)h+=`<p class="sm-hint">Det her forstod jeg ikke: «${miss.map(esc).join('», «')}».</p>`;
  if(L.length)h+=`<p class="sm-hint">Bemærk: ${L.map(x=>x[0]).join('; ')}.</p>`;h+='<p class="sm-hint">Skriv «fortryd», så fjernes det hele på én gang.</p>';
  return {html:h,ask:L.length?1:0,chips:L.length?[L[0][1]]:null}}
-window.__dbg={open:()=>genOpen(S).list.map(o=>({f:o.f,fl:o.fl,k:o.k,s:+o.s.toFixed(2),w:o.w,h:+o.h.toFixed(2),y:+o.y.toFixed(2)})),mut:f=>{commit(f)},tpl:id=>commit(s=>{Object.assign(s,fromTpl(id),keepOf(s))}),ids:()=>TPL.map(t=>t.id),interpret:(t)=>{const r=interpret(t);return {out:r.out,miss:r.miss}},split:t=>splitDesc(t),special:t=>{const r=special(t,t);return r&&r.html},fix:t=>fixTypos(t)};
+window.__dbg={S:()=>S,find:q=>findAddress(q),open:()=>genOpen(S).list.map(o=>({f:o.f,fl:o.fl,k:o.k,s:+o.s.toFixed(2),w:o.w,h:+o.h.toFixed(2),y:+o.y.toFixed(2)})),mut:f=>{commit(f)},tpl:id=>commit(s=>{Object.assign(s,fromTpl(id),keepOf(s))}),ids:()=>TPL.map(t=>t.id),interpret:(t)=>{const r=interpret(t);return {out:r.out,miss:r.miss}},split:t=>splitDesc(t),special:t=>{const r=special(t,t);return r&&r.html},fix:t=>fixTypos(t)};
 function agent(raw){let t=raw.toLowerCase().replace(/[“”"«»]/g,'').replace(/\s+/g,' ').trim();const isQ=/\?\s*$/.test(t)||/^(hvad|hvor|hvornår|hvordan|hvorfor|hvilke|hvilken|kan jeg|må jeg|er det|er der|har jeg|passer|kan huset)\b/.test(t);
  t=t.replace(/[?!.]+$/,'').trim();t=fixTypos(t);
  if(/^(hej|hejsa|hey|goddag|godmorgen|godaften|hallo)$/.test(t))return {html:'<p>Hej! Hvad vil du ændre ved huset? Du kan også skrive «hjælp».</p>',chips:['Hjælp','Gør taget sort','Hvad koster huset?']};
@@ -1786,12 +1944,13 @@ $('tourPrev').onclick=()=>{if(!TS)return;if(TOUR[TS.i].last)endTour(false);else 
 $('tourX').onclick=()=>endTour(false);
 addEventListener('keydown',e=>{if(!TS)return;if(e.key=='Escape'){endTour(false)}else if(e.key=='ArrowRight'){$('tourNext').click()}else if(e.key=='ArrowLeft'){if(TS.i>0&&!TOUR[TS.i].last)tourGo(TS.i-1)}else if(e.key!='Enter'&&e.key!='Tab'&&e.key!=' ')return;if(e.key!='Tab'&&e.key!=' '&&e.key!='Enter')e.preventDefault();e.stopImmediatePropagation()},true);
 addEventListener('resize',()=>TS&&tourPlace());document.querySelector('aside').addEventListener('scroll',()=>TS&&tourPlace(),{passive:true});addEventListener('scroll',()=>TS&&tourPlace(),{passive:true});
+{const goWalk=f=>{const b=$('vbar').querySelector('[data-v="walk"]');if(b&&b.getAttribute('aria-pressed')!='true')b.click();setTimeout(()=>R3&&R3[f](),30)};$('wkOut').onclick=()=>goWalk('walkOut');$('wkIn').onclick=()=>goWalk('walkIn')}
 $('bHelp').onclick=()=>$('dlgHelp').showModal();$('bHelpX').onclick=()=>$('dlgHelp').close();$('hTour').onclick=startTour;$('hChat').onclick=()=>{$('dlgHelp').close();openChat();$('chI').focus()};
 $('dlgHelp').addEventListener('click',e=>{if(e.target==$('dlgHelp'))$('dlgHelp').close()});
 fromListing();
 ensureActive();houseLabel();
-try{if(!localStorage.getItem('vsTourOffered')&&!window.__vsLoaded&&!new URLSearchParams(location.search).get('lot')){localStorage.setItem('vsTourOffered','1');setTimeout(()=>toastAct('Ny her? Tag en rundvisning på 2 minutter.','Start rundvisning',startTour,16000),900)}}catch(e){}
-if(window.__vsLoaded=='saved'&&!new URLSearchParams(location.search).get('lot'))toastAct('Din seneste skitse er hentet frem.','Start forfra',()=>{commit(s=>{const k={plot:s.plot,sun:s.sun};Object.keys(s).forEach(x=>delete s[x]);Object.assign(s,JSON.parse(JSON.stringify(DEF)),fromTpl('murermester'),k)});R3&&R3.fit();toast('Du starter forfra','ok')});
+try{if(!localStorage.getItem('vsTourOffered')&&!window.__vsLoaded&&!new URLSearchParams(location.search).get('adr')){localStorage.setItem('vsTourOffered','1');setTimeout(()=>toastAct('Ny her? Tag en rundvisning på 2 minutter.','Start rundvisning',startTour,16000),900)}}catch(e){}
+if(window.__vsLoaded=='saved'&&!new URLSearchParams(location.search).get('adr'))toastAct('Din seneste skitse er hentet frem.','Start forfra',()=>{commit(s=>{const k={plot:s.plot,sun:s.sun};Object.keys(s).forEach(x=>delete s[x]);Object.assign(s,JSON.parse(JSON.stringify(DEF)),fromTpl('murermester'),k)});R3&&R3.fit();toast('Du starter forfra','ok')});
 else if(window.__vsLoaded=='share')toast('Du ser en delt skitse. Dine ændringer gemmes kun hos dig.','ok');
 
 syncUI();init3D();if(!R3)rebuild();

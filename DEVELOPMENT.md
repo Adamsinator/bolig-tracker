@@ -152,3 +152,14 @@ No logarithmic depth buffer (it disables polygonOffset). Near plane adapts to or
 - `WSTY.dannebrog`: 2 rammer + tværpost (`tr`).
 - `S.kdir` ('have'/'vej') styrer hvilken side en fritlagt kælder vender mod; mod vejen bygges trappe + dæk foran.
 - UI: "Længde" = `s.w` (langs vejen), "Bredde" = `s.d`.
+
+### Villaskitse: kun offentlige data, rigtig grund og gåtur på gaden (dec 2026)
+- Villaskitse må **ikke** bruge data fra boligportaler (`listings.json`, `sold.json`, `meta.json`). Den bruger kun:
+  - `data/vs/adresser.json` – DAR (kopi i Villaskitses eget format), `data/vs/kommuner.json` – DAGI.
+  - `data/vs/mat/<tx>_<ty>.json` – jordstykker fra Matriklen (MAT v2 `Lodflade`) i 2×2 km fliser, EPSG:25832, dm relativt til flisens hjørne. Bygges af `scripts/vs_fetch_mat.py` via workflowet `vs-mat-fetch.yml` (kører ved push af scriptet). `_status.json` viser probe og fremdrift.
+  - Plandata.dk (live) og OpenStreetMap via Overpass (live, to endpoints, timeout 14 s) til bygninger og veje. Fejler OSM, tegnes grunden uden naboer.
+- `loadSite(lat,lon)` finder jordstykket, vælger vejsiden (kanten nærmest en OSM-vej), og omregner alt til grundens ramme: `u` på tværs, `v` fra vejskel ind i haven. `S.plot.poly`, `S.plot.roadDeg`, `S.plot.ctx = {exist, own, nb, rd, nbp, road}` gemmes med skitsen, så den virker uden net bagefter. Trapez-felterne (w, d, bw) sættes som tilnærmelse til regler/kamera.
+- `commit()` fjerner `poly` hvis brugeren selv ændrer grundens mål, og `ctx` hvis vejretningen ændres.
+- Scenarie: `S.scn` = `nyt` (nedrivning i prisen) eller `behold` (renovering `S.reno` af gammelt areal + tilbygning). `S.buy` = købspris, `S.exist` = tal fra salgsopstillingen (pdf.js 4.x i `vendor/pdfjs`, læses lokalt, `isEvalSupported:false`).
+- Gåtur: udenfor huset følger øjenhøjden terrænet, kollision mod hæk, naboer og carport/anneks/pool (`outSegs`). `R3.walkOut()` stiller dig på vejen. Zoom i gåtur = kameraets FOV (22–80°).
+- Nabohuse er én samlet geometri med vertex-farver og en vindues-tekstur (`massing`). `mergeGroup` bevarer nu `color`-attributten.
