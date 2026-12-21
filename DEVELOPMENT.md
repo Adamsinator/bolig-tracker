@@ -192,3 +192,6 @@ No logarithmic depth buffer (it disables polygonOffset). Near plane adapts to or
 - Ydelse: `roofYFn()` cacher husets matrix (tag-trin 24 → 6 ms pr. opbygning). Ingen hukommelseslæk (heap stabil over 90 ændringer efter GC). Forsøg på at springe sammenfletning over under slider-træk gav 789 draw calls – rullet tilbage.
 - Adresser: `data/vs/adresser.json` (5,75 MB) er delt op med `scripts/vs_split_adr.py` i `data/vs/adr/<2 bogstaver>.json` (søgning) og `data/vs/adrpt/<i>_<j>.json` (punkter, 0,02°×0,03°). Kør scriptet igen, hvis adresselisten opdateres.
 - UI: Plan 2D skjuler gå-minikort/hjælpetekst; Gå rundt-bjælken er kompakt (⚙ for musevending, ? viser hjælp igen, hjælpeteksten forsvinder efter 7 s); mobil: kompas over værktøjslinjen, lille 💬-knap når panelet rulles, etageknapper under nøgletal i Plan 2D, kort planhjælp i højre hjørne.
+- Nabotage: `obbDom()` finder hovedretning ud fra væglængder (mod 90°). `footRects()` returnerer ét tag ved næsten rektangulære omrids (>86 %), fladt tag (`null`) ved takkede omrids, der ikke kan deles pænt, og fladt tag på strimler < 1,6 m. Undgår kæmpetage over hele omridsets boks.
+- Hække: stykker på 3 m springes over, hvis de rammer eller går tættere end 0,7 m på en bygning.
+- Visningsknapper: vælges Dukkehus/Gå rundt/Plan 2D, mens «Nuværende» eller «Før/efter» er valgt, skiftes til «Nyt hus» med en besked.
