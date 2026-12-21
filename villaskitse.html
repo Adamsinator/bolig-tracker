@@ -4,7 +4,8 @@
 <link rel="preload" href="vendor/three/three.min.js" as="script">
 <link rel="preload" href="fonts/nunito-900.woff2" as="font" type="font/woff2" crossorigin>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Villaskitse">
 <title>Villaskitse — tegn dit drømmehus — Bolig Tracker</title>
 <meta name="description" content="Tegn en skitse af dit drømmehus: vælg mellem 10 danske husstile, skift tag, facade og vinduer, gå rundt i huset i 3D, se solen på grunden og tjek om huset kan være der.">
 <link rel="canonical" href="https://boligtracker.dk/villaskitse.html">
@@ -108,7 +109,10 @@ details.sec[open]>summary::after{content:"–"}
 .src{margin:6px 0;font-size:13px}.src summary{cursor:pointer;font-weight:800;min-height:34px;display:flex;align-items:center}.src ul{margin:4px 0;padding-left:18px;color:var(--mut)}.src li{margin:3px 0}
 .pbig{font-size:24px;font-weight:900;margin:4px 0 2px}.ptab{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}.ptab td{padding:4px 0;border-bottom:1px solid var(--ln)}.ptab td+td{text-align:right;white-space:nowrap;padding-left:8px}
 </style>
+<div class="scrim" id="scrim" hidden></div>
 <aside id="panel">
+ <div class="dhead" id="dHead"><div class="dtop"><img src="logo.svg?v=17" width="26" height="26" alt=""><b>Villaskitse</b><span class="sp"></span><button class="around" id="dClose" aria-label="Luk menuen">✕</button></div>
+  <div class="dacts"><button class="tb" data-px="bHouses">🏠 Mine huse</button><button class="tb" data-px="bRedo">↷ Gendan</button><button class="tb" data-px="bShot">📷 Gem billede</button><button class="tb" data-px="bHelp">? Hjælp</button><button class="tb pri" data-px="bShare">Del skitse</button></div></div>
  <details class="sec" id="sec1" open><summary>1 · Vælg et hus</summary><div class="gal" id="gal"></div></details>
  <details class="sec" id="sec2" open><summary>2 · Størrelse</summary>
   <div class="row"><label for="iW">Længde</label><input type="range" id="iW" min="6" max="20" step=".1"><output id="oW"></output></div>
@@ -233,6 +237,8 @@ details.sec[open]>summary::after{content:"–"}
 .zbar.wk button:not([data-z=in]):not([data-z=out]){display:none}
 .oldbar{position:absolute;left:12px;top:56px;z-index:3;display:flex;gap:4px;background:color-mix(in srgb,var(--panel) 88%,transparent);padding:3px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.12)}.oldbar button{border:0;background:none;padding:5px 11px;border-radius:999px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}.oldbar button[aria-pressed=true]{background:var(--ink,#222);color:#fff}.walk .oldbar,.plan .oldbar{display:none}
 .oldbar.off{display:none}
+.adrlbls{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}.adrlbl{position:absolute;left:0;top:0;background:#fff;color:#222;font:600 12px/1.2 system-ui,sans-serif;padding:4px 8px;border-radius:9px;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis;will-change:transform}
+.adrlbl::after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
 .wkset{position:relative}.wkset summary{list-style:none;cursor:pointer}.wkset summary::-webkit-details-marker{display:none}.wkset>div{position:absolute;bottom:40px;right:0;background:var(--panel);border:1px solid var(--ln);border-radius:10px;padding:8px 12px;display:grid;gap:6px;box-shadow:0 6px 18px rgba(0,0,0,.15);white-space:nowrap;color:var(--ink)}.wkset label{display:flex;gap:6px;align-items:center}
 .hint:empty{display:none}.hint{transition:opacity .6s}.hint.fade{opacity:0;pointer-events:none}
 .compass{transition:none}
@@ -250,6 +256,55 @@ body.moving .stats{display:none}
 #view:fullscreen{background:var(--sky)}
 #view{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pl-short{display:none}
+/* ===== App-tilstand (iPhone og iPad op til 1023 px): fuld skærm 3D, menu i skuffe, knapper i bunden ===== */
+.apptop,.dhead,.scrim{display:none}
+.around{width:44px;height:44px;border-radius:50%;border:0;background:var(--panel);box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:20px;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.around:disabled{opacity:.45}
+body.appm{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);overflow:hidden}
+body.appm header.top{display:none}
+body.appm .app{display:block;height:100dvh}
+body.appm main{position:fixed;inset:0;min-height:0;order:0}
+body.appm #view{position:absolute;inset:0;height:auto}
+body.appm .apptop{display:flex;position:absolute;top:calc(8px + var(--sat));left:10px;right:10px;z-index:6;gap:8px;align-items:center;pointer-events:none}
+body.appm .apptop>*{pointer-events:auto}.apptop .sp{flex:1}
+.apill{display:flex;align-items:center;gap:7px;height:44px;padding:0 14px 0 10px;border-radius:999px;border:0;background:var(--panel);box-shadow:0 2px 10px rgba(0,0,0,.18);font:inherit;color:var(--ink);max-width:62vw;overflow:hidden;white-space:nowrap;cursor:pointer}
+.apill b{font-weight:900}.apill span{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis}
+body.appm aside#panel{display:block;position:fixed;top:0;bottom:0;right:0;left:auto;width:min(430px,92vw);z-index:70;transform:translateX(105%);transition:transform .26s ease;box-shadow:-10px 0 34px rgba(0,0,0,.22);padding:0 16px calc(40px + var(--sab));border:0;overflow-y:auto;overscroll-behavior:contain;visibility:hidden}
+body.appm.drawer aside#panel{transform:none;visibility:visible}
+body.appm .dhead{display:block;position:sticky;top:0;z-index:2;background:var(--panel);margin:0 -16px 6px;padding:calc(10px + var(--sat)) 16px 10px;border-bottom:1px solid var(--ln)}
+.dtop{display:flex;align-items:center;gap:8px;font-size:18px}.dtop .sp{flex:1}
+.dacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.dacts .tb{min-height:38px;font-size:14px}
+body.appm.drawer .scrim{display:block;position:fixed;inset:0;z-index:65;background:rgba(20,20,20,.32)}
+/* nederst: Tegneren-knap + visnings-chips (som allwine) */
+body.appm .vbar{top:auto;bottom:calc(12px + var(--sab));left:72px;right:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:var(--panel);border-radius:999px;padding:5px;box-shadow:0 2px 12px rgba(0,0,0,.18);gap:4px;z-index:6;width:max-content;max-width:calc(100% - 82px)}
+body.appm .vbar::-webkit-scrollbar{display:none}
+body.appm .vbar button{flex:0 0 auto;min-height:40px}
+@media(max-width:430px){body.appm .vbar button{padding:0 7px;font-size:13.5px;min-height:40px}body.appm .vbar{gap:1px;padding:4px;left:68px;max-width:calc(100% - 76px)}body.appm .chatbtn,body.appm .chatbtn.mini{width:50px;height:50px}}
+body.appm .chatbtn,body.appm .chatbtn.mini{position:fixed;left:10px;right:auto;bottom:calc(12px + var(--sab));width:52px;height:52px;padding:0;border-radius:50%;font-size:22px;z-index:40}
+body.appm .chatbtn span{display:none}
+body.appm .stats{top:calc(60px + var(--sat));left:10px;right:10px;max-width:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
+body.appm .stats::-webkit-scrollbar{display:none}
+body.appm .oldbar{top:calc(104px + var(--sat));left:10px}
+body.appm .fbar{top:calc(104px + var(--sat))!important;left:10px}
+body.appm #view.walk .fbar{top:calc(60px + var(--sat))!important}
+body.appm .hint{top:calc(150px + var(--sat))!important;left:10px;right:auto;bottom:auto;max-width:70%}
+body.appm .mini{top:calc(60px + var(--sat));right:10px;width:150px;height:150px}
+body.appm .zbar{left:auto;right:10px;top:calc(150px + var(--sat));bottom:auto;flex-direction:column;gap:6px}
+body.appm .zbar button{width:42px;height:42px;font-size:18px;border-radius:12px}
+body.appm .zbar [data-z=fs]{display:none}
+body.appm .compass{left:auto;right:12px;bottom:calc(76px + var(--sab));top:auto;width:42px;height:42px}
+body.appm .sunq{bottom:calc(74px + var(--sab));left:50%;transform:translateX(-50%);max-width:calc(100% - 140px)}
+body.appm .walkopts{bottom:calc(74px + var(--sab));right:10px;left:auto;transform:none}
+body.appm #joy{bottom:calc(80px + var(--sab));left:14px}
+body.appm .toasts{top:calc(104px + var(--sat))!important;bottom:auto!important;left:10px!important;right:10px!important;transform:none!important;width:auto!important;max-width:none!important}
+body.appm .ptools,body.appm #view .ptools{bottom:calc(74px + var(--sab))!important;left:10px!important;right:10px!important;max-width:none!important}
+body.appm .mvbar{top:calc(104px + var(--sat))}
+body.appm .cmenu{left:auto;right:60px;top:calc(150px + var(--sat));bottom:auto}
+body.appm .chatpanel{left:0;right:0;top:auto;bottom:0;width:100vw;height:min(62dvh,560px);border-radius:18px 18px 0 0;padding-bottom:var(--sab);z-index:75}
+body.appm #tourCard{left:12px!important;right:12px;bottom:calc(76px + var(--sab));top:auto!important;width:auto}
+/* iPad (stående): større skuffe, Tegneren som kort i hjørnet */
+@media(min-width:701px){body.appm aside#panel{width:420px}body.appm .chatpanel{left:auto;right:14px;bottom:calc(78px + var(--sab));width:430px;height:min(64dvh,640px);border-radius:16px}body.appm .vbar button{min-height:44px;padding:0 18px}body.appm .mini{width:200px;height:200px}body.appm #tourCard{left:auto!important;right:14px;width:440px}}
+
 @media(max-width:700px){.oldbar{top:142px}.pl-long{display:none}.pl-short{display:inline}#view.plan .fbar{top:96px}#view.plan .zbar button:not([data-z=in]):not([data-z=out]){display:none}.compass{left:auto;right:10px;bottom:56px;width:40px;height:40px}.chatbtn.mini{padding:0;width:54px;height:54px;font-size:24px}.chatbtn.mini span{display:none}.toasts{bottom:58px!important;left:10px!important;right:10px;max-width:none!important;width:auto!important;transform:none!important}.mvbar{top:52px;left:8px;right:8px;transform:none;padding:6px 8px;gap:6px;font-size:13px}.mvbar span{display:none}.mvbar button{min-height:34px;padding:0 10px}.zbar{flex-direction:row;gap:5px}.zbar button{width:38px;height:38px;font-size:17px;border-radius:10px}.cmenu{left:10px;bottom:56px}.ptools{left:auto!important;right:8px;bottom:8px}#view .ptools{left:auto!important;max-width:62%!important;font-size:12px}}
 @media(min-width:701px){.toasts{bottom:78px!important}body.chat-open .toasts{left:calc(50% - 215px);bottom:12px!important}}
 .ptools{left:64px!important}
@@ -268,7 +323,8 @@ body.moving .stats{display:none}
 </style>
 <main>
  <div id="view">
-  <canvas id="cv" aria-label="3D-visning af huset"></canvas>
+  <div class="apptop" id="appTop"><button class="apill" id="aPill" title="Mine huse"><img src="logo.svg?v=17" width="22" height="22" alt=""><b>Villaskitse</b><span id="aHouse"></span></button><span class="sp"></span><button class="around" id="aUndo" aria-label="Fortryd">↶</button><button class="around" id="aMenu" aria-label="Menu" aria-expanded="false" aria-controls="panel">☰</button></div>
+  <canvas id="cv" aria-label="3D-visning af huset"></canvas><div id="adrLbls" class="adrlbls" hidden aria-hidden="true"></div>
   <svg id="planSvg" role="img" aria-label="Plantegning"></svg>
   <div id="loading">Indlæser 3D …</div>
   <div class="vbar" id="vbar"></div><div class="measlbl" id="measLbl" hidden></div><div class="sunq" id="sunQ" title="Klokkeslæt – se skyggerne flytte sig"><span aria-hidden="true">☀</span><input type="range" id="qHr" min="5" max="22" step=".25" aria-label="Klokkeslæt"><output id="qHrO"></output><button id="qPlay" title="Afspil dagen" aria-label="Afspil dagen">▶</button></div><div class="oldbar" id="oldBar" hidden role="group" aria-label="Hvilket hus vises (kun Udefra)"><button data-v="nyt" title="Vis kun dit nye hus">Nyt hus</button><button data-v="begge" title="Det nye hus og omridset af det nuværende">Begge</button><button data-v="gammel" title="Vis kun huset, der står der i dag (kun i Udefra)">Nuværende</button><button data-v="split" title="Træk stregen: i dag til venstre, nyt til højre (kun i Udefra)">Før/efter</button></div><div class="splitbar" id="splitBar" hidden><i></i><span class="l">Før</span><span class="r">Efter</span></div>
@@ -279,7 +335,7 @@ body.moving .stats{display:none}
   <div class="stats" id="stats" aria-label="Nøgletal"></div>
   <div class="mini" id="mini" hidden title="Klik for at gå derhen"><div id="miniSvg"></div><span id="miniFl"></span></div>
   <div id="joy"><i></i></div>
-  <div class="zbar" id="zbar"><button data-z="in" title="Zoom ind (+)" aria-label="Zoom ind">+</button><button data-z="out" title="Zoom ud (−)" aria-label="Zoom ud">−</button><button data-z="fit" title="Vis hele huset (0)" aria-label="Vis hele huset">⟲</button><button data-z="move" title="Flyt hus, carport, pool og anneks (M)" aria-label="Flyt ting" aria-pressed="false">✋</button><button data-z="meas" title="Mål en afstand (L)" aria-label="Mål en afstand" aria-pressed="false">📏</button><button data-z="cam" title="Kameravinkler" aria-label="Kameravinkler" aria-expanded="false">📷</button><button data-z="fs" title="Fuld skærm (F)" aria-label="Fuld skærm">⛶</button></div>
+  <div class="zbar" id="zbar"><button data-z="in" title="Zoom ind (+)" aria-label="Zoom ind">+</button><button data-z="out" title="Zoom ud (−)" aria-label="Zoom ud">−</button><button data-z="fit" title="Vis hele huset (0)" aria-label="Vis hele huset">⟲</button><button data-z="move" title="Flyt hus, carport, pool og anneks (M)" aria-label="Flyt ting" aria-pressed="false">✋</button><button data-z="meas" title="Mål en afstand (L)" aria-label="Mål en afstand" aria-pressed="false">📏</button><button data-z="adr" title="Vis adresser over husene" aria-label="Vis adresser" aria-pressed="false">🏷</button><button data-z="cam" title="Kameravinkler" aria-label="Kameravinkler" aria-expanded="false">📷</button><button data-z="fs" title="Fuld skærm (F)" aria-label="Fuld skærm">⛶</button></div>
   <div class="mvbar" id="mvbar" hidden><b>✋ Flyt</b><span>Træk i huset, carporten, poolen, annekset eller udestuen</span><button id="mvRotH">↻ Drej huset</button><button id="mvRotP">🧭 Drej grunden</button><button id="mvDone" class="pri">Færdig</button></div>
   <div class="cmenu" id="cmenu" hidden><button data-p="front">Forfra</button><button data-p="garden">Fra haven</button><button data-p="side">Fra siden</button><button data-p="top">Oppefra</button><button data-p="iso">Skråt</button></div>
   <div class="toasts" id="toasts"></div>
@@ -371,8 +427,10 @@ body.touring .chatbtn,body.touring .toasts{display:none!important}
  <table class="keys"><tr><th></th><th>Mus</th><th>Touch</th><th>Tastatur</th></tr>
  <tr><td>Drej</td><td>Træk</td><td>1 finger</td><td>Piletaster</td></tr><tr><td>Zoom</td><td>Scroll / + −</td><td>Knib</td><td>+ og −</td></tr><tr><td>Flyt billedet</td><td>Højreklik-træk eller shift-træk</td><td>2 fingre</td><td></td></tr>
  <tr><td>Zoom ind på et sted</td><td>Dobbeltklik</td><td>Tryk to gange</td><td></td></tr><tr><td>Hele huset</td><td>⟲</td><td>⟲</td><td>0</td></tr><tr><td>Skift visning</td><td>Knapperne øverst</td><td>Knapperne øverst</td><td>1 – 4</td></tr>
- <tr><td>Gå rundt indenfor</td><td>Træk for at kigge</td><td>Joystick</td><td>W A S D</td></tr><tr><td>Fortryd / gendan</td><td>↶ ↷ øverst</td><td>↶ ↷ øverst</td><td>Ctrl+Z / Ctrl+Y</td></tr><tr><td>Fuld skærm</td><td>⛶</td><td>⛶</td><td>F</td></tr></table>
+ <tr><td>Gå rundt indenfor</td><td>Træk for at kigge</td><td>Joystick</td><td>W A S D</td></tr><tr><td>Fortryd / gendan</td><td>↶ ↷ øverst</td><td>↶ ↷ øverst</td><td>Ctrl+Z / Ctrl+Y</td></tr><tr><td>Fuld skærm</td><td>⛶</td><td>⛶</td><td>F</td></tr><tr><td>Naboernes adresser</td><td>🏷</td><td>🏷</td><td></td></tr></table>
  <h3>Ofte stillede spørgsmål</h3>
+ <details><summary>Hvor er menuen på telefon og iPad?</summary><p>På telefon og på iPad på højkant fylder 3D-billedet hele skærmen. Tryk på <b>☰</b> øverst til højre for at få alle afsnittene (hus, tag, grund, pris …) og knapperne til Mine huse, Gem billede, Hjælp og Del. Luk menuen med ✕, ved at trykke ved siden af den eller ved at stryge den mod højre. ↶ ved siden af er Fortryd.</p></details>
+ <details><summary>Kan jeg se naboernes adresser?</summary><p>Ja. Tryk på <b>🏷</b> i knapperne i højre side, så står adressen i en lille boble over hvert nabohus. Tryk igen for at skjule dem. Du kan også skrive «vis adresser» eller «skjul adresser» til tegneren. Valget huskes.</p></details>
  <details><summary>Bliver min skitse gemt?</summary><p>Ja, automatisk i din browser hver gang du ændrer noget. Med «Gem skitse» under «Pris og nøgletal» kan du gemme flere versioner og sammenligne dem. Skitserne ligger kun på din egen computer eller telefon – brug «Del» for at sende et link.</p></details>
  <details><summary>Hvordan flytter jeg en væg eller deler et rum?</summary><p>Vælg <b>Plan 2D</b>. Træk i de røde prikker for at flytte en væg, eller klik på et rum for at omdøbe det, dele det i to eller fjerne væggen til naborummet.</p></details>
  <details><summary>Hvorfor er et af tjekkene rødt?</summary><p>Under «Grund og regler» tjekker siden bebyggelsesprocent, højde, afstand til skel og antal etager. Rødt betyder, at huset sandsynligvis er for stort eller for højt. Skriv «kan huset være på grunden?» til tegneren, så foreslår den en løsning.</p></details>
@@ -1125,8 +1183,8 @@ function init3D(){
     if(gar||L<2.4)return;const n=Math.max(1,Math.round(L/3.3)),o=.03,put=(B,s,y,ww,hh)=>{const px=a[0]+w.tx*s+w.nx*o,pz=a[1]+w.tz*s+w.nz*o,l=[px-w.tx*ww/2,pz-w.tz*ww/2],r=[px+w.tx*ww/2,pz+w.tz*ww/2];quad(B,[l[0],y,l[1]],[r[0],y,r[1]],[r[0],y+hh,r[1]],[l[0],y+hh,l[1]],null,[0,0,1,0,1,1,0,1])};
     const dk=wi==doorW?Math.floor(n/2):-1;for(let f=0;f<floors;f++)for(let k=0;k<n;k++){const s=(k+.5)*L/n;if(f==0&&k==dk){put(DR,s,y0+pl,1.0,2.15);boxT(a[0]+w.tx*s+w.nx*.35,y0,a[1]+w.tz*s+w.nz*.35,1.4,pl-.05,.7,dark);continue}const yy=y0+pl+f*2.75+.8;if(yy+1.3>y0+eave-.15)continue;put(WIN,s,yy,1.15,1.3)}});
    const flat=bi.roof?(bi.flat||(ar>450&&bi.roof!=5)):(ar>450||['apartments','commercial','industrial','retail','office','school'].includes(b.t)||gar);
-   if(flat){const sh=new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(x,-z))),g=new THREE.ShapeGeometry(sh),pa=g.attributes.position,ia=g.index?g.index.array:[],V=k=>[pa.getX(k),y0+eave+.01,-pa.getY(k)],rf=gar?dark:rc.clone().lerp(dark,.5);for(let k=0;k<ia.length;k+=3)tri(T,V(ia[k]),V(ia[k+2]),V(ia[k+1]),rf);g.dispose();
-    walls.forEach(w=>{quad(T,[w.a[0]+w.nx*.06,y0+eave-.1,w.a[1]+w.nz*.06],[w.c[0]+w.nx*.06,y0+eave-.1,w.c[1]+w.nz*.06],[w.c[0]+w.nx*.06,y0+eave+.18,w.c[1]+w.nz*.06],[w.a[0]+w.nx*.06,y0+eave+.18,w.a[1]+w.nz*.06],gar?white:dark)});return}
+   if(flat){{const cc0=polyC(P);AUD.push({adr:b.adr||'',cx:cc0[0],cz:cc0[1],y0,g:old?'old':'nb',i:ix,a:Math.round(ar),n:P.length,roof:'fladt (BBR/type)',guard:'',eave:+eave.toFixed(1),top:+eave.toFixed(1),lv,gar,P})}const sh=new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(x,-z))),g=new THREE.ShapeGeometry(sh),pa=g.attributes.position,ia=g.index?g.index.array:[],V=k=>[pa.getX(k),y0+eave+.01,-pa.getY(k)],rf=gar?dark:rc.clone().lerp(dark,.5);for(let k=0;k<ia.length;k+=3){tri(T,V(ia[k]),V(ia[k+2]),V(ia[k+1]),rf);tri(T,V(ia[k]),V(ia[k+1]),V(ia[k+2]),rf)}g.dispose();
+    walls.forEach(w=>{quad(T,[w.a[0]+w.nx*.06,y0+eave-.1,w.a[1]+w.nz*.06],[w.c[0]+w.nx*.06,y0+eave-.1,w.c[1]+w.nz*.06],[w.c[0]+w.nx*.06,y0+eave+.18,w.c[1]+w.nz*.06],[w.a[0]+w.nx*.06,y0+eave+.18,w.a[1]+w.nz*.06],gar?white:dark);quad(T,[w.c[0]-w.nx*.04,y0+eave-.1,w.c[1]-w.nz*.04],[w.a[0]-w.nx*.04,y0+eave-.1,w.a[1]-w.nz*.04],[w.a[0]-w.nx*.04,y0+eave+.18,w.a[1]-w.nz*.04],[w.c[0]-w.nx*.04,y0+eave+.18,w.c[1]-w.nz*.04],gar?white:dark)});return}
    const yr=bi.year||0,O=obbDom(P),ov=.4,pitch=b.pitch||(lv%1?42:yr&&yr<1950&&[4,5,7].includes(bi.roof)?47:yr>=1960&&yr<1990&&[3,10,2].includes(bi.roof)?22:30),tnP=Math.tan(pitch*Math.PI/180),maxRise=lv%1||pitch>40?6:4.2;
    // del grundplanen op i rektangler, så hver fløj får sit eget tag (L-, T-, Z-huse)
    let RS=footRects(P,O),big=null,guard='';
@@ -1135,7 +1193,7 @@ function init3D(){
     const chk=L=>{const ra=L.reduce((sm,r)=>sm+(r.a1-r.a0)*(r.b1-r.b0),0);return L.find(r=>fin(r)<.8)?'tagstykke uden for omrids':ra>ar*1.25?`tagflade ${Math.round(ra)} m² > 125 % af ${Math.round(ar)} m²`:''};
     guard=chk(RS);if(guard&&RS.length==1){const R2=footRects(P,O,1);if(R2&&R2.length>1&&!chk(R2)){RS=R2;guard=''}}if(guard)RS=null}
    if(!RS&&!gar){const R3=rasterRects(P,O);if(R3&&!R3.find(r=>{let k=0;for(let i=0;i<4;i++)for(let j=0;j<4;j++){const a=r.a0+(r.a1-r.a0)*(i+.5)/4,b2=r.b0+(r.b1-r.b0)*(j+.5)/4;if(inPoly(a*O.ux+b2*O.vx,a*O.uz+b2*O.vz,P))k++}return k<13})){RS=R3;RS.raster=1;guard=guard?guard+' → gitter-tag':''}}
-   AUD.push({g:old?'old':'nb',i:ix,a:Math.round(ar),n:P.length,roof:RS?RS.length+' tag':'fladt',guard,eave:+eave.toFixed(1),top:+eave.toFixed(1),lv,gar,P});
+   const cc0=polyC(P);AUD.push({adr:b.adr||'',cx:cc0[0],cz:cc0[1],y0,g:old?'old':'nb',i:ix,a:Math.round(ar),n:P.length,roof:RS?RS.length+' tag':'fladt',guard,eave:+eave.toFixed(1),top:+eave.toFixed(1),lv,gar,P});
    if(RS&&RS.raster){const sh=new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(x,-z))),g=new THREE.ShapeGeometry(sh),pa=g.attributes.position,ia=g.index?g.index.array:[],V=k=>[pa.getX(k),y0+eave-.05,-pa.getY(k)],rf=rc.clone().lerp(dark,.35);for(let k=0;k<ia.length;k+=3){tri(T,V(ia[k]),V(ia[k+2]),V(ia[k+1]),rf);tri(T,V(ia[k]),V(ia[k+1]),V(ia[k+2]),rf)}g.dispose()}
    if(!RS){const sh=new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(x,-z))),g=new THREE.ShapeGeometry(sh),pa=g.attributes.position,ia=g.index?g.index.array:[],V=k=>[pa.getX(k),y0+eave+.01,-pa.getY(k)],rf=rc.clone().lerp(dark,.35);for(let k=0;k<ia.length;k+=3){tri(T,V(ia[k]),V(ia[k+2]),V(ia[k+1]),rf);tri(T,V(ia[k]),V(ia[k+1]),V(ia[k+2]),rf)}g.dispose();
     walls.forEach(w=>quad(T,[w.a[0]+w.nx*.06,y0+eave-.1,w.a[1]+w.nz*.06],[w.c[0]+w.nx*.06,y0+eave-.1,w.c[1]+w.nz*.06],[w.c[0]+w.nx*.06,y0+eave+.2,w.c[1]+w.nz*.06],[w.a[0]+w.nx*.06,y0+eave+.2,w.a[1]+w.nz*.06],white));return}
@@ -1178,7 +1236,7 @@ function init3D(){
     const key=[Math.round(m[0]*2),Math.round(m[1]*2)].join(',');if(seen.has(key))continue;seen.add(key);
     const road=nearRoad(m[0],m[1]),hv=hsh(m[0],m[1]),kind=road?(hv<.35?'lav hæk':hv<.5?'mur':hv<.62?'stakit':'intet'):(hv<.52?'hæk':hv<.74?'hegn':hv<.82?'mur':hv<.88?'stakit':'intet');
     let near=false;for(let k=0;k<ownP.length&&!near;k++){const A=ownP[k],B=ownP[(k+1)%ownP.length];if(segD(m[0],m[1],A[0],A[1],B[0],B[1])<1.2)near=true}if(near)continue;if(nbB.some(bp=>inPoly(m[0],m[1],bp)))continue;
-    const n=Math.max(1,Math.ceil(L/3));for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,at=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];if([t0,(t0+t1)/2,t1].some(t=>hitB(...at(t))))continue;if(kind=='intet')continue;AUDX.hedge.push([at(t0),at(t1)]);piece(kind,a[0]+(b[0]-a[0])*t0,a[1]+(b[1]-a[1])*t0,a[0]+(b[0]-a[0])*t1,a[1]+(b[1]-a[1])*t1)}if(kind!='intet'&&kind!='stakit')segs.push([a,b])}});
+    const n=Math.max(1,Math.ceil(L/1.5)),gC=road&&L>6?.25+.5*hsh(m[1],m[0]):-9;for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,at=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];if(Math.abs((t0+t1)/2-gC)*L<1.9)continue;if([t0,(t0+t1)/2,t1].some(t=>hitB(...at(t))))continue;if(kind=='intet')continue;AUDX.hedge.push([at(t0),at(t1)]);piece(kind,a[0]+(b[0]-a[0])*t0,a[1]+(b[1]-a[1])*t0,a[0]+(b[0]-a[0])*t1,a[1]+(b[1]-a[1])*t1)}if(kind!='intet'&&kind!='stakit')segs.push([a,b])}});
   if(!pos.length)return segs;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();const o=new THREE.Mesh(g,M({vertexColors:true}));o.castShadow=true;o.receiveShadow=true;ctxG.add(o);return segs}
  function nbTrees(C,ox,zr,Y,G){const pos=[],col=[],cc=new THREE.Color(),nbB=(C.nb||[]).map(b=>b.p.map(([u,v])=>[ox+u,zr+v])),own=G.poly||[];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const icos=[0,1,2,3].map(h=>(g=>g.index?g.toNonIndexed():g)(canopyGeo(1,h*2+1,h))),put=(x,y,z,r,cl,sy=1)=>{const g=icos[Math.floor(rnd()*4)],ip=g.attributes.position,ic=g.attributes.color;for(let k=0;k<ip.count;k++){pos.push(x+ip.getX(k)*r,y+ip.getY(k)*r*sy,z+ip.getZ(k)*r);col.push(ic.getX(k),ic.getY(k),ic.getZ(k))}};
@@ -1274,7 +1332,10 @@ function init3D(){
   if(!realRoad){const rib=(zc,wd,lift,mat)=>{const pos=[],uv=[];for(let x=-200;x<200;x+=4){const xa=x,xb=x+4,za=zc-wd/2,zb=zc+wd/2,q=[[xa,za],[xb,za],[xb,zb],[xa,za],[xb,zb],[xa,zb]];q.forEach(([xx,zz])=>{pos.push(xx,Y(zc,xx)+lift,zz);uv.push(xx/4,zz/4)})}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.receiveShadow=true;site.add(m);return m};
    rib(zr-4.6,7,.005,mRoad);rib(zr-.9,1.8,.025,M({color:0xb9b4aa}))}
   // hæk langs skel (følger terræn og skrå sider)
-  const hedge=(x0,z0,x1,z1)=>{outSegs.push([[x0,z0],[x1,z1]]);const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(L/3)),ang=Math.atan2(x1-x0,z1-z0);for(let i=0;i<n;i++){const t=(i+.5)/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,l=L/n+.05,y=Y(z,x);const b=box(.6,1.35,l,mHedge,site,x,y+.68,z);b.rotation.y=ang;const c=box(.45,.2,l-.03,M({color:0x4a7a3c}),site,x,y+1.43,z);c.rotation.y=ang}};
+  // åbninger i hækken, hvor stien og indkørslen går ind på grunden
+  const PS0=st.pos||{},ex0=extras(st),car0=OLD?null:ex0.find(x=>x.k=='garage'||x.k=='carport'),cw0=car0?car0.w:3.2,ix0=car0?(PS0.car?ox+PS0.car.x:st.w/2+cw0/2+.25):st.w/2+1.8,zF=-st.d/2+.2;
+  const gapAt=(x,z)=>z<zF&&(Math.abs(x)<1.5||Math.abs(x-ix0)<2.2);
+  const hedge=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(L/1.5)),ang=Math.atan2(x1-x0,z1-z0);let run=null;const flush=()=>{if(run)outSegs.push(run);run=null};for(let i=0;i<n;i++){const t=(i+.5)/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,l=L/n+.05,y=Y(z,x);if(gapAt(x,z)){flush();continue}{const pa=[x0+(x1-x0)*i/n,z0+(z1-z0)*i/n],pb=[x0+(x1-x0)*(i+1)/n,z0+(z1-z0)*(i+1)/n];run=run?[run[0],pb]:[pa,pb]}const b=box(.6,1.35,l,mHedge,site,x,y+.68,z);b.rotation.y=ang;const c=box(.45,.2,l-.03,M({color:0x4a7a3c}),site,x,y+1.43,z);c.rotation.y=ang}flush()};
   if(G.poly){const P=G.poly,c=polyC(P);for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if(a[1]<zr+.8&&b[1]<zr+.8)continue;if(Math.hypot(b[0]-a[0],b[1]-a[1])<.6)continue;const pull=q=>{const dx=c[0]-q[0],dz=c[1]-q[1],l=Math.hypot(dx,dz)||1;return [q[0]+dx/l*.35,q[1]+dz/l*.35]};const A=pull(a),B=pull(b);hedge(A[0],A[1],B[0],B[1])}}
   else{const hb=G.hw(zb)-.3,hf=G.hw(zr+.3)-.3;hedge(ox-hf,zr+.3,ox-hb,zb-.3);hedge(ox+hf,zr+.3,ox+hb,zb-.3);hedge(ox-hb,zb-.3,ox+hb,zb-.3)}
   // sti, indkørsel
@@ -1429,7 +1490,15 @@ function init3D(){
  function applyLOD(l,why){LOD=Math.max(0,Math.min(2,l));const dpr=devicePixelRatio||1;R.setPixelRatio(LOD==2?Math.min(dpr,COARSE?1.5:1.75):LOD==1?Math.min(dpr,1.25):1);const ms=LOD==2&&!COARSE?2048:1024;if(sun.shadow.mapSize.x!=ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}ctxKey='';rs();if(why&&window.vsLodToast)window.vsLodToast(LOD);if(typeof rebuild=='function')rebuild()}
  {const q=QSET();if(q!='auto')LOD={hoj:2,mellem:1,lav:0}[q]??2;else if(COARSE&&Math.min(screen.width,screen.height)<420)LOD=1}
  let last=performance.now();
- function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;stepFly(now);skyDome.position.copy(cam.position);measPos();
+ // adresse-bobler over bygningerne (kan slås til/fra)
+ const lblBox=document.getElementById('adrLbls');let lblEls=[];
+ function adrLabels(){const on=window.vsShowAdr&&mode!='walk'&&ctxG.visible;lblBox.hidden=!on;if(!on)return;const r=cv.getBoundingClientRect(),list=AUD.filter(a=>a.adr&&(a.g=='nb'||oldG.visible)),v=new THREE.Vector3(),placed=[],cp=cam.position;
+  const sorted=list.map(a=>({a,d:Math.hypot(a.cx-cp.x,a.cz-cp.z)})).filter(o=>o.d<170).sort((p,q)=>p.d-q.d).slice(0,60);let k=0;
+  for(const {a,d} of sorted){v.set(a.cx,a.y0+(a.top||5)+1.2,a.cz).project(cam);if(v.z>1||v.x<-1.05||v.x>1.05||v.y<-1.05||v.y>1.05)continue;const sx=(v.x+1)/2*r.width,sy=(1-v.y)/2*r.height,w=Math.min(170,a.adr.length*6.6+18);
+   if(placed.some(p=>Math.abs(p[0]-sx)<(p[2]+w)/2&&Math.abs(p[1]-sy)<24))continue;placed.push([sx,sy,w]);let el=lblEls[k];if(!el){el=document.createElement('div');el.className='adrlbl';lblBox.appendChild(el);lblEls.push(el)}
+   if(el.textContent!==a.adr)el.textContent=a.adr;el.style.transform=`translate(${sx.toFixed(0)}px,${sy.toFixed(0)}px) translate(-50%,-100%)`;el.style.opacity=d>110?.75:1;el.hidden=false;k++}
+  for(let i=k;i<lblEls.length;i++)lblEls[i].hidden=true}
+ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;stepFly(now);skyDome.position.copy(cam.position);measPos();adrLabels();
   if(mode=='walk'){const k=walk.keys;let f=(k['w']||k['arrowup']?1:0)-(k['s']||k['arrowdown']?1:0),s=(k['d']?1:0)-(k['a']?1:0),tr=(k['arrowright']||k['e']?1:0)-(k['arrowleft']||k['q']?1:0);if(walk.joy){f-=walk.joy.y;s+=walk.joy.x}
    walk.yaw+=tr*1.9*dt;if(walk.wf){f+=walk.wf;walk.wf*=Math.pow(.02,dt);if(Math.abs(walk.wf)<.05)walk.wf=0}
    if(f||s||tr)walk.target=null;else if(walk.target){const dx=walk.target.x-walk.x,dz=walk.target.z-walk.z,d=Math.hypot(dx,dz);if(d<.15){walk.target=null}else{const want=Math.atan2(dx,-dz);let da=((want-walk.yaw+Math.PI*3)%(Math.PI*2))-Math.PI;walk.yaw+=Math.max(-3*dt,Math.min(3*dt,da));f=Math.min(1,d/.6)*(Math.abs(da)<.6?1:.2);const px=walk.x,pz=walk.z;walk._chk=[px,pz]}}
@@ -1450,7 +1519,7 @@ function init3D(){
    else{if(oldV(S)=='split')oldG.visible=false;R.render(sc,cam)}dirty--}requestAnimationFrame(loop)}
  let vOff=0;const rs=()=>{const v=$('view'),w=v.clientWidth,h=Math.max(1,v.clientHeight);R.setSize(w,h,false);const o=Math.min(vOff,w*.45);if(o>20){cam.aspect=(w+o)/h;cam.setViewOffset(w+o,h,o,0,w,h)}else{cam.aspect=w/h;cam.clearViewOffset()}cam.updateProjectionMatrix();req()};new ResizeObserver(rs).observe($('view'));rs();
  requestAnimationFrame(loop);if(LOD<2)setTimeout(()=>applyLOD(LOD),0);
- R3={audit:()=>{const I=[],B=AUD.filter(a=>a.g=='nb'||(a.g=='old'&&oldG.visible)),bb=P=>{const xs=P.map(q=>q[0]),zs=P.map(q=>q[1]);return [Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)]};
+ R3={lblDbg:()=>({aud:AUD.length,withAdr:AUD.filter(a=>a.adr).length,sample:AUD.filter(a=>a.adr).slice(0,3).map(a=>[a.adr,a.cx,a.cz,a.y0,a.top]),cam:[cam.position.x,cam.position.y,cam.position.z],show:window.vsShowAdr,ctx:ctxG.visible}),req:()=>req(),audit:()=>{const I=[],B=AUD.filter(a=>a.g=='nb'||(a.g=='old'&&oldG.visible)),bb=P=>{const xs=P.map(q=>q[0]),zs=P.map(q=>q[1]);return [Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)]};
    const inset=(x,z,P,d)=>inPoly(x,z,P)&&!P.some((q,i)=>{const r=P[(i+1)%P.length];return segD(x,z,q[0],q[1],r[0],r[1])<d});
    const overlap=(A,Bp)=>{const a=bb(A),b=bb(Bp),x0=Math.max(a[0],b[0]),x1=Math.min(a[1],b[1]),z0=Math.max(a[2],b[2]),z1=Math.min(a[3],b[3]);if(x1-x0<.5||z1-z0<.5)return 0;let k=0;const n=8;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=x0+(x1-x0)*(i+.5)/n,z=z0+(z1-z0)*(j+.5)/n;if(inset(x,z,A,.3)&&inset(x,z,Bp,.3))k++}return k/(n*n)*(x1-x0)*(z1-z0)};
    B.forEach(b=>{const nm=`${b.g=='old'?'nuværende':'nabo'} #${b.i} (${b.a} m²)`;if(b.guard)I.push({k:'tag-værn',b:nm,t:b.guard});if(b.top>(b.lv||1)*3.4+6.5)I.push({k:'for høj',b:nm,t:`top ${b.top} m ved ${b.lv||1} etager`});if(!b.gar&&b.eave<2.2)I.push({k:'for lav',b:nm,t:`facade ${b.eave} m`});if(b.a>900&&(b.lv||1)<=2)I.push({k:'meget stor',b:nm,t:`${b.a} m² på ${b.lv||1} etager`})});
@@ -1695,7 +1764,9 @@ let INV=(()=>{try{return JSON.parse(localStorage.getItem('vsInv'))||{x:false,y:f
 ['invX','invY'].forEach(id=>{const c=$(id);c.checked=INV[id=='invX'?'x':'y'];c.onchange=()=>{INV[id=='invX'?'x':'y']=c.checked;try{localStorage.setItem('vsInv',JSON.stringify(INV))}catch(e){}}});
 function fbarUI(){const on=curView!='ext';$('fbar').classList.toggle('on',on);let fls=[0,1,2].slice(0,NFL(S)).map(f=>[f,flShort(S,f)]);if(kaelderFl(S)&&curView=='plan')fls=[[-1,'Kælder'],...fls];if(planFl==-1&&!(kaelderFl(S)&&curView=='plan'))planFl=0;$('fbar').innerHTML=fls.map(([k,l])=>`<button data-f="${k}" aria-pressed="${k==planFl}">${l}</button>`).join('')}
 function fsToggle(){const v=$('view');if(document.fullscreenElement)document.exitFullscreen();else if(v.requestFullscreen)v.requestFullscreen().catch(()=>toast('Fuld skærm virker ikke i denne browser'));else toast('Fuld skærm virker ikke i denne browser')}
-function zoomUI(k){if(k=='fs'){fsToggle();return}
+window.vsShowAdr=(()=>{try{return localStorage.getItem('vsAdr')=='1'}catch(e){return false}})();setTimeout(()=>{const b=document.querySelector('#zbar [data-z=adr]');if(b)b.setAttribute('aria-pressed',window.vsShowAdr?'true':'false')},0);
+function setAdrLbl(on){window.vsShowAdr=on;try{localStorage.setItem('vsAdr',on?'1':'')}catch(e){}const b=document.querySelector('#zbar [data-z=adr]');if(b)b.setAttribute('aria-pressed',on?'true':'false');R3&&R3.req&&R3.req()}
+function zoomUI(k){if(k=='fs'){fsToggle();return}if(k=='adr'){setAdrLbl(!window.vsShowAdr);if(window.vsShowAdr&&!S.plot.ctx)toast('Adresserne vises, når du har valgt en rigtig adresse under «Grund og regler».');return}
  if(k=='meas'){if(curView=='walk'||curView=='plan')$('vbar').querySelector('[data-v="ext"]').click();R3&&R3.setMeasure(!R3.isMeasure());return}
  if(k=='move'){if(curView=='walk'||curView=='plan')$('vbar').querySelector('[data-v="ext"]').click();R3&&R3.setMove(!R3.isMove());return}
  if(k=='cam'){const m=$('cmenu');m.hidden=!m.hidden;$('zbar').querySelector('[data-z=cam]').setAttribute('aria-expanded',!m.hidden);return}
@@ -1792,7 +1863,7 @@ const once=f=>{let p=null;return()=>p||(p=f().catch(e=>{p=null;throw e}))};
 const ADRMAP={'æ':'ae','ø':'oe','å':'aa','é':'e','ü':'u','ö':'oe','ä':'ae'},adrKey=q=>[...q.toLowerCase().slice(0,2)].map(c=>{c=ADRMAP[c]||c;return /^[a-z0-9]+$/.test(c)?c:'_'}).join('')||'_';
 const adrCache=new Map(),adrPrefix=q=>{const k=adrKey(q.trim());if(!adrCache.has(k))adrCache.set(k,fetch('data/vs/adr/'+encodeURIComponent(k)+'.json').then(r=>r.ok?r.json():[]).then(f=>{const out=[];for(let i=0;i<f.length;i+=3)out.push({t:f[i],l:String(f[i]).toLowerCase(),lat:f[i+1],lon:f[i+2]});return out}).catch(()=>{adrCache.delete(k);return []}));return adrCache.get(k)};
 const ptCache=new Map(),adrNear=async(lat,lon)=>{const ks=new Set();for(const a of [-.0013,.0013])for(const b of [-.0021,.0021])ks.add(Math.floor((lat+a)/.02)+'_'+Math.floor((lon+b)/.03));
- const L=await Promise.all([...ks].map(k=>{if(!ptCache.has(k))ptCache.set(k,fetch('data/vs/adrpt/'+k+'.json').then(r=>r.ok?r.json():[]).catch(()=>[]));return ptCache.get(k)}));const out=[];L.forEach(f=>{for(let i=0;i<f.length;i+=2)out.push({lat:f[i],lon:f[i+1]})});return out};
+ const L=await Promise.all([...ks].map(k=>{if(!ptCache.has(k))ptCache.set(k,fetch('data/vs/adrpt/'+k+'.json').then(r=>r.ok?r.json():[]).catch(()=>[]));return ptCache.get(k)}));const out=[];L.forEach(f=>{const st=typeof f[2]=='string'?3:2;for(let i=0;i<f.length;i+=st)out.push({lat:f[i],lon:f[i+1],t:st==3?f[i+2]:''})});return out};
 const loadMuni=once(async()=>{const geo=(await fetch('data/vs/kommuner.json').then(r=>r.json())).kommuner;return {geo,list:Object.entries(geo).map(([slug,g])=>({slug,name:g.name}))}});
 function inRing(lat,lon,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,yi]=ring[i],[xj,yj]=ring[j];if(((yi>lat)!=(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi))c=!c}return c}
 async function muniAt(lat,lon){const M=await loadMuni();for(const [slug,g] of Object.entries(M.geo)){const b=g.bbox;if(b&&(lon<b[0]||lon>b[2]||lat<b[1]||lat>b[3]))continue;const rings=g.rings||[];if(rings.some(r=>inRing(lat,lon,r)))return slug}return null}
@@ -1885,12 +1956,16 @@ async function loadSite(lat,lon){const [x,y]=toUTM32(lat,lon);const P=await find
  const TT=(px,py)=>{const [u,v]=F.T(px,py);return [R1(u-c0),R1(v)]};
  // BBR: etager, materialer og år pr. bygning (punkt i omridset)
  let BB=[];try{const tx0=Math.floor((x-150)/2000),tx1=Math.floor((x+150)/2000),ty0=Math.floor((y-150)/2000),ty1=Math.floor((y+150)/2000),L=[];for(let a=tx0;a<=tx1;a++)for(let c=ty0;c<=ty1;c++)L.push(bbrTile(a,c));BB=(await Promise.all(L)).flat().filter(r=>Math.abs(r.x-x)<160&&Math.abs(r.y-y)<160&&(r.status==null||r.status==6))}catch(e){}
+ const adrTxt=[];try{for(const r of await adrNear(lat,lon)){if(!r.t||Math.abs(r.lat-lat)>.0016||Math.abs(r.lon-lon)>.0026)continue;const q=toUTM32(r.lat,r.lon);adrTxt.push([q[0],q[1],r.t])}}catch(e){}
+ // adresse(r) til en bygning: punkter i omridset eller højst 4 m fra det; flere numre på samme vej samles (fx «Vej 37–41»)
+ const adrOf=P=>{const hits=adrTxt.filter(([ax,ay])=>inPoly(ax,ay,P)||P.some((q,i)=>{const r=P[(i+1)%P.length];return segD(ax,ay,q[0],q[1],r[0],r[1])<4})).map(a=>a[2]);const u=[...new Set(hits)];if(!u.length)return '';if(u.length==1)return u[0];
+  const m=u.map(t=>t.match(/^(.*?)\s+(\d+)([A-Za-z]?)$/)).filter(Boolean);if(m.length==u.length&&m.every(x=>x[1]==m[0][1])){const ns=m.map(x=>+x[2]).sort((a,b)=>a-b);return ns[0]==ns[ns.length-1]?`${m[0][1]} ${ns[0]} (${u.length} adr.)`:`${m[0][1]} ${ns[0]}–${ns[ns.length-1]}`}return u[0]+` +${u.length-1}`};
  const bbrIn=P=>{const hit=BB.filter(r=>inPoly(r.x,r.y,P));if(!hit.length)return null;const res=hit.filter(r=>{const u=r.byg021BygningensAnvendelse|0;return u>=110&&u<200});return bbrInfo((res.length?res:hit).sort((a,b)=>(b.byg041BebyggetAreal|0)-(a.byg041BebyggetAreal|0))[0])};
  // eksisterende bygninger på grunden og naboer
  let exist=null;const own=[],nb=[],area0=polyArea(P.ring);
  for(const b of blds){const c=polyC(b.p),inside=inPoly(c[0],c[1],P.ring),loc=b.p.map(p=>TT(...p)),[cu,cv]=TT(...c);if(Math.hypot(cu,cv-d/2)>95)continue;const ar=polyArea(b.p);
   const lv=b.lv??(['garage','shed','carport','garages','roof'].includes(b.t)||ar<35?1:null);const h=b.h??(lv?lv*2.9+.4:null);
-  const bb=bbrIn(b.p);const o={p:loc,lv:bb&&bb.lv?bb.lv:lv,h:bb&&bb.lv?null:h,t:b.t,a:Math.round(ar),raw:b.p,bbr:bb};if(inside||inPoly(x,y,b.p))own.push(o);else nb.push(o)}
+  const bb=bbrIn(b.p);const o={p:loc,lv:bb&&bb.lv?bb.lv:lv,h:bb&&bb.lv?null:h,t:b.t,a:Math.round(ar),raw:b.p,bbr:bb,adr:adrOf(b.p)};if(inside||inPoly(x,y,b.p))own.push(o);else nb.push(o)}
  // bygning med flere adresser (klynge-, række-, dobbelthus): skær til den del der er nærmest vores adgangspunkt
  let adrPts=[];try{const D=await adrNear(lat,lon),me=[x,y];for(const r of D){if(Math.abs(r.lat-lat)>.0012||Math.abs(r.lon-lon)>.002)continue;const q=toUTM32(r.lat,r.lon);const dd=Math.hypot(q[0]-x,q[1]-y);if(dd>1.5&&dd<90&&!adrPts.some(o=>Math.hypot(o[0]-q[0],o[1]-q[1])<1.5))adrPts.push(q)}}catch(e){}
  const cutTo=(pl,me,others)=>{let out=pl;for(const q of others){const mx=(me[0]+q[0])/2,my=(me[1]+q[1])/2,dx=q[0]-me[0],dy=q[1]-me[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,B=500;
@@ -2224,6 +2299,8 @@ const dirOf=t=>/venstre/.test(t)?[1,0]:/højre/.test(t)?[-1,0]:/frem|mod vejen|n
 const numIn=t=>{const m=t.match(/(\d+(?:[.,]\d+)?)\s*(?:m\b|meter)/)||t.match(/\b(\d+(?:[.,]\d+)?)\b/);return m?+m[1].replace(',','.'):null};
 const OBJS=[['pool',/pool|bassin/,'poolen',s=>s.pool,'pool'],['car',/carport|garage/,'bilen',s=>s.garage||s.carp,'carport eller garage'],['an',/anneks|gæstehus|skur|udhus/,'annekset',s=>s.anneks,'anneks'],['ud',/udestue|vinterhave/,'udestuen',s=>s.udestue,'udestue'],['house',/\bhus(et)?\b/,'huset',()=>1,'hus']];
 function special(t,raw=''){
+ if(/(vis|se|slå til).*(adresse|husnumre|navne på husene)|adresse.*(over|på) (husene|naboerne)/.test(t)&&!/skjul|fjern|slå fra/.test(t)){setAdrLbl(true);return {html:'<p><span class="ok">✓</span> Adresserne vises nu over husene. Skriv «skjul adresserne» eller tryk 🏷 for at fjerne dem igen.</p>'}}
+ if(/(skjul|fjern|slå fra).*(adresse|husnumre)/.test(t)){setAdrLbl(false);return {html:'<p><span class="ok">✓</span> Adresserne er skjult.</p>'}}
  if(/fiktiv grund|uden adresse|ingen adresse|glem adressen/.test(t)){commit(s=>{s.plot.mode='fiktiv';['poly','ctx','roadDeg','terr','area','areaSrc','rules'].forEach(k=>delete s.plot[k]);s.plot.adr='';s.scn='nyt';s.oldView='nyt';s.plot.sx=0;s.plot.sb=5});return {html:'<p><span class="ok">✓</span> Du tegner nu på en fiktiv grund. Sæt målene under «Grund og regler», eller skriv en adresse, når du vil tegne på en rigtig grund.</p>'}}
  if(/(fjern|uden|ingen)\b.*(bryggersdør|sidedør|terrassedør|havedør|ekstra dør)/.test(t)){commit(s=>s.noXdoor=1);return {html:'<p><span class="ok">✓</span> Bryggersdøren og terrassedøren er fjernet – kun hoveddøren og et eventuelt glasparti er tilbage.</p>'}}
  if(/(bryggersdør|sidedør|terrassedør|havedør)/.test(t)&&!/hvad er|hvorfor/.test(t)){commit(s=>{s.noXdoor=0;if(/terrassedør|havedør/.test(t)&&/glasparti/.test(t))s.pano=true});return {html:'<p><span class="ok">✓</span> Huset har hoveddør mod vejen, en <b>bryggersdør</b> ud for bryggerset og en <b>terrassedør</b> fra stuen mod haven. Vælger du glasparti under «Vinduer», bliver glaspartiet havedør i stedet (skydedør).</p>'}}
@@ -2335,6 +2412,21 @@ function multiAgent(raw,t){const parts=splitDesc(t);if(parts.length<3&&t.length<
  if(notes.length)h+=`<p class="sm-hint">${notes.map(esc).join(' ')}</p>`;if(miss.length)h+=`<p class="sm-hint">Det her forstod jeg ikke: «${miss.map(esc).join('», «')}».</p>`;
  if(L.length)h+=`<p class="sm-hint">Bemærk: ${L.map(x=>x[0]).join('; ')}.</p>`;h+='<p class="sm-hint">Skriv «fortryd», så fjernes det hele på én gang.</p>';
  return {html:h,ask:L.length?1:0,chips:L.length?[L[0][1]]:null}}
+
+// ===== App-tilstand: skuffe-menu, knapper øverst, spejling af fortryd/husnavn =====
+{const mq=matchMedia('(max-width:1023px)'),B=document.body,set=()=>{B.classList.toggle('appm',mq.matches);if(!mq.matches)closeDrawer();dispatchEvent(new Event('resize'))};
+ const panel=$('panel'),menu=$('aMenu');
+ window.openDrawer=()=>{if(!B.classList.contains('appm'))return;B.classList.add('drawer');$('scrim').hidden=false;menu.setAttribute('aria-expanded','true');setTimeout(()=>{const f=panel.querySelector('details.sec[open]>summary')||panel.querySelector('summary');f&&f.focus({preventScroll:true})},260)};
+ window.closeDrawer=()=>{B.classList.remove('drawer');$('scrim').hidden=true;menu.setAttribute('aria-expanded','false')};
+ menu.onclick=()=>B.classList.contains('drawer')?closeDrawer():openDrawer();$('dClose').onclick=closeDrawer;$('scrim').onclick=closeDrawer;
+ addEventListener('keydown',e=>{if(e.key=='Escape'&&B.classList.contains('drawer'))closeDrawer()});
+ document.querySelectorAll('[data-px]').forEach(b=>b.onclick=()=>{const t=$(b.dataset.px);if(!t||t.disabled)return;if(b.dataset.px!='bRedo')closeDrawer();t.click()});
+ $('aPill').onclick=()=>$('bHouses').click();$('aUndo').onclick=()=>$('bUndo').click();
+ const sync=()=>{$('aUndo').disabled=$('bUndo').disabled;const r=document.querySelector('[data-px=bRedo]');if(r)r.disabled=$('bRedo').disabled;const n=($('hName').textContent||'').trim();$('aHouse').textContent=n&&n!='Mine huse'?'· '+n:''};
+ new MutationObserver(sync).observe($('bUndo'),{attributes:true});new MutationObserver(sync).observe($('bRedo'),{attributes:true});new MutationObserver(sync).observe($('hName'),{childList:true,characterData:true,subtree:true});sync();
+ // stryg skuffen til højre for at lukke
+ let sx=null;panel.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});panel.addEventListener('touchend',e=>{if(sx!=null&&e.changedTouches[0].clientX-sx>80)closeDrawer();sx=null},{passive:true});
+ mq.addEventListener('change',set);set()}
 window.__sync=syncUI;window.__dbg={problems:()=>problems().map(x=>x[0]),S:()=>S,find:q=>findAddress(q),site:(a,b)=>loadSite(a,b),dar:async q=>{q=q.toLowerCase();const D=await adrPrefix(q);return D.find(r=>r.l.startsWith(q))},open:()=>genOpen(S).list.map(o=>({f:o.f,fl:o.fl,k:o.k,s:+o.s.toFixed(2),w:o.w,h:+o.h.toFixed(2),y:+o.y.toFixed(2)})),mut:f=>{commit(f)},tpl:id=>commit(s=>{Object.assign(s,fromTpl(id),keepOf(s))}),ids:()=>TPL.map(t=>t.id),interpret:(t)=>{const r=interpret(t);return {out:r.out,miss:r.miss}},split:t=>splitDesc(t),special:t=>{const r=special(t,t);return r&&r.html},fix:t=>fixTypos(t)};
 function agent(raw){let t=raw.toLowerCase().replace(/[“”"«»]/g,'').replace(/\s+/g,' ').trim();const isQ=/\?\s*$/.test(t)||/^(hvad|hvor|hvornår|hvordan|hvorfor|hvilke|hvilken|kan jeg|må jeg|er det|er der|har jeg|passer|kan huset)\b/.test(t);
  t=t.replace(/[?!.]+$/,'').trim();t=fixTypos(t);
@@ -2417,7 +2509,7 @@ const TOUR=[
  {t:'#sec3',h:'3. Tag og solceller',b:'<p>Vælg tagform, hældning og materiale – og sæt hak ved <b>solceller</b>, så lægges de på den tagflade, der får mest sol, med en beregning af strømmen.</p>',on:()=>openSec('sec3')},
  {t:'#sec5',h:'4. Vinduer – med indbygget kontrol',b:'<p>Vælg vinduestype, størrelse og antal. Hvis et vindue støder op i taget eller ud over et hjørne, retter siden det selv og fortæller dig det.</p>',on:()=>openSec('sec5')},
  {t:'#view',h:'5. Se huset i 3D',b:'<p><b>Træk</b> for at dreje huset og <b>scroll</b> (eller knib) for at zoome. Dobbeltklik zoomer ind præcis der, hvor du klikker.</p>',on:()=>{vbtn('ext').click();R3&&R3.preset('iso')}},
- {t:'#zbar',h:'6. Zoom og kameravinkler',b:'<p>Knapperne her zoomer, viser hele huset (⟲), lader dig flytte ting (✋), måle afstande (📏), skifte kameravinkel (📷) og give fuld skærm (⛶).</p>',on:()=>{R3&&R3.preset('garden')}},
+ {t:'#zbar',h:'6. Zoom og kameravinkler',b:'<p>Knapperne her zoomer, viser hele huset (⟲), lader dig flytte ting (✋), måle afstande (📏), skifte kameravinkel (📷) vise naboernes adresser (🏷) og give fuld skærm (⛶).</p>',on:()=>{R3&&R3.preset('garden')}},
  {t:'#view',h:'7. Dukkehus',b:'<p>I <b>Dukkehus</b> løftes taget af, så du kan se ind i rummene ovenfra. Skift etage med knapperne øverst.</p>',on:()=>vbtn('doll').click()},
  {t:'#view',h:'8. Gå rundt – inde og ude',b:'<p>I <b>Gå rundt</b> står du inde i huset. Gå med piletasterne eller W A S D – på telefonen med joysticket – og træk for at kigge.</p><p>Tryk <b>🚶 Vejen</b> for at stå på gaden foran huset som i Street View, og zoom med + og −.</p>',on:()=>vbtn('walk').click()},
  {t:'#view',h:'9. Plantegningen',b:'<p>Her kan du ændre rummene: <b>træk i de røde prikker</b> for at flytte en væg, eller <b>klik på et rum</b> for at omdøbe det, dele det eller fjerne en væg.</p>',on:()=>vbtn('plan').click()},
@@ -2433,7 +2525,7 @@ function startTour(){if(TS)return;$('dlgHelp').open&&$('dlgHelp').close();try{lo
  tourOn=true;document.body.classList.add('touring');const demo=fixState(Object.assign(fromTpl('landhus'),{garage:1,pv:1,ter:'trae',plot:Object.assign(JSON.parse(JSON.stringify(DEF.plot)),{w:24,d:42,road:'N'}),sun:{day:172,hr:15}}));
  S=demo;hist=[];fut=[];changed();if(!$('chat').hidden){$('chat').hidden=true;$('chatBtn').hidden=false;chatOff()}
  $('tourBlock').hidden=$('tourHole').hidden=$('tourCard').hidden=false;$('tourDots').innerHTML=TOUR.map(()=>'<i></i>').join('');tourGo(0)}
-function tourGo(i){{const o=$('secOld');if(o.dataset.tour){o.hidden=true;o.dataset.tour=''}}TS.i=i;const st=TOUR[i];$('tourN').textContent=`Trin ${i+1} af ${TOUR.length}`;$('tourT').textContent=st.h;$('tourB').innerHTML=st.b;
+function tourGo(i){{const o=$('secOld');if(o.dataset.tour){o.hidden=true;o.dataset.tour=''}}TS.i=i;const st=TOUR[i];if(document.body.classList.contains('appm')){const tg=st.t&&document.querySelector(st.t);if(tg&&$('panel').contains(tg))openDrawer();else closeDrawer()}$('tourN').textContent=`Trin ${i+1} af ${TOUR.length}`;$('tourT').textContent=st.h;$('tourB').innerHTML=st.b;
  [...$('tourDots').children].forEach((d,k)=>d.className=k==i?'on':'');$('tourPrev').disabled=i==0;
  $('tourNext').textContent=st.last?'Behold prøvehuset':i==TOUR.length-2?'Afslut →':'Næste →';$('tourPrev').textContent=st.last?'Tilbage til mit hus':'← Tilbage';$('tourPrev').disabled=!st.last&&i==0;
  if(st.t!='#chat'&&!$('chat').hidden){$('chat').hidden=true;$('chatBtn').hidden=false;chatOff()}
@@ -2446,7 +2538,7 @@ function tourPlace(){if(!TS)return;const st=TOUR[TS.i],el=st.t&&document.querySe
  const cw=C.offsetWidth,ch=C.offsetHeight,m=16,cl=(v,a,b)=>Math.max(a,Math.min(b,v));let x,y;
  if(x1+m+cw<W-12){x=x1+m;y=cl(y0,12,Hh-ch-12)}else if(x0-m-cw>12){x=x0-m-cw;y=cl(y0,12,Hh-ch-12)}else if(y1+m+ch<Hh-12){y=y1+m;x=cl(x0,12,W-cw-12)}else if(y0-m-ch>12){y=y0-m-ch;x=cl(x0,12,W-cw-12)}else{x=cl(x1-cw-18,12,W-cw-12);y=cl(y0+64,12,Hh-ch-12)}
  C.style.left=x+'px';C.style.top=y+'px'}
-function endTour(keep){if(!TS)return;{const o=$('secOld');if(o.dataset.tour){o.hidden=true;o.dataset.tour=''}}const T=TS;TS=null;tourOn=false;document.body.classList.remove('touring');$('tourBlock').hidden=$('tourHole').hidden=$('tourCard').hidden=true;
+function endTour(keep){if(!TS)return;window.closeDrawer&&closeDrawer();{const o=$('secOld');if(o.dataset.tour){o.hidden=true;o.dataset.tour=''}}const T=TS;TS=null;tourOn=false;document.body.classList.remove('touring');$('tourBlock').hidden=$('tourHole').hidden=$('tourCard').hidden=true;
  if(keep){hist=T.hist;hist.push(T.saved);fut=[];changed();toast('Prøvehuset er nu din skitse – «Fortryd» henter dit gamle hus','ok')}
  else{S=T.saved;hist=T.hist;fut=T.fut;changed();toast('Dit eget hus er hentet tilbage','ok')}
  document.querySelectorAll('details.sec').forEach((d,k)=>d.open=T.secs[k]);vbtn(T.view=='walk'?'ext':T.view).click();

@@ -204,3 +204,9 @@ No logarithmic depth buffer (it disables polygonOffset). Near plane adapts to or
 - **Scanner**: `R3.audit()` (tag-værn, højde, overlap, bygning på vej, hæk/træ i hus) og `tests/vs_sanity.py [antal] [seed]` kører tilfældige adresser og skriver `/tmp/vs_sanity.json`. Kør den efter ændringer i grund/nabo-tegning.
 - **Sidefald**: `plotGeo().y(z,x)` – fald vej→have (`plot.fall`) + side→side (`plot.side`, fra Højdemodellen eller slider «Sidefald»), plateau om huset (±2 m), flader ud 25 m uden for grunden. Alle kald giver x med; plænen underdeles (trekanter ≤ 2,5 m), og `strip()` underdeles på tværs, når der er sidefald. Nabohuses sokkel går 1,6 m ned, så de ikke svæver på skrånende terræn.
 - **Gitter-tag** (`rasterRects`): når fløj-opdeling og værn fejler, lægges omridset på 0,5 m-gitter, og de største rektangler (≥ 2,4 m) tages ét ad gangen (højst 6, ≥ 70 % dækning). Rester får et fladt låg under taget.
+
+### Villaskitse: adresser, åbninger i skel og app-layout (dec. 2026)
+- `data/vs/adrpt/` gemmer `[lat,lon,"vej nr"]` (bygges af `scripts/vs_split_adr.py`). `adrOf(P)` knytter DAR-adresser inden for 4 m af en bygnings omrids; `adrLabels()` tegner HTML-bobler i `#adrLbls` (toggle 🏷 / `setAdrLbl`, localStorage `vsAdr`, tegneren: «vis/skjul adresser»).
+- Flade tage tegnes dobbeltsidede og registreres i `AUD`, ellers forsvinder taget på store blokke set fra langt væk.
+- Skel: eget hegn har låge ved stien og hul ved indkørslen (`gapAt`); naboernes vejside får en indkørsel (`gC`).
+- App-tilstand: `body.appm` ved bredde ≤ 1023 px. Panelet bliver en skuffe (☰, `openDrawer`/`closeDrawer`), header-knapper kaldes via `data-px`, visningsknapper ligger nederst. Rundvisningen åbner/lukker skuffen selv. iPad på tværs (≥ 1024 px) bruger desktop-layoutet.

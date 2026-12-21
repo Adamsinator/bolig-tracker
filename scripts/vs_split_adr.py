@@ -4,7 +4,7 @@
 - data/vs/adr/<præfiks>.json : adresser hvis tekst starter med de to første tegn
   (til forslag og søgning). Flad liste [tekst,lat,lon]*N.
 - data/vs/adrpt/<i>_<j>.json : adressepunkter i et gitter på 0,02° bredde x 0,03° længde
-  (til at finde naboadresser omkring en grund). Flad liste [lat,lon]*N.
+  (til at finde naboadresser omkring en grund og vise dem over husene). Flad liste [lat,lon,"vej nr"]*N.
 
 Kør efter adresselisten er opdateret:  python3 scripts/vs_split_adr.py
 """
@@ -36,7 +36,7 @@ def main():
     for i in range(0, len(f), 3):
         t, lat, lon = f[i], f[i + 1], f[i + 2]
         pre.setdefault(key(t), []).extend([t, round(lat, 6), round(lon, 6)])
-        pts.setdefault(f"{math.floor(lat / 0.02)}_{math.floor(lon / 0.03)}", []).extend([round(lat, 6), round(lon, 6)])
+        pts.setdefault(f"{math.floor(lat / 0.02)}_{math.floor(lon / 0.03)}", []).extend([round(lat, 6), round(lon, 6), t.split(",")[0]])
     for sub, dd in (("adr", pre), ("adrpt", pts)):
         out = os.path.join(VS, sub)
         shutil.rmtree(out, ignore_errors=True)
