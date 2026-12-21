@@ -1100,7 +1100,7 @@ function init3D(){
    const flat=bi.roof?(bi.flat||(ar>450&&bi.roof!=5)):(ar>450||['apartments','commercial','industrial','retail','office','school'].includes(b.t)||gar);
    if(flat){const sh=new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(x,-z))),g=new THREE.ShapeGeometry(sh),pa=g.attributes.position,ia=g.index?g.index.array:[],V=k=>[pa.getX(k),y0+eave+.01,-pa.getY(k)],rf=gar?dark:rc.clone().lerp(dark,.5);for(let k=0;k<ia.length;k+=3)tri(T,V(ia[k]),V(ia[k+2]),V(ia[k+1]),rf);g.dispose();
     walls.forEach(w=>{quad(T,[w.a[0]+w.nx*.06,y0+eave-.1,w.a[1]+w.nz*.06],[w.c[0]+w.nx*.06,y0+eave-.1,w.c[1]+w.nz*.06],[w.c[0]+w.nx*.06,y0+eave+.18,w.c[1]+w.nz*.06],[w.a[0]+w.nx*.06,y0+eave+.18,w.a[1]+w.nz*.06],gar?white:dark)});return}
-   const O=obb(P),ov=.4,pitch=b.pitch||(lv%1?42:30),tnP=Math.tan(pitch*Math.PI/180),maxRise=lv%1?6:4.2;
+   const yr=bi.year||0,O=obb(P),ov=.4,pitch=b.pitch||(lv%1?42:yr&&yr<1950&&[4,5,7].includes(bi.roof)?47:yr>=1960&&yr<1990&&[3,10,2].includes(bi.roof)?22:30),tnP=Math.tan(pitch*Math.PI/180),maxRise=lv%1||pitch>40?6:4.2;
    // del grundplanen op i rektangler, så hver fløj får sit eget tag (L-, T-, Z-huse)
    const RS=footRects(P,O);let big=null;
    RS.forEach(rc0=>{let {a0:A0,a1:A1,b0:B0,b1:B1}=rc0,ux=O.ux,uz=O.uz,vx=O.vx,vz=O.vz;if(B1-B0>A1-A0){[A0,A1,B0,B1]=[B0,B1,-A1,-A0];[ux,uz,vx,vz]=[O.vx,O.vz,-O.ux,-O.uz]}
@@ -1111,6 +1111,7 @@ function init3D(){
     const g1=Wp(A0,B0,y0+eave),g2=Wp(A0,B1,y0+eave),g3=Wp(A0,bm,yr-.02),g4=Wp(A1,B0,y0+eave),g5=Wp(A1,B1,y0+eave),g6=Wp(A1,bm,yr-.02);tri(W,g1,g2,g3,wc,[0,0,0,0,0,0]);tri(W,g1,g3,g2,wc);tri(W,g4,g6,g5,wc);tri(W,g4,g5,g6,wc);
     [[r1,r2],[r6,r5]].forEach(([A,B])=>quad(T,A,B,[B[0],B[1]-.2,B[2]],[A[0],A[1]-.2,A[2]],white));
     [[r1,r4],[r2,r3],[r6,r4],[r5,r3]].forEach(([A,B])=>{quad(T,A,B,[B[0],B[1]-.18,B[2]],[A[0],A[1]-.18,A[2]],white);quad(T,B,A,[A[0],A[1]-.18,A[2]],[B[0],B[1]-.18,B[2]],white)});
+    if(!gar&&rise>3&&hb>2.6){const yy=y0+eave+.5,wh=Math.min(1.2,rise-1.6),ww=.95,cs=hb>3.6?[-.85,.85]:[0];if(wh>.6)[[A0,-1],[A1,1]].forEach(([Ae,sg])=>cs.forEach(c=>{const a=Ae+sg*.03,bL=bm+c-ww/2,bR=bm+c+ww/2;const q=[Wp(a,bL,yy),Wp(a,bR,yy),Wp(a,bR,yy+wh),Wp(a,bL,yy+wh)];quad(WIN,...q,null,[0,0,1,0,1,1,0,1]);quad(WIN,q[1],q[0],q[3],q[2],null,[0,0,1,0,1,1,0,1])}))}
     const ar2=(A1-A0)*(B1-B0);if(!big||ar2>big.ar)big={ar:ar2,Wp,A0,A1,bm,yr}});
    if(big&&!gar&&h0<.55){const ca=big.A0+(big.A1-big.A0)*(.3+h0*.4),cp=big.Wp(ca,big.bm+.2,0);boxT(cp[0],big.yr-.6,cp[2],.55,1.5,.55,cc.set(0x8e3b2a).convertSRGBToLinear().clone());boxT(cp[0],big.yr+.9,cp[2],.68,.08,.68,dark)}});
   const mk=(B,mat,cols)=>{if(!B.p.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));if(cols)g.setAttribute('color',new THREE.Float32BufferAttribute(B.c,3));if(B.u)g.setAttribute('uv',new THREE.Float32BufferAttribute(B.u,2));g.computeVertexNormals();const o=new THREE.Mesh(g,mat);o.castShadow=true;o.receiveShadow=true;tg.add(o)};
@@ -1780,8 +1781,10 @@ async function osmTiles(x,y){const tx=Math.floor(x/MAT_T),ty=Math.floor(y/MAT_T)
 // terræn fra Danmarks Højdemodel (5 m gitter, decimeter)
 const bbrTile=(()=>{const C=new Map();return (tx,ty)=>{const k=tx+'_'+ty;if(!C.has(k))C.set(k,fetch('data/vs/bbr/'+k+'.json').then(r=>r.ok?r.json():null).then(d=>{if(!d)return [];const f=d.f,n=f.length,out=[];for(let i=0;i+n<=d.b.length;i+=n){const o={};for(let j=0;j<n;j++)o[f[j]]=d.b[i+j];o.x=d.o[0]+o.x/10;o.y=d.o[1]+o.y/10;out.push(o)}return out}).catch(()=>[]));return C.get(k)}})();
 // BBR-koder → hvad vi tegner
-function bbrInfo(r){if(!r)return null;const et=r.byg054AntalEtager|0,tt=r.byg044ArealAfUdnyttetDelAfTagetage|0,wall=r.byg032YdervaeggensMateriale|0,roof=r.byg033Tagdaekningsmateriale|0;
- return {lv:et>0?et+(tt>0?.5:0):null,wall,roof,year:r.byg026Opfoerelsesaar|0,use:r.byg021BygningensAnvendelse|0,ba:r.byg041BebyggetAreal|0,area:r.byg038SamletBygningsareal|0,flat:[1,11,20].includes(roof)}}
+function bbrInfo(r){if(!r)return null;const et=r.byg054AntalEtager|0,ba0=r.byg041BebyggetAreal|0,ar0=r.byg038SamletBygningsareal|0,q=ba0>0?ar0/ba0:0,wall=r.byg032YdervaeggensMateriale|0,roof=r.byg033Tagdaekningsmateriale|0;
+ // udnyttet tagetage aflæses af forholdet mellem samlet areal og bebygget areal
+ const lv=et<=0?null:et==1&&q>=1.25?1.5:et==2&&q>=2.25?2.5:et;
+ return {lv,wall,roof,year:r.byg026Opfoerelsesaar|0,use:r.byg021BygningensAnvendelse|0,ba:r.byg041BebyggetAreal|0,area:r.byg038SamletBygningsareal|0,flat:[1,11,20].includes(roof)||(r.byg021BygningensAnvendelse|0)==920}}
 const WALLN={1:'mursten',2:'letbeton',3:'eternit',4:'bindingsværk',5:'træ',6:'beton',8:'metal',10:'fibercement',11:'plast',12:'glas'},ROOFN={1:'fladt tagpap',2:'tagpap',3:'eternit',4:'betontagsten',5:'tegl',6:'metal',7:'strå',10:'fibercement',11:'plast',12:'glas',20:'grønt tag'};
 const dhmTile=(()=>{const C=new Map();return (tx,ty)=>{const k=tx+'_'+ty;if(!C.has(k))C.set(k,fetch('data/vs/dhm/'+k+'.json').then(r=>r.ok?r.json():null).then(async d=>{if(!d)return null;const bin=atob(d.d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const buf=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),D=new Int16Array(buf),n=d.n,m=d.m||d.n,H=new Float32Array(n*m);let first=d.b;
   for(let r=0;r<m;r++){first+=D[r*n];let v=first;H[r*n]=v/10;for(let c=1;c<n;c++){v+=D[r*n+c];H[r*n+c]=v/10}}return {x0:d.o[0],y1:d.o[1]+m*d.s,s:d.s,n,m,H}}).catch(()=>{C.delete(k);return null}));return C.get(k)}})();
@@ -1801,7 +1804,7 @@ async function loadSite(lat,lon){const [x,y]=toUTM32(lat,lon);const P=await find
  const s1=sliceU(poly,d-Math.min(1.5,d*.1))||s0.map(u=>u-c0),w=Math.max(6,s0[1]-s0[0]),bw=Math.max(4,s1[1]-s1[0]);
  const TT=(px,py)=>{const [u,v]=F.T(px,py);return [R1(u-c0),R1(v)]};
  // BBR: etager, materialer og år pr. bygning (punkt i omridset)
- let BB=[];try{const tx0=Math.floor((x-150)/2000),tx1=Math.floor((x+150)/2000),ty0=Math.floor((y-150)/2000),ty1=Math.floor((y+150)/2000),L=[];for(let a=tx0;a<=tx1;a++)for(let c=ty0;c<=ty1;c++)L.push(bbrTile(a,c));BB=(await Promise.all(L)).flat().filter(r=>Math.abs(r.x-x)<160&&Math.abs(r.y-y)<160)}catch(e){}
+ let BB=[];try{const tx0=Math.floor((x-150)/2000),tx1=Math.floor((x+150)/2000),ty0=Math.floor((y-150)/2000),ty1=Math.floor((y+150)/2000),L=[];for(let a=tx0;a<=tx1;a++)for(let c=ty0;c<=ty1;c++)L.push(bbrTile(a,c));BB=(await Promise.all(L)).flat().filter(r=>Math.abs(r.x-x)<160&&Math.abs(r.y-y)<160&&(r.status==null||r.status==6))}catch(e){}
  const bbrIn=P=>{const hit=BB.filter(r=>inPoly(r.x,r.y,P));if(!hit.length)return null;const res=hit.filter(r=>{const u=r.byg021BygningensAnvendelse|0;return u>=110&&u<200});return bbrInfo((res.length?res:hit).sort((a,b)=>(b.byg041BebyggetAreal|0)-(a.byg041BebyggetAreal|0))[0])};
  // eksisterende bygninger på grunden og naboer
  let exist=null;const own=[],nb=[],area0=polyArea(P.ring);
@@ -1817,6 +1820,11 @@ async function loadSite(lat,lon){const [x,y]=toUTM32(lat,lon);const P=await find
  if(exist&&exist.t!='apartments'){const oth=adrPts.filter(q=>inPoly(q[0],q[1],exist.raw));if(oth.length&&oth.length<8){const cut=cutTo(exist.raw,[x,y],oth),a2=polyArea(cut);if(a2>=25&&a2<exist.a*.92){
    [...oth].forEach(q=>{const pc=cutTo(exist.raw,q,[[x,y],...oth.filter(o=>o!==q)]);if(pc.length>=3&&polyArea(pc)>12)nb.push({...exist,p:pc.map(p=>TT(...p)),a:Math.round(polyArea(pc))})});
    exist={...exist,p:cut.map(p=>TT(...p)),a:Math.round(a2),shared:oth.length+1}}}}
+ // flere BBR-bygninger i samme OSM-omrids (fx hus + nabohus eller hus + garage): skær omridset ved BBR-punkterne
+ if(exist&&exist.raw){const ins=BB.filter(r=>inPoly(r.x,r.y,exist.raw));if(ins.length>=2&&ins.length<8){const isRes=r=>{const u=r.byg021BygningensAnvendelse|0;return u>=110&&u<200},cand=ins.filter(isRes),mine=(cand.length?cand:ins).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0],oth=ins.filter(r=>r!==mine&&Math.hypot(r.x-mine.x,r.y-mine.y)>3);
+   if(oth.length){const cut=cutTo(exist.raw,[mine.x,mine.y],oth.map(r=>[r.x,r.y])),a2=polyArea(cut);if(a2>=25&&a2<exist.a*.92){
+    oth.forEach(r=>{const pc=cutTo(exist.raw,[r.x,r.y],[[mine.x,mine.y],...oth.filter(o=>o!==r).map(o=>[o.x,o.y])]);if(pc.length<3||polyArea(pc)<6)return;const bi=bbrInfo(r),c=polyC(pc),o={p:pc.map(p=>TT(...p)),lv:bi.lv||1,h:null,t:isRes(r)?'house':'garage',a:Math.round(polyArea(pc)),bbr:bi};(inPoly(c[0],c[1],P.ring)&&!isRes(r)?own:nb).push(o)});
+    exist={...exist,raw:cut,p:cut.map(p=>TT(...p)),a:Math.round(a2),bbr:bbrInfo(mine),lv:bbrInfo(mine).lv||exist.lv,shared:Math.max(exist.shared||0,cand.length>1?cand.length:0)}}}}}
  const parcelAdr=adrPts.filter(q=>inPoly(q[0],q[1],P.ring)).length;
  // række-/dobbelthus: bygningen går ud over grunden – brug kun delen på grunden
  if(exist&&exist.a>area0*.85){const cl=clipPoly(exist.p,hull(poly));if(cl&&cl.length>=3){const a2=polyArea(cl);if(a2>=20&&a2<exist.a*.9){const us=poly.map(q=>q[0]),u0=Math.min(...us),u1=Math.max(...us),BIG=1e4;[[-BIG,u0],[u1,BIG]].forEach(([a,b])=>{const pc=clipPoly(exist.p,[[a,-BIG],[b,-BIG],[b,BIG],[a,BIG]]);if(pc.length>=3&&polyArea(pc)>12)nb.push({...exist,p:pc.map(([u,v])=>[R1(u),R1(v)]),a:Math.round(polyArea(pc))})});exist={...exist,p:cl.map(([u,v])=>[R1(u),R1(v)]),a:Math.round(a2),shared:1}}}}

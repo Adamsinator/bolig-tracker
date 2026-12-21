@@ -184,3 +184,6 @@ No logarithmic depth buffer (it disables polygonOffset). Near plane adapts to or
 - **Delte bygninger**: en bygning med flere DAR-adgangspunkter skæres til den del, der er nærmest vores adresse.
 - **Nabotage**: `footRects()` deler omrids i rektangler, så hver fløj får sit eget tag; rejsning begrænset.
 - **BBR**: `scripts/vs_fetch_bbr.py` → `data/vs/bbr/<tx>_<ty>.json` (etager, udnyttet tagetage, materialer, år, anvendelse). Koblet på OSM-bygningen via punkt-i-polygon; bruges til etager, farver, fladt tag og «Tegn det nuværende hus».
+- BBR-felter der findes i BBR/v3: byg054 etager, byg041 bebygget, byg038 samlet areal, byg032 væg, byg033 tag, byg026 år, byg021 anvendelse, status (6 = opført; andre filtreres fra). `byg044ArealAfUdnyttetDelAfTagetage` findes ikke – udnyttet tagetage gættes af samlet/bebygget ≥ 1,25. Introspektion er slået fra; koordinaten hentes som `byg404Koordinat { wkt }`.
+- Ældre huse (før 1950) med tegl/betontagsten/strå får stejlt tag (47°) og gavlvinduer; 60'er–80'er med eternit/tagpap 22°.
+- Flere BBR-punkter i samme OSM-omrids → omridset skæres (Voronoi) i hus, nabohus og garage/carport.
