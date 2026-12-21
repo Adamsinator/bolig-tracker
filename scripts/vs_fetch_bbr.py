@@ -81,7 +81,7 @@ def q(code, fields, cursor, first=PAGE):
     after = f'after: "{cursor}"' if cursor else ""
     return (f'query {{ BBR_Bygning(first: {first} {after} registreringstid: "{now}" virkningstid: "{now}" '
             f'where: {{ kommunekode: {{ eq: "{code}" }} }}) {{ pageInfo {{ hasNextPage endCursor }} '
-            f'nodes {{ byg404Koordinat {" ".join(fields)} }} }} }}')
+            f'nodes {{ byg404Koordinat {{ {KSUB} }} {" ".join(fields)} }} }} }}')
 
 
 NUM = re.compile(r"-?\d+(?:\.\d+)?")
@@ -106,8 +106,21 @@ def ival(v):
         return 0
 
 
+KSUB = "wkt"
+
+
 def main():
+    global KSUB
     fields = list(WANT)
+    data, err = post('query { __type(name: "SpatialPointEpsg25832Type") { fields { name type { name kind ofType { name kind } } } } }')
+    log(f"koordinattype: {json.dumps(data, ensure_ascii=False)[:600] if data else err}")
+    try:
+        fl = data["data"]["__type"]["fields"]
+        sc = [f["name"] for f in fl if (f["type"].get("kind") == "SCALAR" or (f["type"].get("ofType") or {}).get("kind") == "SCALAR")]
+        KSUB = " ".join(sc) or "wkt"
+    except Exception as ex:
+        log(f"introspektion fejlede: {ex}")
+    log(f"koordinat-subfelter: {KSUB}")
     # probe: fjern felter der giver fejl
     for _ in range(len(WANT) + 1):
         data, err = post(q("0219", fields, None, 3))
