@@ -1442,7 +1442,7 @@ async function applyAddress(a,fromChat){const lat=a.lat,lon=a.lon,msgs=[];$('adr
   if(!site.osm)msgs.push('Naboer og veje kunne ikke hentes lige nu – grunden er tegnet uden.');else msgs.push('<span class="small">Bygninger og veje: © OpenStreetMap-bidragydere.</span>')}
  else msgs.push('Grundens skel kunne ikke slås op her – tast målene ind. Matrikeldata dækker Region Hovedstaden.');
  if(rules)msgs.push(`Kommuneplanramme ${esc(rules.plannr)}: ${rules.bebygpct??'–'} % bebyggelse, ${rules.maxetager??'–'} etager${rules.maxbygnhjd?`, ${rules.maxbygnhjd} m`:''}.`);else msgs.push('Kommuneplanens regler kunne ikke hentes – 30 % er brugt.');
- msgs.push('Tjek altid lokalplan og servitutter hos kommunen. Grundens form og vejens retning skal du selv rette.');
+ msgs.push('Tjek altid lokalplan og servitutter hos kommunen.'+(site?'':' Grundens form og vejens retning skal du selv rette.'));
  $('adrTxt').innerHTML=msgs.join(' ');muniUI();if(fromChat)chatSay('<p>'+msgs.join('</p><p>')+'</p>')}
 /* ---------- grund fra Matriklen + omgivelser fra OpenStreetMap ---------- */
 const MAT_T=2000;
