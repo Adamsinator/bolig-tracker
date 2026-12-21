@@ -1439,7 +1439,7 @@ async function applyAddress(a,fromChat){const lat=a.lat,lon=a.lon,msgs=[];$('adr
  const M=await loadMuni().catch(()=>null),mn=slug&&M?(M.list.find(x=>x.slug==slug)||{}).name:null;
  if(site){const ex=site.exist;msgs.push(`Grunden er <b>${area.toLocaleString('da-DK')} m²</b> ifølge Matriklen og er tegnet med de rigtige skel${site.road?` mod ${esc(site.road)}`:''}.`);
   if(ex)msgs.push(`Det nuværende hus (ca. ${ex.a} m² grundplan${ex.lv?`, ${ex.lv} etage${ex.lv>1?'r':''}`:''}) er vist som gråt omrids – det nye hus står samme sted, til du flytter det.`);else if(site.osm)msgs.push('Der står ingen bygning på grunden i kortdata.');
-  if(!site.osm)msgs.push('Naboer og veje kunne ikke hentes lige nu – grunden er tegnet uden.')}
+  if(!site.osm)msgs.push('Naboer og veje kunne ikke hentes lige nu – grunden er tegnet uden.');else msgs.push('<span class="small">Bygninger og veje: © OpenStreetMap-bidragydere.</span>')}
  else msgs.push('Grundens skel kunne ikke slås op her – tast målene ind. Matrikeldata dækker Region Hovedstaden.');
  if(rules)msgs.push(`Kommuneplanramme ${esc(rules.plannr)}: ${rules.bebygpct??'–'} % bebyggelse, ${rules.maxetager??'–'} etager${rules.maxbygnhjd?`, ${rules.maxbygnhjd} m`:''}.`);else msgs.push('Kommuneplanens regler kunne ikke hentes – 30 % er brugt.');
  msgs.push('Tjek altid lokalplan og servitutter hos kommunen. Grundens form og vejens retning skal du selv rette.');
@@ -1455,7 +1455,7 @@ async function findParcel(x,y){const tx=Math.floor(x/MAT_T),ty=Math.floor(y/MAT_
  let hit=all.filter(r=>inPoly(x,y,r)).sort((a,b)=>polyArea(a)-polyArea(b))[0];
  if(!hit){let bd=15;for(const r of all)for(let i=0;i<r.length;i++){const j=(i+1)%r.length,d=segD(x,y,r[i][0],r[i][1],r[j][0],r[j][1]);if(d<bd){bd=d;hit=r}}}
  return {ring:hit||null,all}}
-const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
 async function osmAround(lat,lon,r=110){const q=`[out:json][timeout:20];(way["building"](around:${r},${lat},${lon});way["highway"](around:${r+50},${lat},${lon}););out geom;`;
  for(const u of OVERPASS){try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),14000);const res=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ac.signal});clearTimeout(t);if(!res.ok)continue;const j=await res.json();return j.elements||[]}catch(e){}}return null}
 const ROADW={motorway:12,trunk:10,primary:9,secondary:8,tertiary:7,unclassified:6,residential:6,living_street:5,service:3.5,pedestrian:4,footway:1.6,path:1.4,cycleway:2,track:3};
@@ -1469,9 +1469,16 @@ function siteFrame(ring,roads,ax,ay){let best=null;
  const T=(x,y)=>{const de=x-best.mx,dn=y-best.my;return [de*ca-dn*sa,-de*sa-dn*ca]};return {A,T,roadDist:best.d}}
 function sliceU(poly,v){const us=[];for(let i=0;i<poly.length;i++){const [u0,v0]=poly[i],[u1,v1]=poly[(i+1)%poly.length];if((v0<=v&&v1>v)||(v1<=v&&v0>v))us.push(u0+(u1-u0)*(v-v0)/(v1-v0))}return us.length>=2?[Math.min(...us),Math.max(...us)]:null};
 function R1(v){return Math.round(v*10)/10}
+const OSM_BT=['house','detached','residential','semidetached_house','terrace','apartments','garage','garages','shed','carport','roof','commercial','retail','industrial','school','church','farm','barn','yes'],OSM_RT=Object.keys(ROADW);
+const osmTile=(()=>{const C=new Map();return (tx,ty)=>{const k=tx+'_'+ty;if(!C.has(k))C.set(k,fetch('data/vs/osm/'+k+'.json').then(r=>r.ok?r.json():null).catch(()=>{C.delete(k);return null}));return C.get(k)}})();
+async function osmTiles(x,y){const tx=Math.floor(x/MAT_T),ty=Math.floor(y/MAT_T),fx=x-tx*MAT_T,fy=y-ty*MAT_T,M2=200,L=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(a<0&&fx>M2||a>0&&fx<MAT_T-M2||b<0&&fy>M2||b>0&&fy<MAT_T-M2)continue;L.push(osmTile(tx+a,ty+b))}
+ const T=await Promise.all(L);if(!T[0])return null;const blds=[],roads=[],R2=(170)**2;
+ T.forEach(d=>{if(!d)return;const [ox,oy]=d.o;(d.b||[]).forEach(r=>{const pts=[];for(let i=3;i<r.length;i+=2)pts.push([ox+r[i]/10,oy+r[i+1]/10]);if(pts.length<3||(pts[0][0]-x)**2+(pts[0][1]-y)**2>R2)return;blds.push({p:pts,lv:r[0]?r[0]/10:null,h:r[1]?r[1]/10:null,t:OSM_BT[r[2]]||'yes',roof:''})});
+  (d.r||[]).forEach(r=>{const pts=[];for(let i=3;i<r.length;i+=2)pts.push([ox+r[i]/10,oy+r[i+1]/10]);if(!pts.some(([a,b])=>(a-x)**2+(b-y)**2<R2*1.6))return;roads.push({k:OSM_RT[r[0]]||'residential',p:pts,n:r[2]||''})})});
+ return {blds,roads}}
 async function loadSite(lat,lon){const [x,y]=toUTM32(lat,lon);const P=await findParcel(x,y);if(!P.ring)return null;
- const els=await osmAround(lat,lon);const roads=[],blds=[];
- if(els)for(const e of els){if(!e.geometry)continue;const pts=e.geometry.map(g=>toUTM32(g.lat,g.lon));if(e.tags&&e.tags.highway){roads.push({k:e.tags.highway,p:pts,n:e.tags.name||''})}else if(e.tags&&e.tags.building&&pts.length>=4){const lv=parseFloat(e.tags['building:levels']),h=parseFloat(e.tags.height);blds.push({p:pts.slice(0,-1),lv:isFinite(lv)?lv:null,h:isFinite(h)?h:null,t:e.tags.building,roof:e.tags['roof:shape']||''})}}
+ let roads=[],blds=[],els=null;const OT=await osmTiles(x,y).catch(()=>null);if(OT){roads=OT.roads;blds=OT.blds;els=true}else{els=await osmAround(lat,lon)}
+ if(els&&els!==true)for(const e of els){if(!e.geometry)continue;const pts=e.geometry.map(g=>toUTM32(g.lat,g.lon));if(e.tags&&e.tags.highway){roads.push({k:e.tags.highway,p:pts,n:e.tags.name||''})}else if(e.tags&&e.tags.building&&pts.length>=4){const lv=parseFloat(e.tags['building:levels']),h=parseFloat(e.tags.height);blds.push({p:pts.slice(0,-1),lv:isFinite(lv)?lv:null,h:isFinite(h)?h:null,t:e.tags.building,roof:e.tags['roof:shape']||''})}}
  const F=siteFrame(P.ring,roads,x,y);if(!F)return null;
  let poly=P.ring.map(p=>F.T(...p)).map(([u,v])=>[u,Math.max(0,v)]);const d=Math.max(...poly.map(p=>p[1]));
  const s0=sliceU(poly,Math.min(1.5,d*.1))||[Math.min(...poly.map(p=>p[0])),Math.max(...poly.map(p=>p[0]))],c0=(s0[0]+s0[1])/2;poly=poly.map(([u,v])=>[R1(u-c0),R1(v)]);
