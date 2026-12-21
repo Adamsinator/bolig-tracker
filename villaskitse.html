@@ -167,7 +167,7 @@ details.sec[open]>summary::after{content:"–"}
   <p class="small" id="oldTxt">Skriv en adresse under «Grund og regler», så vises det hus, der står på grunden i dag.</p>
   <div class="row"><label>Plan</label><div class="seg" id="sScn"></div></div>
   <div class="row" id="rowReno"><label>Renovering</label><div class="seg" id="sReno"></div></div>
-  <div class="row"><label>Vis</label><div class="chks"><label class="chk"><input type="checkbox" id="cOld">Nuværende hus i 3D</label></div></div>
+  <div class="row"><label>Vis i 3D</label><div class="seg" id="sOldV"></div></div>
   <div class="row"><label></label><button class="tb" id="bFromOld">Tegn det nuværende hus</button></div>
   <div class="row"><label for="iBuy">Købspris</label><input class="txt" id="iBuy" inputmode="numeric" placeholder="fx 4.950.000" style="flex:1"><span class="small">kr.</span></div>
   <div class="row"><button class="tb" id="bPdf">📄 Læs salgsopstilling (PDF)</button><input type="file" id="fPdf" accept="application/pdf,.pdf" hidden></div>
@@ -219,7 +219,9 @@ details.sec[open]>summary::after{content:"–"}
 @media (max-width:700px){.walkopts>span{display:none}.walkopts{font-size:12px;gap:6px}}
 @media (pointer:coarse){.walkopts{left:auto;right:10px;transform:none;padding:4px 6px}.walkopts>span,.walkopts>label{display:none}#view.walk #hint.hint{bottom:auto;top:96px;left:8px;transform:none;max-width:55%;text-align:left}}
 .zbar.wk button:not([data-z=in]):not([data-z=out]){display:none}
-.zbar[hidden],.cmenu[hidden],.mvbar[hidden]{display:none}
+.oldbar{position:absolute;left:12px;top:56px;z-index:3;display:flex;gap:4px;background:color-mix(in srgb,var(--panel) 88%,transparent);padding:3px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.12)}.oldbar button{border:0;background:none;padding:5px 11px;border-radius:999px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}.oldbar button[aria-pressed=true]{background:var(--ink,#222);color:#fff}.walk .oldbar,.plan .oldbar{display:none}
+.oldbar.off{display:none}
+.oldbar[hidden],.zbar[hidden],.cmenu[hidden],.mvbar[hidden]{display:none}
 .zbar button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .mvbar{position:absolute;left:50%;transform:translateX(-50%);top:54px;z-index:4;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--panel);border:2px solid var(--acc);border-radius:14px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.15);max-width:calc(100% - 20px);font-size:14px}
 .mvbar span{color:var(--mut)}.mvbar button{min-height:38px;border:1px solid var(--ln);border-radius:19px;background:var(--panel);padding:0 12px;font-weight:800;color:var(--ink)}.mvbar .pri{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -249,7 +251,7 @@ body.moving .stats{display:none}
   <canvas id="cv" aria-label="3D-visning af huset"></canvas>
   <svg id="planSvg" role="img" aria-label="Plantegning"></svg>
   <div id="loading">Indlæser 3D …</div>
-  <div class="vbar" id="vbar"></div>
+  <div class="vbar" id="vbar"></div><div class="oldbar" id="oldBar" hidden><button data-v="nyt">Nyt hus</button><button data-v="begge">Begge</button><button data-v="gammel">Nuværende</button></div>
   <div class="compass" id="compass" title="Nord"><svg viewBox="-22 -22 44 44"><circle r="20" fill="var(--panel)" stroke="var(--ln)" stroke-width="1.5"/><g id="cneedle"><path d="M0 -16 L5 0 L-5 0Z" fill="#b8432e"/><path d="M0 16 L5 0 L-5 0Z" fill="#9aa1a8"/><text y="-9" x="0" font-size="8" font-weight="800" text-anchor="middle" fill="#fff" dy="0">N</text></g><circle r="2" fill="var(--panel)"/></svg></div>
   <div class="fbar" id="fbar"></div>
   <div class="hint" id="hint"></div>
@@ -394,7 +396,7 @@ const TPL=[
  T('typehus','70\'er typehus','Gule sten og lavt eternittag',{w:15,d:9,fl:1,roof:'sadel',pitch:20,rd:'x',wall:'tegl_gul',rmat:'eternit',win:'tofag',wc:'#6b4a2f',door:'#6b4a2f',dorm:0,chim:1,cnt:{front:[4,0],back:[3,0],side:[1,0]},pano:1})
 ];
 const DEF={tpl:'murermester',ws:1,shift:{},plot:{w:20,d:40,bw:null,fall:0,sb:6,sx:0,road:'N',bp:30,lat:55.68,lon:12.57,adr:'',rules:null},sun:{day:172,hr:15},carp:0,garage:0,udestue:0,anneks:0,pool:0,ter:'fliser',pv:0,pvShare:1,floor:'eg',iwall:'hvid',plan:null,kaelder:'ingen',shape:'I',wing:{w:5.5,l:6},wside:'R'};
-const keepOf=s=>{const k={};['plot','sun','carp','garage','udestue','anneks','pool','ter','pv','pvShare','floor','iwall','kaelder','kdir','ch','pos','shape','wing','wside','scn','reno','buy','exist','showOld'].forEach(x=>{if(s[x]!==undefined)k[x]=JSON.parse(JSON.stringify(s[x]))});return k};
+const keepOf=s=>{const k={};['plot','sun','carp','garage','udestue','anneks','pool','ter','pv','pvShare','floor','iwall','kaelder','kdir','ch','pos','shape','wing','wside','scn','reno','buy','exist','showOld','oldView'].forEach(x=>{if(s[x]!==undefined)k[x]=JSON.parse(JSON.stringify(s[x]))});return k};
 const fixState=s=>{const d=JSON.parse(JSON.stringify(DEF));for(const k in d)if(s[k]===undefined)s[k]=d[k];for(const k in d.plot)if(s.plot[k]===undefined)s.plot[k]=d.plot[k];return s};
 function fromTpl(id){const t=TPL.find(x=>x.id==id)||TPL[0];return {...JSON.parse(JSON.stringify(DEF)),tpl:t.id,w:t.w,d:t.d,fl:t.fl,roof:t.roof,pitch:t.pitch,rd:t.rd,wall:t.wall,rmat:t.rmat,rcol:null,wcol:null,win:t.win,wc:t.wc,door:t.door,dorm:t.dorm,chim:t.chim,cnt:JSON.parse(JSON.stringify(t.cnt)),pano:t.pano,eave:t.eave??.45}}
 
@@ -551,7 +553,7 @@ function extras(st=S){const L=[];const cd=Math.min(6.5,Math.max(5.5,st.d*.75));
 function bebyg(st=S){const G=plotGeo(st),e=etageareal(st),sek=extras(st).reduce((a,x)=>a+x.a,0);const cnt=e+Math.max(0,sek-50);return {e,sek,cnt,pct:100*cnt/G.area,area:G.area}}
 function sideClear(st=S){const G=plotGeo(st);let m=99;if(G.poly){const P=G.poly,hw=st.w/2,hd=st.d/2,pts=[];for(let i=0;i<=8;i++){const t=-1+i/4;pts.push([t*hw,-hd],[t*hw,hd],[-hw,t*hd],[hw,t*hd])}
   for(const [x,z] of pts){let d=99;for(let i=0;i<P.length;i++){const j=(i+1)%P.length;if(P[i][1]<G.zr+.6&&P[j][1]<G.zr+.6)continue;d=Math.min(d,segD(x,z,...P[i],...P[j]))}if(!inPoly(x,z,P))d=-d;m=Math.min(m,d)}return m}for(const z of [-st.d/2,st.d/2]){const h=G.hw(z);m=Math.min(m,h-(st.w/2-st.plot.sx),h-(st.w/2+st.plot.sx))}return m}
-const ROADB={N:0,NØ:45,Ø:90,SØ:135,S:180,SV:225,V:270,NV:315};const roadA=p=>p.roadDeg!=null?p.roadDeg:(ROADB[p.road]||0);
+const ROADB={N:0,NØ:45,Ø:90,SØ:135,S:180,SV:225,V:270,NV:315};const roadA=p=>p.roadDeg!=null?p.roadDeg:(ROADB[p.road]||0);function oldV(st){return st.plot&&st.plot.ctx&&st.plot.ctx.exist?(st.oldView||(st.showOld===true?'begge':'nyt')):'nyt'}
 const devS=az=>Math.abs(((az-180)%360+540)%360-180);
 const AZN=az=>['nord','nordøst','øst','sydøst','syd','sydvest','vest','nordvest'][Math.round(((az%360)+360)%360/45)%8];
 function pvCalc(st=S){const D=dims(st),A=roadA(st.plot),PW=1.13,PL=1.72,KW=.44;
@@ -639,7 +641,7 @@ function init3D(){
   else if(m.t=='thatch')t=tex((g,s)=>{g.fillStyle=col;g.fillRect(0,0,s,s);for(let i=0;i<1600;i++){g.strokeStyle=hex(col,(Math.random()-.5)*60);g.beginPath();const x=Math.random()*s,y=Math.random()*s;g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*4,y+14);g.stroke()}});
   else t=tex((g,s)=>{g.fillStyle=col;g.fillRect(0,0,s,s)});
   return TX[key]=t};
- const grassT=tex((g,s)=>{g.fillStyle='#7fa158';g.fillRect(0,0,s,s);for(let i=0;i<3000;i++){g.fillStyle=`rgba(${40+Math.random()*60},${90+Math.random()*60},40,.35)`;g.fillRect(Math.random()*s,Math.random()*s,2,2)}},12,12);
+ const grassT=tex((g,s)=>{g.fillStyle='#93a47c';g.fillRect(0,0,s,s);for(let i=0;i<3000;i++){g.fillStyle=`rgba(${80+Math.random()*50},${105+Math.random()*40},${70+Math.random()*25},.35)`;g.fillRect(Math.random()*s,Math.random()*s,2,2)}},12,12);
  const paveT=tex((g,s)=>{g.fillStyle='#b8b2a7';g.fillRect(0,0,s,s);g.strokeStyle='#9c968b';g.lineWidth=3;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*s/4,0);g.lineTo(i*s/4,s);g.moveTo(0,i*s/4);g.lineTo(s,i*s/4);g.stroke()}},1,1);
  const floorTex=k=>{const key='f'+k;if(TX[key])return TX[key];const c=(FLOORS[k]||FLOORS.eg)[1];let t;
   if(k=='fliser')t=tex((g,s)=>{g.fillStyle=hex(c,-25);g.fillRect(0,0,s,s);for(let i=0;i<4;i++)for(let j=0;j<4;j++){g.fillStyle=hex(c,Math.sin(i*3+j*7)*6);g.fillRect(i*s/4+2,j*s/4+2,s/4-4,s/4-4)}},1,1);
@@ -969,19 +971,79 @@ function init3D(){
    // rund samling
    if(k>0){const n=8;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2;pos.push(x0,ya,z0,x0+Math.cos(b)*w/2,ya,z0+Math.sin(b)*w/2,x0+Math.cos(a)*w/2,ya,z0+Math.sin(a)*w/2);uv.push(0,0,0,0,0,0)}}}
   if(!pos.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();const o=new THREE.Mesh(g,mat);o.receiveShadow=true;site.add(o)}
- function buildCtx(st,G,Y){const p=st.plot,C=p.ctx;if(!C)return false;const ox=G.ox,zr=G.zr;let hasRoad=false;
-  (C.rd||[]).forEach(r=>{const car=r.w>=3;if(car)hasRoad=true;ribbon(r.p,r.w,car?mRoad:mGrav,ox,zr,Y,car?.012:.018);if(car&&r.w>=5)ribbon(r.p,r.w+3.4,mPave,ox,zr,Y,.004)});
-  if(C.nb&&C.nb.length)massing(C.nb,ox,zr,Y,false);
-  {const L=[C.exist,...(C.own||[])].filter(Boolean);if(L.length){if(st.showOld===true)massing(L,ox,zr,Y,true);
+ // ---- kvarteret: pæne nabohuse (få draw calls), hække og veje; caches pr. grund ----
+ const brickT=tex((g,sz)=>{g.fillStyle='#f2efea';g.fillRect(0,0,sz,sz);const rh=sz/32;for(let r=0;r<32;r++){const off=(r%2)*sz/16;g.fillStyle='rgba(120,110,100,.16)';g.fillRect(0,r*rh,sz,1);for(let c=0;c<8;c++){g.fillRect((off+c*sz/8)%sz,r*rh,1,rh)}g.fillStyle=`rgba(0,0,0,${(r*37%11)/250})`;g.fillRect(0,r*rh+1,sz,rh-1)}},1,1,256);
+ const tileT=tex((g,sz)=>{g.fillStyle='#ece9e4';g.fillRect(0,0,sz,sz);const n=8;for(let r=0;r<n;r++){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,r*sz/n+sz/n-3,sz,3);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(0,r*sz/n,sz,2);for(let c=0;c<n;c++){g.fillStyle='rgba(0,0,0,.12)';g.fillRect(c*sz/n+(r%2)*sz/16,r*sz/n,1.5,sz/n)}}},1,1,128);
+ const winT=tex((g,sz)=>{const u=sz/128;g.fillStyle='#f6f5f1';g.fillRect(0,0,sz,sz);const gr=g.createLinearGradient(0,0,sz,sz);gr.addColorStop(0,'#8fa6b6');gr.addColorStop(.55,'#4c6170');gr.addColorStop(1,'#33434f');g.fillStyle=gr;g.fillRect(9*u,9*u,110*u,110*u);
+  g.fillStyle='#f6f5f1';g.fillRect(60*u,9*u,8*u,110*u);g.fillRect(9*u,52*u,110*u,6*u);g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.moveTo(12*u,48*u);g.lineTo(40*u,12*u);g.lineTo(54*u,12*u);g.lineTo(12*u,62*u);g.fill()},1,1,128);
+ const doorT=tex((g,sz)=>{const u=sz/64;g.fillStyle='#f3f2ee';g.fillRect(0,0,sz,sz);g.fillStyle='#3c3a37';g.fillRect(5*u,4*u,54*u,60*u);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(12*u,10*u,40*u,20*u);g.fillRect(12*u,36*u,40*u,22*u);g.fillStyle='#c9b27a';g.fillRect(48*u,34*u,4*u,3*u)},1,1,64);
+ const ctxG=new THREE.Group();world.add(ctxG);let ctxKey='',ctxSegs=[],ctxRoad=false;
+ const WALLC=[0xb5513a,0xa9472f,0xd9c38f,0xf1ede4,0xece6da,0xc3613e,0x9e4a33,0xe8dcc3,0xd7d2c8],ROOFC=[0x5b5d61,0x6b6e73,0xb0533a,0x9c4a33,0x7d8085,0x4e5054,0xa65a3c];
+ function town(list,ox,zr,Y,rdP,old){const W={p:[],c:[],u:[]},R={p:[],c:[],u:[]},T={p:[],c:[]},WIN={p:[],u:[]},DR={p:[],u:[]},segs=[],cc=new THREE.Color();
+  const tri=(B,a,b,d,cl,U)=>{B.p.push(...a,...b,...d);if(cl&&B.c)for(let k=0;k<3;k++)B.c.push(cl.r,cl.g,cl.b);if(B.u)B.u.push(...(U||[0,0,0,0,0,0]))};
+  const quad=(B,a,b,c,d,cl,U)=>{tri(B,a,b,c,cl,U&&[U[0],U[1],U[2],U[3],U[4],U[5]]);tri(B,a,c,d,cl,U&&[U[0],U[1],U[4],U[5],U[6],U[7]])};
+  const boxT=(x,y,z,w,h,d,cl)=>{const X=[x-w/2,x+w/2],Yy=[y,y+h],Z=[z-d/2,z+d/2],v=(i,j,k)=>[X[i],Yy[j],Z[k]];[[v(0,0,1),v(1,0,1),v(1,1,1),v(0,1,1)],[v(1,0,0),v(0,0,0),v(0,1,0),v(1,1,0)],[v(0,0,0),v(0,0,1),v(0,1,1),v(0,1,0)],[v(1,0,1),v(1,0,0),v(1,1,0),v(1,1,1)],[v(0,1,1),v(1,1,1),v(1,1,0),v(0,1,0)]].forEach(q=>quad(T,...q,cl))};
+  const nearRoad=(x,z)=>{let best=null,bd=1e9;rdP.forEach(r=>{for(let k=0;k<r.length-1;k++){const [ax,az]=r[k],[bx,bz]=r[k+1],vx=bx-ax,vz=bz-az,l2=vx*vx+vz*vz||1e-9;let t=((x-ax)*vx+(z-az)*vz)/l2;t=Math.max(0,Math.min(1,t));const px=ax+vx*t,pz=az+vz*t,d=Math.hypot(x-px,z-pz);if(d<bd){bd=d;best=[px,pz]}}});return best};
+  list.forEach((b,ix)=>{const P=b.p.map(([u,v])=>[ox+u,zr+v]);if(P.length<3)return;const ar=polyArea(P);if(ar<6)return;const h0=(ix*2654435761>>>0)%997/997;
+   const cz=polyC(P),y0=Y(cz[1])-.05,gar=['garage','shed','carport','garages','roof'].includes(b.t)||ar<30,lv=b.lv||(gar?1:ar>400?3:ar<70?1:1.5),floors=Math.max(1,Math.floor(lv)),eave=gar?2.4:Math.max(2.7,(b.h&&b.lv?b.h-(lv%1?1.6:2.2):floors*2.75+.45));
+   const wc=cc.set(gar?0xd8d4cc:WALLC[Math.floor(h0*WALLC.length)]).convertSRGBToLinear().clone(),rc=cc.set(ROOFC[Math.floor(h0*7)%ROOFC.length]).convertSRGBToLinear().clone(),dark=cc.set(0x55524e).convertSRGBToLinear().clone(),white=cc.set(0xf4f3ef).convertSRGBToLinear().clone();
+   const ccw=P.reduce((s,p,i)=>{const q=P[(i+1)%P.length];return s+(q[0]-p[0])*(q[1]+p[1])},0)>0;const rp=nearRoad(cz[0],cz[1]);let doorW=-1,dBest=-2;
+   const walls=[];for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],[a,c]=ccw?[p,q]:[q,p],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.3)continue;const tx=(c[0]-a[0])/L,tz=(c[1]-a[1])/L;let nx=tz,nz=-tx;{const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;if(inPoly(mx+nx*.3,mz+nz*.3,P)){nx=-nx;nz=-nz}}walls.push({a,c,L,tx,tz,nx,nz});if(rp&&L>3){const dx=rp[0]-(a[0]+c[0])/2,dz=rp[1]-(a[1]+c[1])/2,dl=Math.hypot(dx,dz)||1,dt=(dx*nx+dz*nz)/dl;if(dt>dBest){dBest=dt;doorW=walls.length-1}}segs.push([p,q])}
+   const pl=.35;walls.forEach((w,wi)=>{const {a,c,L}=w,sh=wc.clone().multiplyScalar(.84+.16*Math.abs(Math.sin(Math.atan2(w.tz,w.tx)+.6)));
+    quad(T,[a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y0+pl,c[1]],[a[0],y0+pl,a[1]],dark);
+    quad(W,[a[0],y0+pl,a[1]],[c[0],y0+pl,c[1]],[c[0],y0+eave,c[1]],[a[0],y0+eave,a[1]],sh,[0,0,L/1.6,0,L/1.6,(eave-pl)/1.6,0,(eave-pl)/1.6]);
+    if(gar||L<2.4)return;const n=Math.max(1,Math.round(L/3.3)),o=.03,put=(B,s,y,ww,hh)=>{const px=a[0]+w.tx*s+w.nx*o,pz=a[1]+w.tz*s+w.nz*o,l=[px-w.tx*ww/2,pz-w.tz*ww/2],r=[px+w.tx*ww/2,pz+w.tz*ww/2];quad(B,[l[0],y,l[1]],[r[0],y,r[1]],[r[0],y+hh,r[1]],[l[0],y+hh,l[1]],null,[0,0,1,0,1,1,0,1])};
+    const dk=wi==doorW?Math.floor(n/2):-1;for(let f=0;f<floors;f++)for(let k=0;k<n;k++){const s=(k+.5)*L/n;if(f==0&&k==dk){put(DR,s,y0+pl,1.0,2.15);boxT(a[0]+w.tx*s+w.nx*.35,y0,a[1]+w.tz*s+w.nz*.35,1.4,pl-.05,.7,dark);continue}const yy=y0+pl+f*2.75+.8;if(yy+1.3>y0+eave-.15)continue;put(WIN,s,yy,1.15,1.3)}});
+   const flat=ar>450||['apartments','commercial','industrial','retail','office','school'].includes(b.t)||gar;
+   if(flat){const sh=new THREE.Shape(P.map(([x,z])=>new THREE.Vector2(x,-z))),g=new THREE.ShapeGeometry(sh),pa=g.attributes.position,ia=g.index?g.index.array:[],V=k=>[pa.getX(k),y0+eave+.01,-pa.getY(k)],rf=gar?dark:rc.clone().lerp(dark,.5);for(let k=0;k<ia.length;k+=3)tri(T,V(ia[k]),V(ia[k+2]),V(ia[k+1]),rf);g.dispose();
+    walls.forEach(w=>{quad(T,[w.a[0]+w.nx*.06,y0+eave-.1,w.a[1]+w.nz*.06],[w.c[0]+w.nx*.06,y0+eave-.1,w.c[1]+w.nz*.06],[w.c[0]+w.nx*.06,y0+eave+.18,w.c[1]+w.nz*.06],[w.a[0]+w.nx*.06,y0+eave+.18,w.a[1]+w.nz*.06],gar?white:dark)});return}
+   const O=obb(P),ov=.4,pitch=lv%1?42:30,tn=Math.tan(pitch*Math.PI/180),hb=(O.b1-O.b0)/2,bm=(O.b0+O.b1)/2,a0=O.a0-ov*.6,a1=O.a1+ov*.6,Wp=(aa,bb,y)=>[aa*O.ux+bb*O.vx,y,aa*O.uz+bb*O.vz];
+   const ye=y0+eave-ov*tn,yr=y0+eave+hb*tn,r1=Wp(a0,bm-hb-ov,ye),r2=Wp(a1,bm-hb-ov,ye),r3=Wp(a1,bm,yr),r4=Wp(a0,bm,yr),r5=Wp(a1,bm+hb+ov,ye),r6=Wp(a0,bm+hb+ov,ye),sl=Math.hypot(hb+ov,yr-ye),La=a1-a0;
+   [[r1,r2,r3,r4],[r5,r6,r4,r3]].forEach(([A,B,C,D])=>{quad(R,A,B,C,D,rc,[0,0,La/2.6,0,La/2.6,sl/2.6,0,sl/2.6]);quad(R,A,D,C,B,rc.clone().multiplyScalar(.6),[0,0,0,0,0,0,0,0])});
+   // gavle og sternbrædder
+   const g1=Wp(O.a0,O.b0,y0+eave),g2=Wp(O.a0,O.b1,y0+eave),g3=Wp(O.a0,bm,yr-.02),g4=Wp(O.a1,O.b0,y0+eave),g5=Wp(O.a1,O.b1,y0+eave),g6=Wp(O.a1,bm,yr-.02);tri(W,g1,g2,g3,wc,[0,0,0,0,0,0]);tri(W,g1,g3,g2,wc);tri(W,g4,g6,g5,wc);tri(W,g4,g5,g6,wc);
+   [[r1,r2],[r6,r5]].forEach(([A,B])=>quad(T,A,B,[B[0],B[1]-.2,B[2]],[A[0],A[1]-.2,A[2]],white));
+   [[r1,r4],[r2,r3],[r6,r4],[r5,r3]].forEach(([A,B])=>{quad(T,A,B,[B[0],B[1]-.18,B[2]],[A[0],A[1]-.18,A[2]],white);quad(T,B,A,[A[0],A[1]-.18,A[2]],[B[0],B[1]-.18,B[2]],white)});
+   if(!gar&&h0<.55){const ca=O.a0+(O.a1-O.a0)*(.3+h0*.4),cp=Wp(ca,bm+.2,0);boxT(cp[0],yr-.6,cp[2],.55,1.5,.55,cc.set(0x8e3b2a).convertSRGBToLinear().clone());boxT(cp[0],yr+.9,cp[2],.68,.08,.68,dark)}});
+  const mk=(B,mat,cols)=>{if(!B.p.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));if(cols)g.setAttribute('color',new THREE.Float32BufferAttribute(B.c,3));if(B.u)g.setAttribute('uv',new THREE.Float32BufferAttribute(B.u,2));g.computeVertexNormals();const o=new THREE.Mesh(g,mat);o.castShadow=true;o.receiveShadow=true;ctxG.add(o)};
+  mk(W,M({vertexColors:true,map:brickT}),1);mk(R,M({vertexColors:true,map:tileT}),1);mk(T,M({vertexColors:true}),1);mk(WIN,P({map:winT,shininess:60,specular:0x555555}),0);mk(DR,M({map:doorT}),0);return segs}
+ // hække langs nabogrunde (én geometri)
+ function nbHedges(C,ox,zr,Y,G){const pos=[],ownP=G.poly||[],segs=[],nbB=(C.nb||[]).map(b=>b.p.map(([u,v])=>[ox+u,zr+v]));
+  const bx=(x0,z0,x1,z1,h,w)=>{const L=Math.hypot(x1-x0,z1-z0),tx=(x1-x0)/L,tz=(z1-z0)/L,nx=-tz*w/2,nz=tx*w/2,y=Math.min(Y(z0),Y(z1));const c=[[x0+nx,z0+nz],[x1+nx,z1+nz],[x1-nx,z1-nz],[x0-nx,z0-nz]],q=(a,b,c2,d)=>pos.push(...a,...b,...c2,...a,...c2,...d);
+   const B=c.map(([x,z])=>[x,y,z]),Tp=c.map(([x,z])=>[x,y+h,z]);q(Tp[0],Tp[1],Tp[2],Tp[3]);for(let i=0;i<4;i++){const j=(i+1)%4;q(B[j],B[i],Tp[i],Tp[j])}};
+  (C.nbp||[]).forEach(r=>{const P=r.map(([u,v])=>[ox+u,zr+v]),ar=polyArea(P);if(ar>2500||ar<120)return;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1.5)continue;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    let near=false;for(let k=0;k<ownP.length&&!near;k++){const A=ownP[k],B=ownP[(k+1)%ownP.length];if(segD(m[0],m[1],A[0],A[1],B[0],B[1])<1.2)near=true}if(near)continue;if(nbB.some(bp=>inPoly(m[0],m[1],bp)))continue;
+    const n=Math.max(1,Math.ceil(L/6));for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n;bx(a[0]+(b[0]-a[0])*t0,a[1]+(b[1]-a[1])*t0,a[0]+(b[0]-a[0])*t1,a[1]+(b[1]-a[1])*t1,1.15,.55)}segs.push([a,b])}});
+  if(!pos.length)return segs;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();const o=new THREE.Mesh(g,M({color:0x426e37}));o.castShadow=true;o.receiveShadow=true;ctxG.add(o);return segs}
+ function nbTrees(C,ox,zr,Y,G){const pos=[],col=[],cc=new THREE.Color(),nbB=(C.nb||[]).map(b=>b.p.map(([u,v])=>[ox+u,zr+v])),own=G.poly||[];let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const ico=new THREE.IcosahedronGeometry(1,1).toNonIndexed(),ip=ico.attributes.position,put=(x,y,z,r,cl,sy=1)=>{for(let k=0;k<ip.count;k++){pos.push(x+ip.getX(k)*r,y+ip.getY(k)*r*sy,z+ip.getZ(k)*r);col.push(cl.r,cl.g,cl.b)}};
+  const trunk=(x,y,z,h)=>{const w=.13,c=cc.set(0x5a4330).convertSRGBToLinear().clone(),q=(a,b,c2,d)=>{[a,b,c2,a,c2,d].forEach(v=>{pos.push(...v);col.push(c.r,c.g,c.b)})};const P=[[x-w,z-w],[x+w,z-w],[x+w,z+w],[x-w,z+w]];for(let i=0;i<4;i++){const A=P[i],B=P[(i+1)%4];q([A[0],y,A[1]],[B[0],y,B[1]],[B[0],y+h,B[1]],[A[0],y+h,A[1]])}};
+  (C.nbp||[]).forEach(r=>{const P=r.map(([u,v])=>[ox+u,zr+v]),ar=polyArea(P);if(ar>2500||ar<200)return;const c=polyC(P);let xs=P.map(p=>p[0]),zs=P.map(p=>p[1]);const n=ar>900?3:ar>450?2:1;let placed=0;
+   for(let t=0;t<14&&placed<n;t++){const x=Math.min(...xs)+rnd()*(Math.max(...xs)-Math.min(...xs)),z=Math.min(...zs)+rnd()*(Math.max(...zs)-Math.min(...zs));if(!inPoly(x,z,P)||(own.length&&inPoly(x,z,own)))continue;if(nbB.some(bp=>inPoly(x,z,bp)||bp.some(([bx,bz])=>Math.hypot(bx-x,bz-z)<3.2)))continue;
+    let edge=9;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];edge=Math.min(edge,segD(x,z,a[0],a[1],b[0],b[1]))}if(edge<1.6)continue;
+    const y=Y(z),h=2+rnd()*1.6,r=1.4+rnd()*1.3,g=cc.set([0x4f7f35,0x5b8a3c,0x46722f,0x6a8f3f][Math.floor(rnd()*4)]).convertSRGBToLinear().clone();trunk(x,y,z,h+.4);put(x,y+h+r*.7,z,r,g,1.05);put(x+r*.45,y+h+r*.5,z+r*.2,r*.7,g.clone().multiplyScalar(1.1));placed++}});
+  if(!pos.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();const o=new THREE.Mesh(g,M({vertexColors:true,flatShading:true}));o.castShadow=true;o.receiveShadow=true;ctxG.add(o)}
+ function buildCtx(st,G,Y){const p=st.plot,C=p.ctx;const ov=st.oldView||(st.showOld===true?'begge':'nyt');
+  if(!C){if(ctxKey){ctxG.children.slice().forEach(c=>{ctxG.remove(c);c.geometry&&c.geometry.dispose()});ctxKey=''}ctxSegs=[];return false}
+  const ox=G.ox,zr=G.zr,key=[JSON.stringify(C).length,(C.nb||[]).length,ox,zr,p.fall||0,ov,(G.poly||[]).length].join('|');
+  if(key!==ctxKey){ctxKey=key;ctxG.children.slice().forEach(c=>{ctxG.remove(c);c.geometry&&c.geometry.dispose()});ctxRoad=false;const cx=ox,cz=zr+p.d/2;
+   const rds=(C.rd||[]).map(r=>({...r,p:r.p.filter(([u,v])=>Math.hypot(u,v-p.d/2)<150)})).filter(r=>r.p.length>1);
+   const rdP=rds.filter(r=>r.w>=3).map(r=>r.p.map(([u,v])=>[ox+u,zr+v]));
+   const site0=site;
+   rds.forEach(r=>{const car=r.w>=3;if(car)ctxRoad=true});
+   ctxSegs=town((C.nb||[]).filter(b=>b.p.every(([u,v])=>Math.hypot(u,v-p.d/2)<140)),ox,zr,Y,rdP);
+   if(ov=='gammel'){const L=[C.exist,...(C.own||[])].filter(Boolean);ctxSegs=ctxSegs.concat(town(L,ox,zr,Y,rdP))}
+   ctxSegs=ctxSegs.concat(nbHedges(C,ox,zr,Y,G));nbTrees(C,ox,zr,Y,G)}
+  // veje og spøgelse er billige og bygges i site som før
+  (C.rd||[]).forEach(r=>{const pp=r.p.filter(([u,v])=>Math.hypot(u,v-p.d/2)<150);if(pp.length<2)return;const car=r.w>=3;ribbon(pp,r.w,car?mRoad:mGrav,ox,zr,Y,car?.012:.018);if(car&&r.w>=5)ribbon(pp,r.w+3.4,mPave,ox,zr,Y,.004)});
+  {const L=[C.exist,...(C.own||[])].filter(Boolean);if(L.length&&ov!='gammel'){if(ov=='begge')massing(L,ox,zr,Y,true);
    L.forEach(b=>{const pts=b.p.map(([u,v])=>new THREE.Vector3(ox+u,Y(zr+v)+.07,zr+v));pts.push(pts[0].clone());site.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0x55595e,dashSize:.5,gapSize:.25})).computeLineDistances())})}}
-  if(C.nbp&&C.nbp.length){const v=[];C.nbp.forEach(r=>{for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];v.push(new THREE.Vector3(ox+a[0],Y(zr+a[1])+.04,zr+a[1]),new THREE.Vector3(ox+b[0],Y(zr+b[1])+.04,zr+b[1]))}});
-   site.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(v),new THREE.LineBasicMaterial({color:0x7d8a6a,transparent:true,opacity:.55})))}
-  return hasRoad}
- function buildSite(st,D,mWall,mRoof){const p=st.plot,G=plotGeo(st),ox=G.ox,zr=G.zr,zb=G.zb,Y=G.y;outSegs=[];siteG=G;
+  return ctxRoad}
+ function buildSite(st,D,mWall,mRoof){const p=st.plot,G=plotGeo(st),ox=G.ox,zr=G.zr,zb=G.zb,Y=G.y,OLD=oldV(st)=='gammel';outSegs=[];siteG=G;house.visible=!OLD;
   site.position.set(0,0,0);if(mWater.envMap!==envCube){mWater.envMap=envCube;mWater.needsUpdate=true}
   const N=28,zs=[...Array(N+1)].map((_,i)=>zr+p.d*i/N);
   // omgivende terræn og grunden
-  strip([...Array(41)].map((_,i)=>{const z=zr-60+(p.d+120)*i/40;return[-200,200,z]}),M({color:0x9db27a}),site,-.03);
+  strip([...Array(41)].map((_,i)=>{const z=zr-60+(p.d+120)*i/40;return[-200,200,z]}),M({map:grassT,color:0xe6e8dc}),site,-.03);
   grassT.repeat.set(1,1);
   if(G.poly){const sh=new THREE.Shape(G.poly.map(([x,z])=>new THREE.Vector2(x,-z))),g=new THREE.ShapeGeometry(sh),pa=g.attributes.position,uvA=[];for(let k=0;k<pa.count;k++){const x=pa.getX(k),z=-pa.getY(k);pa.setXYZ(k,x,Y(z)+.002,z);uvA.push(x/3,z/3)}g.setAttribute('uv',new THREE.Float32BufferAttribute(uvA,2));if(g.index){const ia=g.index.array;for(let k=0;k<ia.length;k+=3){const t=ia[k+1];ia[k+1]=ia[k+2];ia[k+2]=t}}g.computeVertexNormals();const gm=new THREE.Mesh(g,mGrass);gm.receiveShadow=true;site.add(gm)}
   else strip(zs.map(z=>[ox-G.hw(z),ox+G.hw(z),z]),mGrass,site,0);
@@ -994,7 +1056,7 @@ function init3D(){
   else{const hb=G.hw(zb)-.3,hf=G.hw(zr+.3)-.3;hedge(ox-hf,zr+.3,ox-hb,zb-.3);hedge(ox+hf,zr+.3,ox+hb,zb-.3);hedge(ox-hb,zb-.3,ox+hb,zb-.3)}
   // sti, indkørsel
   strip([[-.7,.7,zr],[-.7,.7,(zr-st.d/2)/2],[-.7,.7,-st.d/2]],mPave,site,.05);mPave.map.repeat.set(1,1);
-  const PS=st.pos||{},ex=extras(st),car=ex.find(x=>x.k=='garage'||x.k=='carport'),cw=car?car.w:3.2,cdd=car?car.d:5;movables.length=0;movables.push({k:'house',x:0,z:0,w:st.w,d:st.d,h:D.top});
+  const PS=st.pos||{},ex=extras(st),car=OLD?null:ex.find(x=>x.k=='garage'||x.k=='carport'),cw=car?car.w:3.2,cdd=car?car.d:5;movables.length=0;movables.push({k:'house',x:0,z:0,w:st.w,d:st.d,h:D.top});
   const cx=car&&PS.car?ox+PS.car.x:st.w/2+cw/2+.25,czz=car&&PS.car?zr+PS.car.z:-st.d/2+cdd/2+.3,ix=car?cx:st.w/2+1.8;
   strip([[ix-1.6,ix+1.6,zr],[ix-1.6,ix+1.6,car?czz-cdd/2+.3:-st.d/2+.01]],mGrav,site,.045);
   if(car){const cd=car.d,cz=czz,y0=Y(cz);movables.push({k:'car',x:cx,z:cz,w:cw,d:cd,h:2.8});
@@ -1010,7 +1072,7 @@ function init3D(){
     siteWin(site,cx-cw/2-.01,y0+1.4,cz+cd*.2,.9,.7,-Math.PI/2);box(.05,2,.85,M({color:new THREE.Color(st.door)}),site,cx+cw/2+.02,y0+1.0,cz+cd/2-1)}}
   // udestue
   const ud=ex.find(x=>x.k=='udestue');let terX0=-st.w/2+.3,terX1=st.w/2-.3;wingBlocks(st).filter(b=>b.dir>0).forEach(b=>{if(b.side>0)terX1=Math.min(terX1,b.x0-.3);else terX0=Math.max(terX0,b.x1+.3)});
-  if(ud){const ug=new THREE.Group();ug.position.y=st.kaelder=='fritlagt'&&kdirOf(st)=='have'?-KH+.3:0;house.add(ug);const uw=ud.w,lo=terX0+uw/2,hi=terX1-uw/2,lim=st.w/2-uw/2-.3,ux=hi<lo?(lo+hi)/2:PS.ud!=null?Math.max(lo,Math.min(hi,PS.ud)):hi,uz=st.d/2+1.5,h=2.6,fr=M({color:new THREE.Color(st.wc)});movables.push({k:'ud',x:ux,z:uz,w:uw,d:3,h:2.9});
+  if(ud&&!OLD){const ug=new THREE.Group();ug.position.y=st.kaelder=='fritlagt'&&kdirOf(st)=='have'?-KH+.3:0;house.add(ug);const uw=ud.w,lo=terX0+uw/2,hi=terX1-uw/2,lim=st.w/2-uw/2-.3,ux=hi<lo?(lo+hi)/2:PS.ud!=null?Math.max(lo,Math.min(hi,PS.ud)):hi,uz=st.d/2+1.5,h=2.6,fr=M({color:new THREE.Color(st.wc)});movables.push({k:'ud',x:ux,z:uz,w:uw,d:3,h:2.9});
    if(ux-uw/2-.3-terX0>=terX1-(ux+uw/2+.3))terX1=ux-uw/2-.3;else terX0=ux+uw/2+.3;
    box(uw,.15,3,M({color:0xc9c4ba}),ug,ux,.08,uz);
    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>box(.09,h,.09,fr,ug,ux+a*(uw/2-.05),h/2+.15,uz+b*(1.5-.05)));
@@ -1020,10 +1082,10 @@ function init3D(){
    box(uw+.12,.12,.1,fr,ug,ux,.22,uz+1.47);[-1,1].forEach(a=>{box(.1,.12,3,fr,ug,ux+a*(uw/2-.04),.22,uz);box(.08,.08,3,fr,ug,ux+a*(uw/2-.04),h+.15,uz)});box(uw+.1,.03,.06,fr,ug,ux,1.05,uz+1.47);
    for(let i=0;i<=4;i++){const r=box(.06,.07,3.2,fr,ug,ux-uw/2+.03+(uw-.06)*i/4,h+.4,uz-.02);r.rotation.x=.12}box(uw+.2,.1,.12,M({color:0x8d9196}),ug,ux,h+.18,uz+1.6)}
   // terrasse
-  if(st.ter!='ingen'&&terX1-terX0>1.5){const tz0=st.d/2,tz1=st.d/2+3.5;if(st.ter=='trae'){box(terX1-terX0,.12,3.5,mDeck,site,(terX0+terX1)/2,Y((tz0+tz1)/2)+.06,(tz0+tz1)/2)}else strip([[terX0,terX1,tz0],[terX0,terX1,tz1]],mPave,site,.055)}
+  if(!OLD&&st.ter!='ingen'&&terX1-terX0>1.5){const tz0=st.d/2,tz1=st.d/2+3.5;if(st.ter=='trae'){box(terX1-terX0,.12,3.5,mDeck,site,(terX0+terX1)/2,Y((tz0+tz1)/2)+.06,(tz0+tz1)/2)}else strip([[terX0,terX1,tz0],[terX0,terX1,tz1]],mPave,site,.055)}
   // anneks
   const an=ex.find(x=>x.k=='anneks');const occ=[];
-  if(an){const az=PS.an?zr+PS.an.z:zb-2.5-an.d/2,ax=PS.an?ox+PS.an.x:ox-G.hw(az)+2.5+an.w/2,y0=Y(az),h=2.5;movables.push({k:'an',x:ax,z:az,w:an.w,d:an.d,h:4});box(an.w+.04,.3,an.d+.04,mPlinth,site,ax,y0+.15,az);box(an.w,h-.3,an.d,mWall,site,ax,y0+.3+(h-.3)/2,az);
+  if(an&&!OLD){const az=PS.an?zr+PS.an.z:zb-2.5-an.d/2,ax=PS.an?ox+PS.an.x:ox-G.hw(az)+2.5+an.w/2,y0=Y(az),h=2.5;movables.push({k:'an',x:ax,z:az,w:an.w,d:an.d,h:4});box(an.w+.04,.3,an.d+.04,mPlinth,site,ax,y0+.15,az);box(an.w,h-.3,an.d,mWall,site,ax,y0+.3+(h-.3)/2,az);
    const t=Math.tan(30*Math.PI/180),ov=.35,r=(an.w/2+ov)*t,yb=y0+h-ov*t;const ro=add(quadsGeo([[[-an.w/2-ov,0,-an.d/2-ov],[-an.w/2-ov,0,an.d/2+ov],[0,r,an.d/2+ov],[0,r,-an.d/2-ov]],[[an.w/2+ov,0,an.d/2+ov],[an.w/2+ov,0,-an.d/2-ov],[0,r,-an.d/2-ov],[0,r,an.d/2+ov]]]),mRoof,site,ax,yb,az);ro.castShadow=ro.receiveShadow=true;
    const rg=r-ov*t-.12,gs=new THREE.Shape([[-an.w/2,0],[an.w/2,0],[0,an.w/2*t-.12]].map(v=>new THREE.Vector2(...v)));[-1,1].forEach(sg=>{const gm=add(new THREE.ExtrudeGeometry(gs,{depth:.2,bevelEnabled:false}),mWall,site,ax,y0+h,az+sg*an.d/2-(sg>0?.2:0))});
    const fasc=M({color:0xf2f0ec});[-1,1].forEach(sg=>{const bd=box(Math.hypot(an.w/2+ov,r)+.02,.16,.04,fasc,site,ax+sg*(an.w/2+ov)/2,yb+r/2-.02,az-an.d/2-ov-.02);bd.rotation.z=-sg*Math.atan2(r,an.w/2+ov);const bb=box(Math.hypot(an.w/2+ov,r)+.02,.16,.04,fasc,site,ax+sg*(an.w/2+ov)/2,yb+r/2-.02,az+an.d/2+ov+.02);bb.rotation.z=-sg*Math.atan2(r,an.w/2+ov)});
@@ -1031,7 +1093,7 @@ function init3D(){
    box(.06,2.05,1.0,M({color:0x2e2e2e}),site,ax+an.w/2+.005,y0+1.33,az);box(.05,1.95,.88,M({color:new THREE.Color(st.door)}),site,ax+an.w/2+.03,y0+1.28,az);box(.5,.15,1.2,mPave,site,ax+an.w/2+.25,y0+.08,az);
    siteWin(site,ax,y0+1.55,az-an.d/2-.005,Math.min(1.6,an.w-1.2),1.1,0);siteWin(site,ax-an.w/2-.005,y0+1.55,az,1,1.1,-Math.PI/2);occ.push([ax,az,an.w/2+1,an.d/2+1])}
   // pool
-  if(st.pool){const pw=3.5,pl=7,pz=PS.pool?zr+PS.pool.z:Math.max(st.d/2+3.5+1.2,st.d/2+wingExt(st,1)+1.5)+pw/2;const pzx=PS.pool?ox+PS.pool.x:ud?-st.w/4:0;if(PS.pool||pz+pw/2<zb-1.5){movables.push({k:'pool',x:pzx,z:pz,w:pl+.8,d:pw+.8,h:.4});const y0=Y(pz);buildPool(pzx,y0,pz,pl,pw);occ.push([pzx,pz,pl/2+1.5,pw/2+1.5])}else house.userData.notes=(house.userData.notes||[]).concat('Poolen er ikke tegnet: der er ikke plads bag huset')}
+  if(st.pool&&!OLD){const pw=3.5,pl=7,pz=PS.pool?zr+PS.pool.z:Math.max(st.d/2+3.5+1.2,st.d/2+wingExt(st,1)+1.5)+pw/2;const pzx=PS.pool?ox+PS.pool.x:ud?-st.w/4:0;if(PS.pool||pz+pw/2<zb-1.5){movables.push({k:'pool',x:pzx,z:pz,w:pl+.8,d:pw+.8,h:.4});const y0=Y(pz);buildPool(pzx,y0,pz,pl,pw);occ.push([pzx,pz,pl/2+1.5,pw/2+1.5])}else house.userData.notes=(house.userData.notes||[]).concat('Poolen er ikke tegnet: der er ikke plads bag huset')}
   // træer
   [[ox-G.hw(zb-3)+2.5,zb-3],[ox+G.hw(zb-5)-3,zb-5],[ox-G.hw(st.d/2+6)+2,st.d/2+6]].forEach(([x,z],i)=>{if(Math.abs(x)<st.w/2+1.5&&z<st.d/2+2)return;if(occ.some(([a,b,hx,hz])=>Math.abs(x-a)<hx+1.5&&Math.abs(z-b)<hz+1.5))return;const y0=Y(z);const r0=1.6+i*.3;add(new THREE.CylinderGeometry(.13,.22,2.6,8),M({color:0x5e4330}),site,x,y0+1.3,z);[[0,0,0,1],[.55,-.35,.3,.75],[-.5,-.25,-.35,.78],[.1,.55,-.1,.7],[-.2,-.5,.5,.65]].forEach(([a,b,c,k],j)=>add(new THREE.IcosahedronGeometry(r0*k,1),M({color:[0x4f7f35,0x5b8a3c,0x46722f][(i+j)%3]}),site,x+a*r0,y0+3.3+i*.2+b*r0*.6,z+c*r0))});
   movables.filter(m=>m.k!='house').forEach(m=>{const a=[[m.x-m.w/2,m.z-m.d/2],[m.x+m.w/2,m.z-m.d/2],[m.x+m.w/2,m.z+m.d/2],[m.x-m.w/2,m.z+m.d/2]];for(let i=0;i<4;i++)outSegs.push([a[i],a[(i+1)%4]])});
@@ -1067,7 +1129,7 @@ function init3D(){
  function zoomBy(f){if(mode=='walk'){setFov(cam.fov*f);return}flyTo({rad:Math.max(5,Math.min(150,(fly?fly.b.rad:rad)*f))},220)}
  function applyMode(){const ext=mode=='ext',doll=mode=='doll',wk=mode=='walk';req();if(wk&&moveMode)setMove(false);$('view').classList.toggle('walk',wk);$('mini').hidden=!wk;miniDirty=true;cam.near=wk?.08:.3;if(wk&&cam.fov==45)cam.fov=WFOV;if(!wk)cam.fov=45;cam.updateProjectionMatrix();
   roofGroup.visible=!doll;ceilGroup.visible=!doll;upperGroup.visible=!(doll&&curFl==0);upper2Group.visible=!(doll&&curFl<2);
-  $('fbar').classList.toggle('on',doll||wk);$('joy').style.display=wk&&matchMedia('(pointer:coarse)').matches?'block':'none';sunBall.visible=ext&&sun.intensity>0;
+  $('fbar').classList.toggle('on',doll||wk);$('oldBar').classList.toggle('off',doll||wk);$('joy').style.display=wk&&matchMedia('(pointer:coarse)').matches?'block':'none';sunBall.visible=ext&&sun.intensity>0;
   $('walkOpts').hidden=!wk;$('hint').textContent=wk?(matchMedia('(pointer:coarse)').matches?'Gå: joysticket · kig: træk · knib: zoom · tryk på jorden for at gå dertil':'Klik på gulvet: gå dertil · ↑↓ / W S: gå · ←→ / Q E: drej · + −: zoom · træk: kig'):doll?'Dukkehus: taget er løftet af. Vælg etage ovenfor.':(matchMedia('(pointer:coarse)').matches?'1 finger: drej · 2 fingre: flyt og zoom · tryk to gange: zoom ind':'Træk: drej · højreklik/shift-træk: flyt · scroll: zoom · dobbeltklik: zoom ind dér');}
  function startWalk(){const sk=[S.w,S.d,S.fl,S.shape,S.rd].join('|');if(walk.sk===sk){walk.target=null;walk.wf=0;curFl=walk.fl;if(window.vsOnFl)window.vsOnFl(walk.fl);req();return}walk.sk=sk;const R=roomsM(S,0),e=R.rooms.filter(r=>r.n!='Trappe').sort((a,b)=>(b.x1-b.x0)*(b.z1-b.z0)-(a.x1-a.x0)*(a.z1-a.z0))[0];walk.x=e?(e.x0+e.x1)/2:0;walk.z=e?e.z0+Math.min(1,(e.z1-e.z0)*.25):0;walk.yaw=Math.PI;walk.pitch=-.08;walk.fl=0;req()}
  // mus, touch og knibe-zoom: 1 finger/venstre = drej, højre/shift/2 fingre = panorer, knib = zoom
@@ -1120,8 +1182,8 @@ function init3D(){
   const h=rc.intersectObjects([house,roofGroup,site],true).find(x=>x.object.visible);if(h){const t=h.point.clone();t.y=Math.min(t.y,8);flyTo({t,rad:Math.max(7,rad*.55)})}});
  addEventListener('keydown',e=>{if(document.activeElement.tagName=='INPUT')return;walk.keys[e.key.toLowerCase()]=1});addEventListener('keyup',e=>walk.keys[e.key.toLowerCase()]=0);
  {const J=$('joy'),K=J.firstElementChild;J.addEventListener('pointerdown',e=>{J.setPointerCapture(e.pointerId);walk.joy={x:0,y:0}});J.addEventListener('pointermove',e=>{if(!walk.joy)return;const r=J.getBoundingClientRect();let x=(e.clientX-r.left-60)/50,y=(e.clientY-r.top-60)/50;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}walk.joy={x,y};K.style.transform=`translate(${x*40}px,${y*40}px)`});['pointerup','pointercancel'].forEach(t=>J.addEventListener(t,()=>{walk.joy=null;K.style.transform=''}))}
- const inHouse=(x,z)=>{if(Math.abs(x)<S.w/2+.02&&Math.abs(z)<S.d/2+.02)return true;return wingBlocks(S).some(b=>{const z0=b.dir>0?S.d/2:-S.d/2-b.l,z1=b.dir>0?S.d/2+b.l:-S.d/2;return x>b.x0-.02&&x<b.x1+.02&&z>z0-.02&&z<z1+.02})};
- function collide(nx,nz){const r=.28;for(const [A,B] of (walk.fl==0?(walkSegs[0]||[]).concat(outSegs):walkSegs[walk.fl]||[])){const vx=B[0]-A[0],vz=B[1]-A[1],l2=vx*vx+vz*vz||1e-9;let t=((nx-A[0])*vx+(nz-A[1])*vz)/l2;t=Math.max(0,Math.min(1,t));const px=A[0]+vx*t,pz=A[1]+vz*t,dx=nx-px,dz=nz-pz,dd=Math.hypot(dx,dz);if(dd<r&&dd>1e-6){nx=px+dx/dd*r;nz=pz+dz/dd*r}}return[nx,nz]}
+ const inHouse=(x,z)=>{if(oldV(S)=='gammel')return false;if(Math.abs(x)<S.w/2+.02&&Math.abs(z)<S.d/2+.02)return true;return wingBlocks(S).some(b=>{const z0=b.dir>0?S.d/2:-S.d/2-b.l,z1=b.dir>0?S.d/2+b.l:-S.d/2;return x>b.x0-.02&&x<b.x1+.02&&z>z0-.02&&z<z1+.02})};
+ function collide(nx,nz){const r=.28;for(const [A,B] of (walk.fl==0?(oldV(S)=='gammel'?[]:walkSegs[0]||[]).concat(outSegs,ctxSegs):walkSegs[walk.fl]||[])){const vx=B[0]-A[0],vz=B[1]-A[1],l2=vx*vx+vz*vz||1e-9;let t=((nx-A[0])*vx+(nz-A[1])*vz)/l2;t=Math.max(0,Math.min(1,t));const px=A[0]+vx*t,pz=A[1]+vz*t,dx=nx-px,dz=nz-pz,dd=Math.hypot(dx,dz);if(dd<r&&dd>1e-6){nx=px+dx/dd*r;nz=pz+dz/dd*r}}return[nx,nz]}
  let last=performance.now();
  function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;stepFly(now);
   if(mode=='walk'){const k=walk.keys;let f=(k['w']||k['arrowup']?1:0)-(k['s']||k['arrowdown']?1:0),s=(k['d']?1:0)-(k['a']?1:0),tr=(k['arrowright']||k['e']?1:0)-(k['arrowleft']||k['q']?1:0);if(walk.joy){f-=walk.joy.y;s+=walk.joy.x}
@@ -1286,7 +1348,7 @@ seg('sKdir',[['have','Haven'],['vej','Vejen']],()=>kdirOf(S),(s,v)=>s.kdir=v);
 var RENO={let:[5000,10000,'let (overflader, køkken/bad)'],mellem:[10000,16000,'mellem (også el, vinduer, isolering)'],total:[18000,22000,'gennemgribende (tag, dræn, alt nyt)']};
 function oldHouse(st=S){const ex=st.plot&&st.plot.ctx&&st.plot.ctx.exist,X=st.exist||{};if(!ex&&!X.ba)return null;
  const lv=ex&&ex.lv?ex.lv:X.fl||1,fp=ex?ex.a:null,ba=X.ba||(fp?Math.round(fp*(lv>=2?lv*.88:lv>1?1.55:.9)):null);return {ex,fp,lv,ba,year:X.year||null,src:X.ba?'salgsopstillingen':'kortet'}}
-function oldUI(){const O=oldHouse(),has=!!O;$('rowReno').hidden=!has||S.scn!='behold';$('bFromOld').hidden=!(O&&O.ex);$('cOld').checked=S.showOld===true;$('cOld').disabled=!(O&&O.ex);
+function oldUI(){const O=oldHouse(),has=!!O;$('rowReno').hidden=!has||S.scn!='behold';$('bFromOld').hidden=!(O&&O.ex);$('oldBar').hidden=!(O&&O.ex);[...$('oldBar').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==oldV(S)));
  $('iBuy').value=S.buy?S.buy.toLocaleString('da-DK'):'';
  $('oldTxt').innerHTML=!has?'Skriv en adresse under «Grund og regler», så vises det hus, der står på grunden i dag. Du kan også læse tallene fra salgsopstillingen.':
   `Nuværende hus: ca. <b>${O.ba} m²</b> bolig${O.fp?` på et grundplan på ca. ${O.fp} m²`:''}${O.year?`, opført ${O.year}`:''} (ifølge ${O.src}).`+(S.scn=='behold'?' Det tegnede hus regnes som en ombygning af det gamle – mere areal end i dag regnes som tilbygning.':' Det gamle hus rives ned, og det tegnede hus bygges nyt.');
@@ -1294,7 +1356,8 @@ function oldUI(){const O=oldHouse(),has=!!O;$('rowReno').hidden=!has||S.scn!='be
  const bc=$('bExClr');if(bc)bc.onclick=()=>commit(s=>{delete s.exist})}
 seg('sScn',[['nyt','Riv ned og byg nyt'],['behold','Behold og byg om']],()=>S.scn||'nyt',(s,v)=>s.scn=v);
 seg('sReno',Object.entries(RENO).map(([k,v])=>[k,k[0].toUpperCase()+k.slice(1)]),()=>S.reno||'mellem',(s,v)=>s.reno=v);
-$('cOld').onchange=e=>commit(s=>s.showOld=e.target.checked);
+seg('sOldV',[['nyt','Nyt hus'],['begge','Begge'],['gammel','Nuværende']],()=>oldV(S),(s,v)=>{s.oldView=v;delete s.showOld});
+$('oldBar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)commit(s=>{s.oldView=b.dataset.v;delete s.showOld})});
 $('iBuy').addEventListener('change',e=>{const v=parseInt(String(e.target.value).replace(/[^\d]/g,''),10);commit(s=>{if(v>100000)s.buy=v;else delete s.buy})});
 $('bFromOld').onclick=()=>{const O=oldHouse();if(!O||!O.ex)return;commit(s=>{fitOld(s,O)});R3&&R3.fit();toast('Huset er tegnet som det nuværende – ret det til, som du vil have det','ok')};
 function fitOld(s,O){const P=O.ex.p,c=polyC(P);let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;P.forEach(([u,v])=>{a0=Math.min(a0,u);a1=Math.max(a1,u);b0=Math.min(b0,v);b1=Math.max(b1,v)});
@@ -1448,8 +1511,8 @@ async function applyAddress(a,fromChat){const lat=a.lat,lon=a.lon,msgs=[];$('adr
 const MAT_T=2000;
 const matTile=(()=>{const C=new Map();return (tx,ty)=>{const k=tx+'_'+ty;if(!C.has(k))C.set(k,fetch('data/vs/mat/'+k+'.json').then(r=>r.ok?r.json():null).then(d=>d?d.p.map(f=>{const r=[];for(let i=0;i<f.length;i+=2)r.push([d.o[0]+f[i]/10,d.o[1]+f[i+1]/10]);return r}):[]).catch(()=>{C.delete(k);return []}));return C.get(k)}})();
 function inPoly(x,y,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,yi]=r[i],[xj,yj]=r[j];if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c};
-function polyArea(r){let a=0;for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]);return Math.abs(a/2)};
-function polyC(r){let a=0,cx=0,cy=0;for(let i=0,j=r.length-1;i<r.length;j=i++){const c=r[j][0]*r[i][1]-r[i][0]*r[j][1];a+=c;cx+=(r[j][0]+r[i][0])*c;cy+=(r[j][1]+r[i][1])*c}return Math.abs(a)<1e-6?[r.reduce((s,p)=>s+p[0],0)/r.length,r.reduce((s,p)=>s+p[1],0)/r.length]:[cx/(3*a),cy/(3*a)]};
+function polyC(r){const x0=r[0][0],y0=r[0][1];let a=0,cx=0,cy=0;for(let i=0,j=r.length-1;i<r.length;j=i++){const xj=r[j][0]-x0,yj=r[j][1]-y0,xi=r[i][0]-x0,yi=r[i][1]-y0,c=xj*yi-xi*yj;a+=c;cx+=(xj+xi)*c;cy+=(yj+yi)*c}return Math.abs(a)<1e-9?[r.reduce((s,p)=>s+p[0],0)/r.length,r.reduce((s,p)=>s+p[1],0)/r.length]:[x0+cx/(3*a),y0+cy/(3*a)]}
+function polyArea(r){const x0=r[0][0],y0=r[0][1];let a=0;for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0]-x0+r[i][0]-x0)*(r[j][1]-r[i][1]);return Math.abs(a/2)}
 function segD(px,py,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,l2=vx*vx+vy*vy||1e-9;let t=((px-ax)*vx+(py-ay)*vy)/l2;t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-vx*t,py-ay-vy*t)};
 async function findParcel(x,y){const tx=Math.floor(x/MAT_T),ty=Math.floor(y/MAT_T),L=[],fx=x-tx*MAT_T,fy=y-ty*MAT_T,M2=180;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(a<0&&fx>M2||a>0&&fx<MAT_T-M2||b<0&&fy>M2||b>0&&fy<MAT_T-M2)continue;L.push(matTile(tx+a,ty+b))}const all=(await Promise.all(L)).flat();
  let hit=all.filter(r=>inPoly(x,y,r)).sort((a,b)=>polyArea(a)-polyArea(b))[0];
@@ -1493,7 +1556,7 @@ async function loadSite(lat,lon){const [x,y]=toUTM32(lat,lon);const P=await find
  for(const b of blds){const c=polyC(b.p),inside=inPoly(c[0],c[1],P.ring),loc=b.p.map(p=>TT(...p)),[cu,cv]=TT(...c);if(Math.hypot(cu,cv-d/2)>95)continue;const ar=polyArea(b.p);
   const lv=b.lv??(['garage','shed','carport','garages','roof'].includes(b.t)||ar<35?1:null);const h=b.h??(lv?lv*2.9+.4:null);
   const o={p:loc,lv,h,t:b.t,a:Math.round(ar)};if(inside)own.push(o);else nb.push(o)}
- own.sort((a,b)=>b.a-a.a);if(own.length&&own[0].a>=30)exist=own.shift();
+ const HS=['house','detached','residential','semidetached_house','terrace','apartments','farm'],sc=o=>o.a*(HS.includes(o.t)?1.6:o.t=='yes'?1:.3);own.sort((a,b)=>sc(b)-sc(a));if(own.length&&own[0].a>=30)exist=own.shift();
  // række-/dobbelthus: bygningen går ud over grunden – brug kun delen på grunden
  if(exist&&exist.a>area0*.85){const cl=clipPoly(exist.p,hull(poly));if(cl&&cl.length>=3){const a2=polyArea(cl);if(a2>=20&&a2<exist.a*.9){const us=poly.map(q=>q[0]),u0=Math.min(...us),u1=Math.max(...us),BIG=1e4;[[-BIG,u0],[u1,BIG]].forEach(([a,b])=>{const pc=clipPoly(exist.p,[[a,-BIG],[b,-BIG],[b,BIG],[a,BIG]]);if(pc.length>=3&&polyArea(pc)>12)nb.push({...exist,p:pc.map(([u,v])=>[R1(u),R1(v)]),a:Math.round(polyArea(pc))})});exist={...exist,p:cl.map(([u,v])=>[R1(u),R1(v)]),a:Math.round(a2),shared:1}}}}
  const rd=roads.map(r=>({k:r.k,n:r.n,w:ROADW[r.k]||5,p:r.p.map(p=>TT(...p))})).filter(r=>r.p.some(([u,v])=>Math.hypot(u,v-d/2)<160));
@@ -1761,7 +1824,7 @@ function special(t,raw=''){
  if(/\b(behold|renover|bygge? om|ombyg|forbedr)\w*/.test(t)&&/\b(hus|huset|det gamle|eksisterende|nuværende)\b/.test(t)){const O=oldHouse();if(!O)return {html:'<p>Jeg kender ikke det nuværende hus endnu. Skriv adressen, eller læs salgsopstillingen under «Nuværende hus og køb».</p>'};
   commit(s=>{if(O.ex&&s.scn!='behold')fitOld(s,O);s.scn='behold'});R3&&R3.fit();return {html:`<p><span class="ok">✓</span> Jeg har tegnet det nuværende hus${O.ex?` (ca. ${O.fp} m² grundplan)`:''}. Gør det større, giv det en ny etage eller nye vinduer – prisen regnes nu som renovering plus tilbygning.</p>`,chips:['Gør huset 2 plan','Gør huset 3 m længere','Hvad koster det?']}}
  {const m=t.match(/(?:købspris|købe(?:s)? for|koster|pris(?:en)? er|kontantpris)\D{0,12}(\d+(?:[.,]\d+)?)\s*(mio|million|millioner|kr)?/);if(m&&/købspris|købe|kontantpris|huset koster|grunden koster/.test(t)){let v=parseFloat(m[1].replace(/\./g,'').replace(',','.'));if(/mio|million/.test(m[2]||'')||v<100)v*=1e6;if(v>1e5){commit(s=>s.buy=Math.round(v));return {html:`<p><span class="ok">✓</span> Købspris sat til ${kr(Math.round(v))} – den er lagt oven i prisen for byggeriet.</p>`}}}}
- if(/\b(vis|skjul)\b.*\b(gamle|nuværende|eksisterende)\b.*hus/.test(t)){const on=/\bvis\b/.test(t);commit(s=>s.showOld=on);return {html:`<p><span class="ok">✓</span> Det nuværende hus er ${on?'vist som gråt spøgelse':'skjult'}.</p>`}}
+ if(/\b(vis|skjul)\b.*\b(gamle|nuværende|eksisterende)\b.*hus/.test(t)){const v=/\bskjul\b/.test(t)?'nyt':/\bkun\b|\bsom det ser ud\b|uden det nye/.test(t)?'gammel':'begge';commit(s=>{s.oldView=v;delete s.showOld});return {html:`<p><span class="ok">✓</span> ${v=='gammel'?'Du ser nu kun det nuværende hus – som grunden ser ud i dag.':v=='begge'?'Det nuværende hus er vist som gråt spøgelse sammen med det nye.':'Det nuværende hus er skjult.'}</p>`}}
  if(/(gå|stå|stil mig) (ud )?(på|ud på) vejen|street ?view|gå rundt (på|i) (grunden|kvarteret|vejen)/.test(t)){const b=$('vbar').querySelector('[data-v="walk"]');if(b&&b.getAttribute('aria-pressed')!='true')b.click();setTimeout(()=>R3&&R3.walkOut(),30);return {html:'<p>Du står nu på vejen foran huset. Gå med piletasterne eller klik på jorden, og zoom med + og −.</p>'}}
  {const tm=t.match(TPLRX);if(tm&&!/^skift til/.test(t)&&/\b(gør|lav|skift|ændr|skal være|være en|vil have|vil hellere|byg|tegn|prøv|i stedet|lav om|om til|hellere|til en|som en|det skal)\b/.test(t)&&!/(farve|tag(et)?|facade|vindue|dør|stil på)/.test(t.replace(tm[0],''))){const tp=TPL.find(x=>x.n.toLowerCase().includes(tm[1])||x.id.includes(tm[1].replace(/'er/,'').replace(/ /g,'')));
   if(tp){const r0=interpret('skift til '+tp.n.toLowerCase());if(r0.out.length){commit(s=>r0.mut.forEach(m=>m(s)));return {html:`<p><span class="ok">✓</span> ${r0.out.join('. ')}.</p><p class="small">Dine valg for grund, kælder og husform er beholdt. Skriv «fortryd» for at gå tilbage.</p>`}}}}}
@@ -1848,7 +1911,7 @@ function multiAgent(raw,t){const parts=splitDesc(t);if(parts.length<3&&t.length<
  if(notes.length)h+=`<p class="sm-hint">${notes.map(esc).join(' ')}</p>`;if(miss.length)h+=`<p class="sm-hint">Det her forstod jeg ikke: «${miss.map(esc).join('», «')}».</p>`;
  if(L.length)h+=`<p class="sm-hint">Bemærk: ${L.map(x=>x[0]).join('; ')}.</p>`;h+='<p class="sm-hint">Skriv «fortryd», så fjernes det hele på én gang.</p>';
  return {html:h,ask:L.length?1:0,chips:L.length?[L[0][1]]:null}}
-window.__dbg={S:()=>S,find:q=>findAddress(q),open:()=>genOpen(S).list.map(o=>({f:o.f,fl:o.fl,k:o.k,s:+o.s.toFixed(2),w:o.w,h:+o.h.toFixed(2),y:+o.y.toFixed(2)})),mut:f=>{commit(f)},tpl:id=>commit(s=>{Object.assign(s,fromTpl(id),keepOf(s))}),ids:()=>TPL.map(t=>t.id),interpret:(t)=>{const r=interpret(t);return {out:r.out,miss:r.miss}},split:t=>splitDesc(t),special:t=>{const r=special(t,t);return r&&r.html},fix:t=>fixTypos(t)};
+window.__dbg={S:()=>S,find:q=>findAddress(q),site:(a,b)=>loadSite(a,b),open:()=>genOpen(S).list.map(o=>({f:o.f,fl:o.fl,k:o.k,s:+o.s.toFixed(2),w:o.w,h:+o.h.toFixed(2),y:+o.y.toFixed(2)})),mut:f=>{commit(f)},tpl:id=>commit(s=>{Object.assign(s,fromTpl(id),keepOf(s))}),ids:()=>TPL.map(t=>t.id),interpret:(t)=>{const r=interpret(t);return {out:r.out,miss:r.miss}},split:t=>splitDesc(t),special:t=>{const r=special(t,t);return r&&r.html},fix:t=>fixTypos(t)};
 function agent(raw){let t=raw.toLowerCase().replace(/[“”"«»]/g,'').replace(/\s+/g,' ').trim();const isQ=/\?\s*$/.test(t)||/^(hvad|hvor|hvornår|hvordan|hvorfor|hvilke|hvilken|kan jeg|må jeg|er det|er der|har jeg|passer|kan huset)\b/.test(t);
  t=t.replace(/[?!.]+$/,'').trim();t=fixTypos(t);
  if(/^(hej|hejsa|hey|goddag|godmorgen|godaften|hallo)$/.test(t))return {html:'<p>Hej! Hvad vil du ændre ved huset? Du kan også skrive «hjælp».</p>',chips:['Hjælp','Gør taget sort','Hvad koster huset?']};
