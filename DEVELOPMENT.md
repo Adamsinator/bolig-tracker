@@ -187,3 +187,8 @@ No logarithmic depth buffer (it disables polygonOffset). Near plane adapts to or
 - BBR-felter der findes i BBR/v3: byg054 etager, byg041 bebygget, byg038 samlet areal, byg032 væg, byg033 tag, byg026 år, byg021 anvendelse, status (6 = opført; andre filtreres fra). `byg044ArealAfUdnyttetDelAfTagetage` findes ikke – udnyttet tagetage gættes af samlet/bebygget ≥ 1,25. Introspektion er slået fra; koordinaten hentes som `byg404Koordinat { wkt }`.
 - Ældre huse (før 1950) med tegl/betontagsten/strå får stejlt tag (47°) og gavlvinduer; 60'er–80'er med eternit/tagpap 22°.
 - Flere BBR-punkter i samme OSM-omrids → omridset skæres (Voronoi) i hus, nabohus og garage/carport.
+
+## Villaskitse – oprydningsrunde 21/12 (3)
+- Ydelse: `roofYFn()` cacher husets matrix (tag-trin 24 → 6 ms pr. opbygning). Ingen hukommelseslæk (heap stabil over 90 ændringer efter GC). Forsøg på at springe sammenfletning over under slider-træk gav 789 draw calls – rullet tilbage.
+- Adresser: `data/vs/adresser.json` (5,75 MB) er delt op med `scripts/vs_split_adr.py` i `data/vs/adr/<2 bogstaver>.json` (søgning) og `data/vs/adrpt/<i>_<j>.json` (punkter, 0,02°×0,03°). Kør scriptet igen, hvis adresselisten opdateres.
+- UI: Plan 2D skjuler gå-minikort/hjælpetekst; Gå rundt-bjælken er kompakt (⚙ for musevending, ? viser hjælp igen, hjælpeteksten forsvinder efter 7 s); mobil: kompas over værktøjslinjen, lille 💬-knap når panelet rulles, etageknapper under nøgletal i Plan 2D, kort planhjælp i højre hjørne.
