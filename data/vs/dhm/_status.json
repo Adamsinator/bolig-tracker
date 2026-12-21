@@ -1,0 +1,21 @@
+{
+ "started": "2026-12-21T11:54:22Z",
+ "errors": [],
+ "ok": 606,
+ "tiles": 606,
+ "first": {
+  "tile": "333_3115",
+  "shape": [
+   400,
+   400
+  ],
+  "min": -0.02078559249639511,
+  "max": 20.132522583007812
+ },
+ "progress": [
+  601,
+  606
+ ],
+ "finished": "2026-12-21T12:17:58Z",
+ "source": "Danmarks H\u00f8jdemodel \u2013 DHM/Terr\u00e6n via Datafordeleren (Klimadatastyrelsen)"
+}
