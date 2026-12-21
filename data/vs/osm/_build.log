@@ -1,0 +1,50 @@
++ sudo apt-get update -qq
++ sudo apt-get install -y -qq osmium-tool
+Selecting previously unselected package libboost-program-options1.90.0:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214874 files and directories currently installed.)
+Preparing to unpack .../libboost-program-options1.90.0_1.90.0-6ubuntu1_amd64v3.deb ...
+Unpacking libboost-program-options1.90.0:amd64 (1.90.0-6ubuntu1) ...
+Selecting previously unselected package osmium-tool.
+Preparing to unpack .../osmium-tool_1.19.0-1build1_amd64v3.deb ...
+Unpacking osmium-tool (1.19.0-1build1) ...
+Setting up libboost-program-options1.90.0:amd64 (1.90.0-6ubuntu1) ...
+Setting up osmium-tool (1.19.0-1build1) ...
+Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+Processing triggers for man-db (2.13.1-1build1) ...
+Not building database; man-db/auto-update is not 'true'.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
++ osmium --version
+osmium version 1.19.0
+libosmium version 2.23.0
+Supported PBF compression types: none zlib lz4
+
+Copyright (C) 2013-2026  Jochen Topf <jochen@topf.org>
+License: GNU GENERAL PUBLIC LICENSE Version 3 <https://gnu.org/licenses/gpl.html>.
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
++ curl -fsSL -o dk.pbf https://download.geofabrik.de/europe/denmark-latest.osm.pbf
++ ls -la dk.pbf
+-rw-r--r-- 1 runner runner 499828873 Dec 21 10:49 dk.pbf
++ osmium extract -b 11.60,55.52,12.80,56.16 dk.pbf -o region.pbf --overwrite
++ ls -la region.pbf
+-rw-r--r-- 1 runner runner 100067519 Dec 21 10:50 region.pbf
++ osmium tags-filter region.pbf w/building r/building w/highway -o f.pbf --overwrite
++ ls -la f.pbf
+-rw-r--r-- 1 runner runner 67318587 Dec 21 10:50 f.pbf
++ osmium export f.pbf -f geojsonseq -o f.geojsonseq --overwrite
++ ls -la f.geojsonseq
+-rw-r--r-- 1 runner runner 635442686 Dec 21 10:50 f.geojsonseq
++ python3 scripts/vs_build_osm.py f.geojsonseq
+{'source': 'OpenStreetMap via Geofabrik (denmark-latest)', 'license': 'ODbL 1.0 — © OpenStreetMap-bidragydere', 'tile': 2000, 'tiles': 627, 'buildings': 846715, 'roads': 321778, 'btypes': ['house', 'detached', 'residential', 'semidetached_house', 'terrace', 'apartments', 'garage', 'garages', 'shed', 'carport', 'roof', 'commercial', 'retail', 'industrial', 'school', 'church', 'farm', 'barn', 'yes'], 'rtypes': ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service', 'pedestrian', 'footway', 'path', 'cycleway', 'track', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link']}
