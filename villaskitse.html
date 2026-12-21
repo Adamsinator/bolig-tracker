@@ -1451,7 +1451,7 @@ function inPoly(x,y,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){co
 function polyArea(r){let a=0;for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]);return Math.abs(a/2)};
 function polyC(r){let a=0,cx=0,cy=0;for(let i=0,j=r.length-1;i<r.length;j=i++){const c=r[j][0]*r[i][1]-r[i][0]*r[j][1];a+=c;cx+=(r[j][0]+r[i][0])*c;cy+=(r[j][1]+r[i][1])*c}return Math.abs(a)<1e-6?[r.reduce((s,p)=>s+p[0],0)/r.length,r.reduce((s,p)=>s+p[1],0)/r.length]:[cx/(3*a),cy/(3*a)]};
 function segD(px,py,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,l2=vx*vx+vy*vy||1e-9;let t=((px-ax)*vx+(py-ay)*vy)/l2;t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-vx*t,py-ay-vy*t)};
-async function findParcel(x,y){const tx=Math.floor(x/MAT_T),ty=Math.floor(y/MAT_T),L=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)L.push(matTile(tx+a,ty+b));const all=(await Promise.all(L)).flat();
+async function findParcel(x,y){const tx=Math.floor(x/MAT_T),ty=Math.floor(y/MAT_T),L=[],fx=x-tx*MAT_T,fy=y-ty*MAT_T,M2=180;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(a<0&&fx>M2||a>0&&fx<MAT_T-M2||b<0&&fy>M2||b>0&&fy<MAT_T-M2)continue;L.push(matTile(tx+a,ty+b))}const all=(await Promise.all(L)).flat();
  let hit=all.filter(r=>inPoly(x,y,r)).sort((a,b)=>polyArea(a)-polyArea(b))[0];
  if(!hit){let bd=15;for(const r of all)for(let i=0;i<r.length;i++){const j=(i+1)%r.length,d=segD(x,y,r[i][0],r[i][1],r[j][0],r[j][1]);if(d<bd){bd=d;hit=r}}}
  return {ring:hit||null,all}}
