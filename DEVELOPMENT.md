@@ -216,3 +216,10 @@ No logarithmic depth buffer (it disables polygonOffset). Near plane adapts to or
 - Tilpasning: omridset deles i rektangler, og hvert får h = r − s·|b−c| (evt. valm) med robust mindste kvadrater; rektangler deles kun, når det forbedrer pasningen mere end en straf pr. del. Bygninger, der mangler i modellen eller er skjult af træer, får ingen måling.
 - I browseren: `rfLoc`/`rfClip` flytter tagene til grundens koordinater, `town()` tegner dem (`RF`), og ydermurene følger tagfladen (`rfH`), så gavle vender rigtigt. Uden måling bruges det gamle gæt.
 - Delte links indeholder ikke naboerne; `freshCtx()` henter dem igen (også for ældre gemte skitser, `ctx.v`).
+
+### Villaskitse: enkeltvinduer (dec. 2026)
+- `S.op['front:0']=[{p,y,w,h,t}]` er en facades egne vinduer (`p` = andel af længden, `y` = brystning over gulv; `y/w/h/t` kun når de afviger fra husets type). Uden liste fordeles vinduerne ud fra `S.cnt`. Fløje: nøgle `w<nr>:<out|in|end>`. Døre og kviste: `S.dpos[id]`, slettede ekstradøre: `S.dhide`.
+- `allOpen()` giver alle åbninger med vægramme, `placeOpen()` nærmeste lovlige plads (hjørner, loft, tag, andre åbninger, fløje), `setOpen()` skriver. `genOpen()` retter altid til sidst, så en liste, der ikke passer længere, aldrig giver overlap. Test: `tests/vs_windows.py [antal] [seed]`.
+- Geometri: `winParts()` (karm, rammer, sprosser, hængsler, sålbænk, stik/brædder/pudsbånd, lysning) er cachet pr. type og mål. Nye typer tilføjes i `WSTY` (`sh:'bue'|'rund'` for form).
+- Under træk i 3D bygges huset én gang uden vinduet, og kun en kopi foran muren flyttes – ingen genopbygning pr. billede.
+- `mergeGroup` vender trekanterne for spejlede vægrammer (determinant < 0). Uden det blev facader og karme belyst fra den forkerte side.
