@@ -53,7 +53,7 @@ async def main():
         for a in adrs:
             await pg.evaluate("a=>__dbg.find(a)", a)
             await pg.wait_for_timeout(6500)
-            await pg.evaluate("__dbg.mut(s=>{s.oldView='begge'})")
+            await pg.evaluate("__dbg.mut(s=>{s.oldView='nyt'})")
             await pg.wait_for_timeout(700)
             r = await pg.evaluate("({au:__vs.audit(),pr:__dbg.problems(),adr:__dbg.S().plot.adr})")
             iss = r["au"]["issues"]
